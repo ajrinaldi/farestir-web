@@ -169,9 +169,8 @@
 </div>
 
 <script>
-  // REPLACE WITH YOUR FARESTIR SUPABASE PROJECT CREDENTIALS
-  const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const SUPABASE_URL = 'https://hopxznymhvoefmptphto.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_wZYX1wEwsE4jMWcXczzceA_f77kz9cp';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentUser = null;
@@ -227,7 +226,6 @@
     document.getElementById('nav-actions').classList.remove('hidden');
     document.getElementById('user-email-label').textContent = currentUser.email;
 
-    // Check if user already owns a restaurant
     const { data: owned, error } = await sb
       .from('restaurants')
       .select('*')
