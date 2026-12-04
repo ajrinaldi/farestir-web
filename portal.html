@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FareStir Merchant Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: var(--primary); color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    .container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    h2, h3 { margin-top: 0; }
+    label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
+    input, select, textarea { width: 100%; padding: 0.65rem; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 1rem; font-size: 0.95rem; }
+    button { background: var(--primary); color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.danger { background: var(--danger); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    .hidden { display: none !important; }
+    .status { padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem; }
+    .status.error { background: #fee2e2; color: #991b1b; }
+    .status.success { background: #dcfce7; color: #166534; }
+    .special-item { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge.live { background: #dcfce7; color: #166534; }
+    .badge.draft { background: #f1f5f9; color: #475569; }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>FareStir Merchant Portal</h1>
+  <div id="nav-actions" class="hidden">
+    <span id="user-email-label" style="margin-right: 1rem; font-size: 0.875rem;"></span>
+    <button class="secondary" onclick="signOut()">Sign Out</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="alert-box" class="status hidden"></div>
+
+  <!-- 1. AUTHENTICATION VIEW -->
+  <div id="auth-section" class="card" style="max-width: 440px; margin: 3rem auto;">
+    <h2 id="auth-title">Restaurant Owner Sign In</h2>
+    <p style="color: var(--muted); font-size: 0.9rem;">Sign in or create an account to claim your restaurant and publish daily specials.</p>
+    <label for="email">Email Address</label>
+    <input type="email" id="email" placeholder="owner@restaurant.com" />
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="••••••••" />
+    <div class="actions">
+      <button onclick="handleAuth('signin')">Sign In</button>
+      <button class="secondary" onclick="handleAuth('signup')">Create Account</button>
+    </div>
+  </div>
+
+  <!-- 2. DASHBOARD VIEW (LOGGED IN) -->
+  <div id="dashboard-section" class="hidden">
+
+    <!-- CLAIM RESTAURANT CARD (Shown if user has no restaurant yet) -->
+    <div id="claim-card" class="card hidden">
+      <h2>Claim Your Restaurant</h2>
+      <p style="color: var(--muted); font-size: 0.9rem;">Select your restaurant from the directory below to link it to your account.</p>
+      <label for="unclaimed-select">Available Restaurants</label>
+      <select id="unclaimed-select"></select>
+      <button onclick="claimRestaurant()">Claim Selected Restaurant</button>
+    </div>
+
+    <!-- RESTAURANT MANAGEMENT (Shown once claimed) -->
+    <div id="restaurant-workspace" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <h2 id="rest-name" style="margin:0;">Restaurant Name</h2>
+          <span class="badge live">Verified Owner</span>
+        </div>
+        <p id="rest-address" style="color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem;"></p>
+
+        <div class="row">
+          <div>
+            <label for="rest-phone">Phone Number</label>
+            <input type="text" id="rest-phone" placeholder="(910) 555-0199" />
+          </div>
+          <div>
+            <label for="rest-website">Website URL</label>
+            <input type="url" id="rest-website" placeholder="https://yourrestaurant.com" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="rest-menu">Direct Menu URL</label>
+            <input type="url" id="rest-menu" placeholder="https://yourrestaurant.com/menu" />
+          </div>
+          <div>
+            <label for="rest-res">Reservation URL</label>
+            <input type="url" id="rest-res" placeholder="https://resy.com/..." />
+          </div>
+        </div>
+        <button onclick="updateRestaurant()">Save Restaurant Details</button>
+      </div>
+
+      <!-- CREATE SPECIAL CARD -->
+      <div class="card">
+        <h3>Add New Special</h3>
+        <div class="row">
+          <div>
+            <label for="sp-title">Special Title *</label>
+            <input type="text" id="sp-title" placeholder="e.g., Taco Tuesday & $5 Margaritas" />
+          </div>
+          <div>
+            <label for="sp-days">Days Active</label>
+            <input type="text" id="sp-days" placeholder="e.g., Tuesday or Monday,Wednesday,Friday" />
+          </div>
+        </div>
+        <label for="sp-desc">Description *</label>
+        <textarea id="sp-desc" rows="2" placeholder="Details, pricing, or happy hour terms..."></textarea>
+        <div class="row">
+          <div>
+            <label for="sp-start">Start Time (Optional)</label>
+            <input type="time" id="sp-start" />
+          </div>
+          <div>
+            <label for="sp-end">End Time (Optional)</label>
+            <input type="time" id="sp-end" />
+          </div>
+        </div>
+        <button onclick="createSpecial()">Publish Special</button>
+      </div>
+
+      <!-- EXISTING SPECIALS LIST -->
+      <div class="card">
+        <h3>Your Published & Draft Specials</h3>
+        <div id="specials-list"></div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT MAINTENANCE CARD -->
+    <div class="card">
+      <h3>Account Settings</h3>
+      <div class="row">
+        <div>
+          <label for="new-password">New Password</label>
+          <input type="password" id="new-password" placeholder="Enter new password" />
+          <button class="secondary" onclick="updatePassword()">Update Password</button>
+        </div>
+        <div>
+          <label for="new-email">Update Account Email</label>
+          <input type="email" id="new-email" placeholder="new-email@restaurant.com" />
+          <button class="secondary" onclick="updateEmail()">Update Email</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // REPLACE WITH YOUR FARESTIR SUPABASE PROJECT CREDENTIALS
+  const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+  let currentRestaurant = null;
+
+  function showAlert(msg, type = 'success') {
+    const box = document.getElementById('alert-box');
+    box.textContent = msg;
+    box.className = `status ${type}`;
+    box.classList.remove('hidden');
+    setTimeout(() => box.classList.add('hidden'), 5000);
+  }
+
+  async function init() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      currentUser = session.user;
+      renderDashboard();
+    } else {
+      document.getElementById('auth-section').classList.remove('hidden');
+      document.getElementById('dashboard-section').classList.add('hidden');
+      document.getElementById('nav-actions').classList.add('hidden');
+    }
+  }
+
+  async function handleAuth(mode) {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || !password) return showAlert('Please enter email and password.', 'error');
+
+    const res = mode === 'signup'
+      ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href } })
+      : await sb.auth.signInWithPassword({ email, password });
+
+    if (res.error) return showAlert(res.error.message, 'error');
+    if (mode === 'signup' && !res.data.session) {
+      return showAlert('Account created! Check your email to confirm your address before signing in.');
+    }
+    currentUser = res.data.user;
+    renderDashboard();
+  }
+
+  async function signOut() {
+    await sb.auth.signOut();
+    currentUser = null;
+    currentRestaurant = null;
+    init();
+  }
+
+  async function renderDashboard() {
+    document.getElementById('auth-section').classList.add('hidden');
+    document.getElementById('dashboard-section').classList.remove('hidden');
+    document.getElementById('nav-actions').classList.remove('hidden');
+    document.getElementById('user-email-label').textContent = currentUser.email;
+
+    // Check if user already owns a restaurant
+    const { data: owned, error } = await sb
+      .from('restaurants')
+      .select('*')
+      .eq('owner_id', currentUser.id)
+      .maybeSingle();
+
+    if (error) return showAlert(error.message, 'error');
+
+    if (owned) {
+      currentRestaurant = owned;
+      document.getElementById('claim-card').classList.add('hidden');
+      document.getElementById('restaurant-workspace').classList.remove('hidden');
+      populateRestaurantForm();
+      loadSpecials();
+    } else {
+      document.getElementById('restaurant-workspace').classList.add('hidden');
+      document.getElementById('claim-card').classList.remove('hidden');
+      loadUnclaimedRestaurants();
+    }
+  }
+
+  async function loadUnclaimedRestaurants() {
+    const { data, error } = await sb
+      .from('restaurants')
+      .select('id, name, address, city')
+      .is('owner_id', null)
+      .order('name');
+
+    if (error) return showAlert(error.message, 'error');
+    const select = document.getElementById('unclaimed-select');
+    select.innerHTML = data.map(r =>
+      `<option value="${r.id}">${r.name} — ${r.address || ''}, ${r.city || ''}</option>`
+    ).join('');
+  }
+
+  async function claimRestaurant() {
+    const restId = document.getElementById('unclaimed-select').value;
+    if (!restId) return;
+
+    const { error } = await sb
+      .from('restaurants')
+      .update({ owner_id: currentUser.id, claim_status: 'claimed' })
+      .eq('id', restId)
+      .is('owner_id', null);
+
+    if (error) return showAlert(error.message, 'error');
+    showAlert('Restaurant claimed successfully!');
+    renderDashboard();
+  }
+
+  function populateRestaurantForm() {
+    document.getElementById('rest-name').textContent = currentRestaurant.name;
+    document.getElementById('rest-address').textContent = `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`;
+    document.getElementById('rest-phone').value = currentRestaurant.phone || '';
+    document.getElementById('rest-website').value = currentRestaurant.website || '';
+    document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
+    document.getElementById('rest-res').value = currentRestaurant.reservation_url || '';
+  }
+
+  async function updateRestaurant() {
+    const updates = {
+      phone: document.getElementById('rest-phone').value.trim() || null,
+      website: document.getElementById('rest-website').value.trim() || null,
+      menu_url: document.getElementById('rest-menu').value.trim() || null,
+      reservation_url: document.getElementById('rest-res').value.trim() || null
+    };
+    const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
+    if (error) return showAlert(error.message, 'error');
+    showAlert('Restaurant details saved.');
+  }
+
+  async function loadSpecials() {
+    const { data, error } = await sb
+      .from('specials')
+      .select('*')
+      .eq('restaurant_id', currentRestaurant.id)
+      .order('created_at', { ascending: false });
+
+    if (error) return showAlert(error.message, 'error');
+    const list = document.getElementById('specials-list');
+    if (!data.length) {
+      list.innerHTML = '<p style="color:var(--muted);">No specials added yet.</p>';
+      return;
+    }
+
+    list.innerHTML = data.map(sp => `
+      <div class="special-item">
+        <div>
+          <span class="badge ${sp.is_published ? 'live' : 'draft'}">${sp.is_published ? 'Published' : 'Draft'}</span>
+          <strong style="margin-left:0.4rem;">${sp.title}</strong>
+          <div style="font-size:0.85rem; color:var(--muted); margin:0.25rem 0;">
+            ${sp.day_of_week || 'Daily'} ${sp.start_time ? `(${sp.start_time} - ${sp.end_time || ''})` : ''}
+          </div>
+          <div style="font-size:0.9rem;">${sp.description}</div>
+        </div>
+        <div class="actions">
+          <button class="secondary" onclick="togglePublish('${sp.id}', ${!sp.is_published})">
+            ${sp.is_published ? 'Unpublish' : 'Publish'}
+          </button>
+          <button class="danger" onclick="deleteSpecial('${sp.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function createSpecial() {
+    const title = document.getElementById('sp-title').value.trim();
+    const description = document.getElementById('sp-desc').value.trim();
+    const day_of_week = document.getElementById('sp-days').value.trim() || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday';
+    const start_time = document.getElementById('sp-start').value || null;
+    const end_time = document.getElementById('sp-end').value || null;
+
+    if (!title || !description) return showAlert('Title and description are required.', 'error');
+
+    const { error } = await sb.from('specials').insert({
+      restaurant_id: currentRestaurant.id,
+      title,
+      description,
+      day_of_week,
+      start_time,
+      end_time,
+      is_published: true
+    });
+
+    if (error) return showAlert(error.message, 'error');
+    document.getElementById('sp-title').value = '';
+    document.getElementById('sp-desc').value = '';
+    document.getElementById('sp-days').value = '';
+    document.getElementById('sp-start').value = '';
+    document.getElementById('sp-end').value = '';
+    showAlert('Special published to FareStir!');
+    loadSpecials();
+  }
+
+  async function togglePublish(id, newState) {
+    const { error } = await sb.from('specials').update({ is_published: newState }).eq('id', id);
+    if (error) return showAlert(error.message, 'error');
+    loadSpecials();
+  }
+
+  async function deleteSpecial(id) {
+    if (!confirm('Delete this special permanently?')) return;
+    const { error } = await sb.from('specials').delete().eq('id', id);
+    if (error) return showAlert(error.message, 'error');
+    showAlert('Special deleted.');
+    loadSpecials();
+  }
+
+  async function updatePassword() {
+    const password = document.getElementById('new-password').value;
+    if (password.length < 6) return showAlert('Password must be at least 6 characters.', 'error');
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) return showAlert(error.message, 'error');
+    document.getElementById('new-password').value = '';
+    showAlert('Password updated.');
+  }
+
+  async function updateEmail() {
+    const email = document.getElementById('new-email').value.trim();
+    if (!email) return;
+    const { error } = await sb.auth.updateUser({ email });
+    if (error) return showAlert(error.message, 'error');
+    showAlert('Confirmation link sent to your new email address.');
+  }
+
+  init();
+</script>
+</body>
+</html>
