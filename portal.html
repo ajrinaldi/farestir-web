@@ -269,7 +269,7 @@
 
     const { error } = await sb
       .from('restaurants')
-      .update({ owner_id: currentUser.id, claim_status: 'claimed' })
+      .update({ owner_id: currentUser.id })
       .eq('id', restId)
       .is('owner_id', null);
 
