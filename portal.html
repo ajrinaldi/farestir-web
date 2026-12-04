@@ -59,14 +59,16 @@
   <div id="auth-section" class="card" style="max-width: 440px; margin: 3rem auto;">
     <h2 id="auth-title">Restaurant Owner Sign In</h2>
     <p style="color: var(--muted); font-size: 0.9rem;">Sign in or create an account to claim your restaurant and publish daily specials.</p>
-    <label for="email">Email Address</label>
-    <input type="email" id="email" placeholder="owner@restaurant.com" />
-    <label for="password">Password</label>
-    <input type="password" id="password" placeholder="••••••••" />
-    <div class="actions">
-      <button onclick="handleAuth('signin')">Sign In</button>
-      <button class="secondary" onclick="handleAuth('signup')">Create Account</button>
-    </div>
+    <form id="auth-form" onsubmit="event.preventDefault(); handleAuth('signin');">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" autocomplete="username" placeholder="owner@restaurant.com" required />
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
+      <div class="actions">
+        <button type="submit">Sign In</button>
+        <button type="button" class="secondary" onclick="handleAuth('signup')">Create Account</button>
+      </div>
+    </form>
   </div>
 
   <!-- 2. DASHBOARD VIEW (LOGGED IN) -->
