@@ -252,7 +252,14 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_wZYX1wEwsE4jMWcXczzceA_f77kz9cp';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  let currentUser = null;
+  
+    // Auto-clear stale JWT if user was deleted from Supabase Auth
+    sb.auth.getUser().then(({ error }) => {
+      if (error && error.message && error.message.includes('User from sub claim in JWT does not exist')) {
+        sb.auth.signOut({ scope: 'local' }).then(() => window.location.reload());
+      }
+    });
+let currentUser = null;
   let currentRestaurant = null;
   let unclaimedList = [];
   let selectedRestaurantId = null;
