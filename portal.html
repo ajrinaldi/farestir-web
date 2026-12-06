@@ -89,19 +89,21 @@
   <div id="alert-box" class="status hidden"></div>
 
   <!-- 1. AUTHENTICATION VIEW -->
-  <div id="auth-section" class="card" style="max-width: 440px; margin: 3rem auto; padding: 0; overflow: hidden;">
-    <h2 id="auth-title">Restaurant Owner Sign In</h2>
-    <p style="color: var(--muted); font-size: 0.9rem;">Sign in or create an account to claim your restaurant and publish daily specials.</p>
-    <form id="auth-form" onsubmit="event.preventDefault(); handleAuth('signin');">
-      <label for="email">Email Address</label>
-      <input type="email" id="email" name="email" autocomplete="username" placeholder="owner@restaurant.com" required />
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
-      <div class="actions">
-        <button type="submit">Sign In</button>
-        <button type="button" class="secondary" onclick="handleAuth('signup')">Create Account</button>
-      </div>
-    </form>
+  <div id="auth-section" class="card" style="max-width: 440px; margin: 3rem auto; padding: 0; overflow: hidden; background: #182b49; color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.25);">
+    <img src="farestir-emblem.png" alt="FareStir" style="width: 100%; height: auto; display: block; border-bottom: 2px solid rgba(230, 157, 53, 0.45);" />
+    <div style="padding: 1.5rem 1.75rem 1.75rem;">
+      <h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.4rem;">Restaurant Owner Sign In</h2>
+      <p style="color: #cbd5e1; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your restaurant and publish daily specials.</p>
+      <form id="auth-form" onsubmit="event.preventDefault(); handleAuth('signin');">
+        <label for="email" style="color: #f8fafc;">Email Address</label>
+        <input type="email" id="email" name="email" autocomplete="username" placeholder="owner@restaurant.com" required style="background: #ffffff; color: #0f172a; border-color: rgba(255,255,255,0.2);" />
+        <label for="password" style="color: #f8fafc;">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••" required style="background: #ffffff; color: #0f172a; border-color: rgba(255,255,255,0.2);" />
+        <div class="actions">
+          <button type="submit">Sign In</button>
+          <button type="button" class="secondary" onclick="handleAuth('signup')" style="background: #e69d35; color: #182b49; font-weight: 700;">Create Account</button>
+        </div>
+      </form>
     </div>
   </div>
 
