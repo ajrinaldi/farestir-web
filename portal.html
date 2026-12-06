@@ -25,8 +25,8 @@
     body { margin: 0; background: var(--bg); color: var(--text); }
     header { background: #182b49; color: #fff; border-bottom: 3px solid #e69d35; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 1.25rem; }
-    .container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .container { max-width: 900px; margin: 1rem auto; padding: 0 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.15rem 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     h2, h3 { margin-top: 0; }
     label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
     input, select, textarea { width: 100%; padding: 0.65rem; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 1rem; font-size: 0.95rem; }
@@ -53,7 +53,7 @@
     .restaurant-list-box {
       border: 1px solid var(--border);
       border-radius: 8px;
-      max-height: 222px; /* Shows 3 rows (~74px each) with scroll indicator for the rest */
+      max-height: 142px; /* Shows 3 rows (~74px each) with scroll indicator for the rest */
       overflow-y: auto;
       margin-bottom: 0.75rem;
       background: #fff;
@@ -62,7 +62,7 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.85rem 1rem;
+      padding: 0.48rem 0.75rem;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       transition: background 0.15s;
@@ -126,8 +126,8 @@
         Choose your single restaurant below to start your subscription. Your listing is reserved once checkout completes.
       </p>
 
-      <label for="restaurant-search">Search Directory</label>
-      <input type="text" id="restaurant-search" placeholder="Filter by restaurant name, address, or city..." oninput="filterRestaurants()" />
+      <label for="restaurant-search" style="margin-top:0.25rem;margin-bottom:0.25rem;font-size:0.85rem;">Search Directory</label>
+      <input type="text" id="restaurant-search" style="padding:0.5rem 0.75rem;margin-bottom:0.5rem;" placeholder="Filter by restaurant name, address, or city..." oninput="filterRestaurants()" />
 
       <div id="restaurant-list" class="restaurant-list-box"></div>
       <div class="list-meta">
@@ -135,7 +135,7 @@
         <span>Scroll list to see more • Select 1</span>
       </div>
 
-      <button id="checkout-btn" onclick="startCheckout()" disabled>Select a Restaurant to Continue</button>
+      <button id="checkout-btn" onclick="startCheckout()" disabled style="padding:0.65rem 1rem;">Select a Restaurant to Continue</button>
     </div>
 
     <!-- RESTAURANT MANAGEMENT (Shown ONLY once claimed & subscribed) -->
