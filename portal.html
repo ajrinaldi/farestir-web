@@ -28,7 +28,7 @@
       min-height: 100vh; margin: 0; background: var(--bg); color: var(--text); }
     header { background: #182b49; color: #fff; border-bottom: 3px solid #e69d35; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 1.25rem; }
-    .container { max-width: 900px; margin: 0.75rem auto; padding: 0 1rem; }
+    .container { max-width: 900px; margin: auto; padding: 0 1rem; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.15rem 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     h2, h3 { margin-top: 0; }
     label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
@@ -79,12 +79,18 @@
     footer { text-align: center; padding: 1.5rem 1rem; font-size: 0.85rem; color: var(--muted); }
 footer a { color: #e69d35 !important; text-decoration: none; margin: 0 0.5rem; }
 
-    #auth-section h2 { margin: 0 0 0.35rem; font-size: 1.3rem; }
-    #auth-section p { margin: 0 0 0.75rem; font-size: 0.88rem; }
-    #auth-section label { margin-top: 0.45rem; margin-bottom: 0.2rem; font-size: 0.85rem; }
-    #auth-section input { padding: 0.52rem 0.75rem; margin-bottom: 0.45rem; }
-    #auth-section button { padding: 0.62rem 1rem; margin-top: 0.35rem; }
-    footer { padding: 0.65rem 1rem 0.85rem !important; font-size: 0.82rem !important; margin-top: auto !important; }
+    #auth-section {
+      background: #182b49 !important;
+      color: #ffffff !important;
+      border: 2px solid #e69d35 !important;
+      padding: 1.35rem 1.65rem !important;
+    }
+    #auth-section h2 { color: #ffffff !important; margin: 0 0 0.35rem; font-size: 1.3rem; }
+    #auth-section p { color: #e2e8f0 !important; margin: 0 0 0.85rem; font-size: 0.88rem; }
+    #auth-section label { color: #f8fafc !important; margin-top: 0.5rem; margin-bottom: 0.25rem; font-size: 0.85rem; }
+    #auth-section input { background: #ffffff !important; color: #0f172a !important; padding: 0.55rem 0.75rem; margin-bottom: 0.5rem; }
+    #auth-section button { padding: 0.65rem 1rem; margin-top: 0.4rem; }
+    footer { padding: 0.75rem 1rem 1rem !important; font-size: 0.82rem !important; margin-top: 0 !important; }
   </style>
   <link rel="icon" type="image/png" href="favicon.png?v=5" />
 </head>
@@ -102,7 +108,7 @@ footer a { color: #e69d35 !important; text-decoration: none; margin: 0 0.5rem; }
   <div id="alert-box" class="status hidden"></div>
 
   <!-- 1. AUTHENTICATION VIEW -->
-  <div id="auth-section" style="padding: 1.15rem 1.5rem; margin-bottom: 0.5rem;" class="card" style="max-width: 440px; margin: 3rem auto; padding: 2rem 1.75rem; background: linear-gradient(145deg, #182b49 0%, #101e36 100%); color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.28);">
+  <div id="auth-section" class="card" style="max-width: 440px; margin: 3rem auto; padding: 2rem 1.75rem; background: linear-gradient(145deg, #182b49 0%, #101e36 100%); color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.28);">
     <h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.4rem;">Restaurant Owner Sign In</h2>
     <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your restaurant and publish daily specials.</p>
     <form id="auth-form" onsubmit="event.preventDefault(); handleAuth('signin');">
