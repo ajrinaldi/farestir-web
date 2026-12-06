@@ -418,7 +418,7 @@ let currentUser = null;
     container.innerHTML = list.map(r => {
       const isSelected = r.id === selectedRestaurantId;
       return `
-        <div class="restaurant-option ${isSelected ? 'selected' : ''}" onclick="selectSingleRestaurant('${r.id}', '${r.name.replace(/'/g, "\'")}')">
+        <div class="restaurant-option ${isSelected ? 'selected' : ''}" onclick="selectSingleRestaurant('${r.id}')">
           <input type="radio" name="selected-restaurant" value="${r.id}" ${isSelected ? 'checked' : ''} />
           <div>
             <strong>${r.name}</strong>
@@ -431,10 +431,11 @@ let currentUser = null;
     }).join('');
   }
 
-  function selectSingleRestaurant(restId, restName) {
+  function selectSingleRestaurant(restId) {
     selectedRestaurantId = restId;
+    const match = unclaimedList.find(r => r.id === restId);
     filterRestaurants();
-    updateCheckoutButton(restName);
+    updateCheckoutButton(match ? match.name : '');
   }
 
   function updateCheckoutButton(restName = '') {
