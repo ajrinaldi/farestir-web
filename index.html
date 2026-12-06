@@ -10,7 +10,7 @@
       --accent: #d8572a;
       --accent-dark: #b8441c;
       --gold: #e69d35;
-      --primary-dark: #101e33;
+      --primary-dark: #0f1d33;
       --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
@@ -32,9 +32,19 @@
     footer a { color: #e69d35 !important; text-decoration: none; margin: 0 0.5rem; }
     footer a:hover { text-decoration: underline; }
   </style>
-  <link rel="icon" type="image/png" href="farestir-logo.png" />
+  <link rel="icon" type="image/png" href="favicon.png?v=5" />
 </head>
 <body>
+
+  <header style="background:#182b49;padding:0.75rem 1.25rem;border-bottom:2px solid #e69d35;">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:0.7rem;text-decoration:none;color:inherit;line-height:1;">
+      <img src="farestir-icon.png?v=1" alt="FareStir" style="height:54px;width:54px;border-radius:10px;object-fit:cover;display:block;" />
+      <span style="font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;line-height:1;display:inline-flex;align-items:center;transform:translateY(5px);">
+        <span style="color:#e69d35;">Fare</span><span style="color:#d8572a;">Stir</span>
+      </span>
+    </a>
+  </header>
+
 
   <div class="wrapper">
     <div class="card">
@@ -48,19 +58,12 @@
       </p>
       <a href="portal.html" class="btn">Open Restaurant Merchant Portal</a>
       <p class="sub-note">
-        Need assistance? Contact <a href="mailto:information@farestir.com" style="color: var(--primary);">information@farestir.com</a>
+        Need assistance? Contact <a href="mailto:information@farestir.com" style="color: #e69d35; font-weight: 600;">information@farestir.com</a>
       </p>
     </div>
   </div>
 
-  <footer>
-    <div>
-      <a href="terms.html">Terms of Use</a> ·
-      <a href="privacy.html">Privacy Policy</a> ·
-      <a href="support.html">Support</a>
-    </div>
-    <div style="margin-top: 0.5rem;">© 2026 Cape Fear Software Development, LLC</div>
-  </footer>
+  
 
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -73,5 +76,14 @@
     }
   </script>
 
+
+  <footer style="text-align:center;padding:0.85rem 1rem 1rem;font-size:0.85rem;color:#64748b;margin-top:auto;">
+    <div>
+      <a href="terms.html" style="color:#e69d35;text-decoration:none;margin:0 0.5rem;">Terms of Use</a> ·
+      <a href="privacy.html" style="color:#e69d35;text-decoration:none;margin:0 0.5rem;">Privacy Policy</a> ·
+      <a href="support.html" style="color:#e69d35;text-decoration:none;margin:0 0.5rem;">Support</a>
+    </div>
+    <div style="margin-top:0.4rem;">© 2026 Cape Fear Software Development, LLC</div>
+  </footer>
 </body>
 </html>
