@@ -156,6 +156,20 @@ footer a { color: #e69d35 !important; text-decoration: none; margin: 0 0.5rem; }
   <!-- 3. DASHBOARD VIEW (LOGGED IN & EMAIL VERIFIED) -->
   <div id="dashboard-section" class="hidden">
 
+    <!-- PENDING CLAIM REQUEST CARD (Shown when user submitted a non-domain-matched claim awaiting admin review) -->
+    <div id="pending-claim-card" class="card hidden" style="max-width: 560px; margin: 2rem auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <h2 style="margin:0;">Ownership Verification Pending</h2>
+        <span class="badge pending">Under Review</span>
+      </div>
+      <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-top: 0.75rem;">
+        We received your request to manage <strong id="pending-claim-rest-name">your restaurant</strong>. Because your signup email (<strong id="pending-claim-email"></strong>) does not match the restaurant's official website domain, our team is verifying your affiliation so restaurants stay protected from unauthorized claims.
+      </p>
+      <p style="color: var(--muted); font-size: 0.9rem; line-height: 1.5;">
+        Once approved, simply refresh this page to access your restaurant workspace and publish daily specials. Need faster verification? Email <a href="mailto:information@farestir.com">information@farestir.com</a> from your restaurant contact or call us.
+      </p>
+    </div>
+
     <!-- CLAIM RESTAURANT CARD (Shown ONLY if verified user has no claimed restaurant yet) -->
     <div id="claim-card" class="card hidden">
       <h2>Select Your Restaurant</h2>
@@ -457,15 +471,35 @@ let currentUser = null;
 
     if (owned) {
       currentRestaurant = owned;
+      document.getElementById('pending-claim-card').classList.add('hidden');
       document.getElementById('claim-card').classList.add('hidden');
       document.getElementById('restaurant-workspace').classList.remove('hidden');
       populateRestaurantForm();
       loadSpecials();
     } else {
+      currentRestaurant = null;
       selectedRestaurantId = null;
       document.getElementById('restaurant-workspace').classList.add('hidden');
-      document.getElementById('claim-card').classList.remove('hidden');
-      loadUnclaimedRestaurants();
+
+      const { data: pendingReq } = await sb
+        .from('claim_requests')
+        .select('id, status, restaurants(name)')
+        .eq('user_id', currentUser.id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (pendingReq) {
+        document.getElementById('claim-card').classList.add('hidden');
+        document.getElementById('pending-claim-rest-name').textContent = pendingReq.restaurants?.name || 'your restaurant';
+        document.getElementById('pending-claim-email').textContent = currentUser.email || '';
+        document.getElementById('pending-claim-card').classList.remove('hidden');
+      } else {
+        document.getElementById('pending-claim-card').classList.add('hidden');
+        document.getElementById('claim-card').classList.remove('hidden');
+        loadUnclaimedRestaurants();
+      }
     }
   }
 
@@ -578,19 +612,38 @@ let currentUser = null;
         .split('/')[0];
       const domainMatches = Boolean(emailDomain && siteHost && (siteHost === emailDomain || siteHost.endsWith('.' + emailDomain)));
 
-      const { error: updateErr } = await sb
-        .from('restaurants')
-        .update({
-          owner_id: currentUser.id,
-          is_verified: domainMatches,
-          verification_status: domainMatches ? 'verified' : 'pending_review'
-        })
-        .eq('id', selectedRestaurantId)
-        .is('owner_id', null);
+      if (domainMatches) {
+        const { error: updateErr } = await sb
+          .from('restaurants')
+          .update({
+            owner_id: currentUser.id,
+            is_verified: true,
+            verification_status: 'verified'
+          })
+          .eq('id', selectedRestaurantId)
+          .is('owner_id', null);
 
-      if (updateErr) throw updateErr;
-
-      showAlert(`You have claimed ${target.name}!`);
+        if (updateErr) throw updateErr;
+        showAlert(`Domain verified! You now manage ${target.name}.`);
+      } else {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session?.access_token) {
+          throw new Error('Your session expired. Please sign out and sign back in.');
+        }
+        const fnRes = await fetch(`${SUPABASE_URL}/functions/v1/approve-claim`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({ restaurant_id: selectedRestaurantId })
+        });
+        const fnData = await fnRes.json().catch(() => ({}));
+        if (!fnRes.ok) {
+          throw new Error(fnData.error || 'Unable to submit verification request.');
+        }
+        showAlert(`Verification request submitted for ${target.name}. Our team has been notified and the listing remains protected until approved.`);
+      }
       await renderDashboard();
     } catch (err) {
       btn.disabled = false;
