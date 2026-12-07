@@ -186,9 +186,16 @@ footer a { color: #e69d35 !important; text-decoration: none; margin: 0 0.5rem; }
             <input type="url" id="rest-menu" placeholder="https://yourrestaurant.com/menu" />
           </div>
           <div>
-            <label for="rest-res">Reservation URL</label>
+            <label for="rest-specials">Specials Page URL (Optional)</label>
+            <input type="url" id="rest-specials" placeholder="https://yourrestaurant.com" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="rest-res">Reservation URL (Optional)</label>
             <input type="url" id="rest-res" placeholder="https://resy.com/..." />
           </div>
+          <div></div>
         </div>
         <button onclick="updateRestaurant()">Save Restaurant Details</button>
       </div>
@@ -519,6 +526,7 @@ let currentUser = null;
     document.getElementById('rest-phone').value = currentRestaurant.phone || '';
     document.getElementById('rest-website').value = currentRestaurant.website || '';
     document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
+    document.getElementById('rest-specials').value = currentRestaurant.specials_url || '';
     document.getElementById('rest-res').value = currentRestaurant.reservation_url || '';
 
     const badge = document.getElementById('verification-badge');
@@ -534,15 +542,34 @@ let currentUser = null;
     }
   }
 
+  function normalizeComparableUrl(raw) {
+    if (!raw) return '';
+    return raw.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+  }
+
   async function updateRestaurant() {
+    const website = document.getElementById('rest-website').value.trim() || null;
+    const menu_url = document.getElementById('rest-menu').value.trim() || null;
+    const specials_url = document.getElementById('rest-specials').value.trim() || null;
+    const reservation_url = document.getElementById('rest-res').value.trim() || null;
+
+    if (specials_url) {
+      const normSpecials = normalizeComparableUrl(specials_url);
+      if (normSpecials === normalizeComparableUrl(website) || normSpecials === normalizeComparableUrl(menu_url)) {
+        return showAlert('Specials Page URL must be a dedicated specials or happy-hour page, not your main website or regular menu URL.', 'error');
+      }
+    }
+
     const updates = {
       phone: document.getElementById('rest-phone').value.trim() || null,
-      website: document.getElementById('rest-website').value.trim() || null,
-      menu_url: document.getElementById('rest-menu').value.trim() || null,
-      reservation_url: document.getElementById('rest-res').value.trim() || null
+      website,
+      menu_url,
+      specials_url,
+      reservation_url
     };
     const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
     if (error) return showAlert(error.message, 'error');
+    Object.assign(currentRestaurant, updates);
     showAlert('Restaurant details saved.');
   }
 
@@ -601,6 +628,7 @@ let currentUser = null;
       address: currentRestaurant.address,
       phone_number: currentRestaurant.phone,
       website_url: currentRestaurant.website,
+      specials_url: currentRestaurant.specials_url,
       title,
       price,
       category,
