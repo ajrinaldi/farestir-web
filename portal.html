@@ -141,8 +141,8 @@ footer a { color: #e69d35 !important; text-decoration: none; margin: 0 0.5rem; }
     <!-- CLAIM RESTAURANT CARD (Shown ONLY if verified user has no claimed restaurant yet) -->
     <div id="claim-card" class="card hidden">
       <h2>Select Your Restaurant</h2>
-      <p style="color: var(--muted); font-size: 0.9rem;">
-        Choose your single restaurant below to start your subscription. Your listing is reserved once checkout completes.
+      <p id="claim-subtitle" style="color: var(--muted); font-size: 0.9rem;">
+        Choose your single restaurant below to claim your listing and manage your specials, menu, and links.
       </p>
 
       <label for="restaurant-search" style="margin-top:0.25rem;margin-bottom:0.25rem;font-size:0.85rem;">Search Directory</label>
@@ -298,7 +298,14 @@ let currentUser = null;
     setTimeout(() => box.classList.add('hidden'), 6000);
   }
 
+  // Toggle to true when ready to re-enable Stripe Checkout subscriptions
+  const BILLING_ENABLED = false;
+
   async function init() {
+    if (BILLING_ENABLED) {
+      const sub = document.getElementById('claim-subtitle');
+      if (sub) sub.textContent = 'Choose your single restaurant below to start your subscription. Your listing is reserved once checkout completes.';
+    }
     const params = new URLSearchParams(window.location.search);
     if (params.get('checkout') === 'canceled') {
       selectedRestaurantId = null;
@@ -468,16 +475,72 @@ let currentUser = null;
     const btn = document.getElementById('checkout-btn');
     if (selectedRestaurantId) {
       btn.disabled = false;
-      btn.textContent = restName
-        ? `Continue to Subscription for ${restName}`
-        : 'Continue to Subscription';
+      if (BILLING_ENABLED) {
+        btn.textContent = restName
+          ? `Continue to Subscription for ${restName}`
+          : 'Continue to Subscription';
+      } else {
+        btn.textContent = restName
+          ? `Claim ${restName}`
+          : 'Claim Selected Restaurant';
+      }
     } else {
       btn.disabled = true;
       btn.textContent = 'Select a Restaurant to Continue';
     }
   }
 
+  async function claimRestaurantFree() {
+    if (!selectedRestaurantId || !currentUser) return;
+    const btn = document.getElementById('checkout-btn');
+    btn.disabled = true;
+    btn.textContent = 'Claiming Restaurant...';
+
+    try {
+      const { data: target, error: fetchErr } = await sb
+        .from('restaurants')
+        .select('id, name, website')
+        .eq('id', selectedRestaurantId)
+        .is('owner_id', null)
+        .single();
+
+      if (fetchErr || !target) {
+        throw new Error('This restaurant is no longer available to claim.');
+      }
+
+      const emailDomain = (currentUser.email || '').split('@')[1]?.toLowerCase() || '';
+      const siteHost = (target.website || '')
+        .toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/^www\./, '')
+        .split('/')[0];
+      const domainMatches = Boolean(emailDomain && siteHost && (siteHost === emailDomain || siteHost.endsWith('.' + emailDomain)));
+
+      const { error: updateErr } = await sb
+        .from('restaurants')
+        .update({
+          owner_id: currentUser.id,
+          is_verified: domainMatches,
+          verification_status: domainMatches ? 'verified' : 'pending_review'
+        })
+        .eq('id', selectedRestaurantId)
+        .is('owner_id', null);
+
+      if (updateErr) throw updateErr;
+
+      showAlert(`You have claimed ${target.name}!`);
+      await renderDashboard();
+    } catch (err) {
+      btn.disabled = false;
+      updateCheckoutButton();
+      showAlert(err.message || 'Unable to claim restaurant.', 'error');
+    }
+  }
+
   async function startCheckout() {
+    if (!BILLING_ENABLED) {
+      return claimRestaurantFree();
+    }
     if (!selectedRestaurantId) return;
     const btn = document.getElementById('checkout-btn');
     btn.disabled = true;
