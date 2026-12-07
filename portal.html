@@ -481,20 +481,31 @@ let currentUser = null;
       selectedRestaurantId = null;
       document.getElementById('restaurant-workspace').classList.add('hidden');
 
-      const { data: pendingReq } = await sb
+      const { data: existingReq } = await sb
         .from('claim_requests')
         .select('id, status, restaurants(name)')
         .eq('user_id', currentUser.id)
-        .eq('status', 'pending')
+        .in('status', ['pending', 'rejected'])
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
 
-      if (pendingReq) {
+      if (existingReq) {
         document.getElementById('claim-card').classList.add('hidden');
-        document.getElementById('pending-claim-rest-name').textContent = pendingReq.restaurants?.name || 'your restaurant';
+        const card = document.getElementById('pending-claim-card');
+        document.getElementById('pending-claim-rest-name').textContent = existingReq.restaurants?.name || 'your restaurant';
         document.getElementById('pending-claim-email').textContent = currentUser.email || '';
-        document.getElementById('pending-claim-card').classList.remove('hidden');
+        if (existingReq.status === 'rejected') {
+          card.querySelector('h2').textContent = 'Ownership Verification Declined';
+          const badge = card.querySelector('.badge');
+          if (badge) {
+            badge.textContent = 'Declined';
+            badge.style.background = '#fee2e2';
+            badge.style.color = '#991b1b';
+          }
+          card.querySelector('p').innerHTML = `Your verification request for <strong>${existingReq.restaurants?.name || 'this restaurant'}</strong> was declined. This account is not eligible to submit additional restaurant claims. If you believe this is an error, contact <a href="mailto:information@farestir.com">information@farestir.com</a>.`;
+        }
+        card.classList.remove('hidden');
       } else {
         document.getElementById('pending-claim-card').classList.add('hidden');
         document.getElementById('claim-card').classList.remove('hidden');
