@@ -747,6 +747,13 @@
       const password = document.getElementById('password').value;
       if (!email || !password) return showAlert('Please enter email and password.', 'error');
 
+      if (mode === 'signup') {
+        const agreed = document.getElementById('agree-terms')?.checked;
+        if (!agreed) {
+          return showAlert('Please check the box agreeing to the Terms of Use and Privacy Policy to create an account.', 'warning');
+        }
+      }
+
       const captchaToken = window.turnstile ? turnstile.getResponse() : '';
       if (!captchaToken) {
         return showAlert('Please complete the human verification check first.', 'warning');
@@ -758,6 +765,7 @@
           password,
           options: {
             emailRedirectTo: window.location.origin + window.location.pathname,
+            data: { terms_accepted_at: new Date().toISOString() },
             captchaToken
           }
         })
