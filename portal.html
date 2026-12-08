@@ -393,24 +393,22 @@
     <!-- 3. DASHBOARD VIEW (LOGGED IN & EMAIL VERIFIED) -->
     <div id="dashboard-section" class="hidden">
 
-      <!-- PENDING CLAIM REQUEST CARD (Shown when user submitted a non-domain-matched claim awaiting admin review) -->
+      <!-- PENDING CLAIM REQUEST CARD (Shown when user submitted a claim awaiting admin review) -->
       <div id="pending-claim-card" class="card hidden" style="max-width: 560px; margin: 2rem auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
           <h2 style="margin:0;">Ownership Verification Pending</h2>
           <span class="badge pending">Under Review</span>
         </div>
         <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-top: 0.75rem;">
-          We received your request to manage <strong id="pending-claim-rest-name">your restaurant</strong>. Because your
-          signup email (<strong id="pending-claim-email"></strong>) does not match the restaurant's official website
-          domain, our team is verifying your affiliation so restaurants stay protected from unauthorized claims.
+          We received your request to claim <strong id="pending-claim-rest-name">your restaurant</strong> as
+          <strong id="pending-claim-email"></strong>. To keep restaurant listings secure and prevent unauthorized
+          claims, our team reviews and verifies ownership before activating your workspace.
         </p>
         <p style="color: var(--muted); font-size: 0.9rem; line-height: 1.5;">
           Once approved, simply refresh this page to access your restaurant workspace and publish daily specials. Need
-          faster verification? Email <a href="mailto:information@farestir.com">information@farestir.com</a> from your
-          restaurant contact or call us.
+          assistance? Email <a href="mailto:information@farestir.com">information@farestir.com</a>.
         </p>
       </div>
-
       <!-- CLAIM RESTAURANT CARD (Shown ONLY if verified user has no claimed restaurant yet) -->
       <div id="claim-card" class="card hidden">
         <h2>Select Your Restaurant</h2>
