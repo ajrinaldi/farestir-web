@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FareStir Merchant Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cloudflare.com" async defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
     :root {
       --primary: #182b49;
@@ -1188,6 +1188,11 @@
       if (error) return showAlert(error.message, 'error');
       showAlert('Confirmation link sent to your new email address.');
     }
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleAuth('signin');
+    });
+    init();
 
     init();
   </script>
