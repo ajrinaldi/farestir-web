@@ -614,6 +614,8 @@
     }
 
     function showAuthView() {
+      const pwInput = document.getElementById('password');
+      if (pwInput) pwInput.value = '';
       document.getElementById('auth-section').classList.remove('hidden');
       document.getElementById('reset-password-section').classList.add('hidden');
       document.getElementById('verify-email-section').classList.add('hidden');
@@ -801,7 +803,36 @@
       currentRestaurant = null;
       selectedRestaurantId = null;
       if (window.turnstile) turnstile.reset();
-      init();
+      // Auto-detect claim approval while merchant sits on Ownership Verification Pending screen
+    let pendingPollTimer = null;
+    function startPendingApprovalWatcher() {
+      if (pendingPollTimer) return;
+      pendingPollTimer = setInterval(async () => {
+        if (sessionStorage.getItem('farestir_pending_claim') !== '1' || !currentUser) {
+          clearInterval(pendingPollTimer);
+          pendingPollTimer = null;
+          return;
+        }
+        const { data } = await sb
+          .from('restaurants')
+          .select('id')
+          .eq('owner_id', currentUser.id)
+          .maybeSingle();
+        if (data) {
+          clearInterval(pendingPollTimer);
+          pendingPollTimer = null;
+          renderDashboard();
+        }
+      }, 10000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && sessionStorage.getItem('farestir_pending_claim') === '1' && currentUser) {
+        renderDashboard();
+      }
+    });
+
+    init();
     }
 
     async function renderDashboard() {
@@ -862,6 +893,7 @@
         if (existingReq) {
           if (existingReq.status === 'pending') {
             sessionStorage.setItem('farestir_pending_claim', '1');
+            startPendingApprovalWatcher();
           }
           document.getElementById('claim-card').classList.add('hidden');
           const card = document.getElementById('pending-claim-card');
