@@ -5,7 +5,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FareStir Merchant Portal</title>
-  <link rel="icon" type="image/png" href="farestir-icon.png?v=1" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
@@ -206,6 +205,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       max-height: 142px;
+      /* Shows 3 rows (~74px each) with scroll indicator for the rest */
       overflow-y: auto;
       margin-bottom: 0.75rem;
       background: #fff;
@@ -256,63 +256,17 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
-
-    footer a {
-      color: #e69d35 !important;
-      text-decoration: none;
-      margin: 0 0.5rem;
-    }
   </style>
+  <link rel="icon" type="image/png" href="farestir-icon.png?v=1" />
 </head>
 
 <body>
-
-  <header>
-    <h1 style="margin:0;display:flex;align-items:center;line-height:1;"><a href="index.html"
-        style="display:inline-flex;align-items:center;gap:0.75rem;text-decoration:none;color:inherit;line-height:1;"><img
-          src="farestir-icon.png?v=1" alt="FareStir"
-          style="height:66px;width:66px;border-radius:12px;object-fit:cover;display:block;" /><span
-          style="font-size:1.65rem;font-weight:800;letter-spacing:-0.02em;line-height:1;display:inline-flex;align-items:center;gap:0.55rem;transform:translateY(6px);"><span><span
-              style="color:#e69d35;">Fare</span><span style="color:#d8572a;">Stir</span></span><span
-            style="color:#e69d35;font-weight:400;opacity:0.65;">|</span><span><span
-              style="color:#e69d35;">Merchant</span> <span style="color:#d8572a;">Portal</span></span></span></a></h1>
-    <div id="nav-actions" class="hidden">
-      <span id="user-email-label" style="margin-right: 1rem; font-size: 0.875rem;"></span>
-      <button class="secondary" onclick="signOut()">Sign Out</button>
-    </div>
   </header>
 
-  <div class="container">
-    <div id="alert-box" class="status hidden"></div>
-
-    <!-- 1. AUTHENTICATION VIEW -->
-    <div id="auth-section" class="card"
-      style="max-width: 440px; margin: 3rem auto; padding: 2rem 1.75rem; background: linear-gradient(145deg, #182b49 0%, #101e36 100%); color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.28);">
-      <h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.4rem;">Merchant Sign In</h2>
-      <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your
-        restaurant and publish daily specials.</p>
-      <form id="auth-form">
-        <label for="email" style="color: #f8fafc;">Email Address</label>
-        <input type="email" id="email" name="email" autocomplete="username" placeholder="you@restaurant.com" required
-          style="background: rgba(255, 255, 255, 0.95); color: #0f172a; border-color: rgba(255,255,255,0.25);" />
-        <label for="password" style="color: #f8fafc;">Password</label>
-        <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••"
-          required
-          style="background: rgba(255, 255, 255, 0.95); color: #0f172a; border-color: rgba(255,255,255,0.25);" />
-        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGmPBs8rfzYGjwob" data-theme="dark"
-          style="margin: 0.5rem 0 0.65rem;"></div>
-
-        <div class="actions">
-          <button type="submit">Sign In</button>
-          <button type="button" class="secondary" onclick="openTermsModal()"
-            style="background: #e69d35; color: #182b49; font-weight: 700;">Create Account</button>
-        </div>
-        <div style="margin-top: 0.75rem; font-size: 0.85rem;">
           <a href="#" onclick="requestPasswordReset(); return false;" style="color: #e69d35;">Forgot password?</a>
         </div>
       </form>
     </div>
-
     <!-- 1B. PASSWORD RECOVERY VIEW (Shown when arriving from reset email link) -->
     <div id="reset-password-section" class="card hidden"
       style="max-width: 440px; margin: 3rem auto; padding: 2rem 1.75rem; background: linear-gradient(145deg, #182b49 0%, #101e36 100%); color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.28);">
@@ -366,7 +320,6 @@
           assistance? Email <a href="mailto:information@farestir.com">information@farestir.com</a>.
         </p>
       </div>
-
       <!-- CLAIM RESTAURANT CARD (Shown ONLY if verified user has no claimed restaurant yet) -->
       <div id="claim-card" class="card hidden">
         <h2>Select Your Restaurant</h2>
@@ -392,7 +345,8 @@
       <!-- RESTAURANT MANAGEMENT (Shown ONLY once claimed & subscribed) -->
       <div id="restaurant-workspace" class="hidden">
         <div id="pending-review-banner" class="status warning hidden">
-          <strong>Pending Domain Verification:</strong> Your signup email domain did not match this restaurant's website
+          <strong>Pending Domain Verification:</strong> Your signup email domain did not match this restaurant's
+          website
           domain. You can edit your profile and draft/publish specials right now, and our team will verify your
           affiliation shortly so your specials go live in the FareStir iOS app.
         </div>
@@ -485,7 +439,6 @@
           <h3>Your Published & Draft Specials</h3>
           <div id="specials-list"></div>
         </div>
-
         <!-- ACCOUNT MAINTENANCE CARD -->
         <div class="card">
           <h3>Account Settings</h3>
@@ -505,33 +458,6 @@
       </div>
     </div>
   </div>
-
-  <!-- TERMS & PRIVACY POPUP MODAL -->
-  <div id="terms-modal" class="hidden"
-    style="position:fixed; inset:0; background:rgba(15,23,42,0.72); display:flex; align-items:center; justify-content:center; z-index:9999; padding:1rem;">
-    <div
-      style="background:linear-gradient(145deg, #182b49 0%, #101e36 100%); color:#ffffff; border:2px solid #e69d35; border-radius:12px; max-width:440px; width:100%; padding:1.75rem; box-shadow:0 20px 35px rgba(0,0,0,0.35);">
-      <h3 style="margin:0 0 0.5rem; color:#ffffff;">Terms of Use & Privacy Policy</h3>
-      <p style="color:#e2e8f0; font-size:0.9rem; line-height:1.5; margin:0 0 1rem;">
-        Before creating your FareStir Merchant account, please review and accept our
-        <a href="terms.html" target="_blank" style="color:#e69d35;">Terms of Use</a> and
-        <a href="privacy.html" target="_blank" style="color:#e69d35;">Privacy Policy</a>.
-      </p>
-      <label
-        style="display:flex; align-items:flex-start; gap:0.55rem; font-size:0.88rem; font-weight:400; color:#f8fafc; margin-bottom:1.25rem; cursor:pointer;">
-        <input type="checkbox" id="agree-terms"
-          style="width:auto; margin-top:0.2rem; accent-color:#e69d35; transform:scale(1.15);"
-          onchange="document.getElementById('confirm-signup-btn').disabled = !this.checked;" />
-        <span>I have read and agree to the Terms of Use and Privacy Policy.</span>
-      </label>
-      <div class="actions" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="closeTermsModal()">Cancel</button>
-        <button type="button" id="confirm-signup-btn" disabled onclick="confirmTermsAndSignup()"
-          style="background:#e69d35; color:#182b49; font-weight:700;">Agree & Create Account</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const SUPABASE_URL = 'https://hopxznymhvoefmptphto.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_wZYX1wEwsE4jMWcXczzceA_f77kz9cp';
@@ -1253,6 +1179,32 @@
 
     init();
   </script>
+
+  <!-- TERMS & PRIVACY POPUP MODAL -->
+  <div id="terms-modal" class="hidden"
+    style="position:fixed; inset:0; background:rgba(15,23,42,0.72); display:flex; align-items:center; justify-content:center; z-index:9999; padding:1rem;">
+    <div
+      style="background:linear-gradient(145deg, #182b49 0%, #101e36 100%); color:#ffffff; border:2px solid #e69d35; border-radius:12px; max-width:440px; width:100%; padding:1.75rem; box-shadow:0 20px 35px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 0.5rem; color:#ffffff;">Terms of Use & Privacy Policy</h3>
+      <p style="color:#e2e8f0; font-size:0.9rem; line-height:1.5; margin:0 0 1rem;">
+        Before creating your FareStir Merchant account, please review and accept our
+        <a href="terms.html" target="_blank" style="color:#e69d35;">Terms of Use</a> and
+        <a href="privacy.html" target="_blank" style="color:#e69d35;">Privacy Policy</a>.
+      </p>
+      <label
+        style="display:flex; align-items:flex-start; gap:0.55rem; font-size:0.88rem; font-weight:400; color:#f8fafc; margin-bottom:1.25rem; cursor:pointer;">
+        <input type="checkbox" id="agree-terms"
+          style="width:auto; margin-top:0.2rem; accent-color:#e69d35; transform:scale(1.15);"
+          onchange="document.getElementById('confirm-signup-btn').disabled = !this.checked;" />
+        <span>I have read and agree to the Terms of Use and Privacy Policy.</span>
+      </label>
+      <div class="actions" style="justify-content:flex-end;">
+        <button type="button" class="secondary" onclick="closeTermsModal()">Cancel</button>
+        <button type="button" id="confirm-signup-btn" disabled onclick="confirmTermsAndSignup()"
+          style="background:#e69d35; color:#182b49; font-weight:700;">Agree & Create Account</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <div>
