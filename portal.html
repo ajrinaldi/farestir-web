@@ -589,6 +589,14 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_wZYX1wEwsE4jMWcXczzceA_f77kz9cp';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    // Toggle to true when ready to re-enable Stripe Checkout subscriptions
+    const BILLING_ENABLED = false;
+
+    let currentUser = null;
+    let currentRestaurant = null;
+    let unclaimedList = [];
+    let selectedRestaurantId = null;
+    let isRecoveryMode = false;
 
     // Auto-clear stale JWT if user was deleted from Supabase Auth
     sb.auth.getUser().then(({ error }) => {
@@ -596,10 +604,6 @@
         sb.auth.signOut({ scope: 'local' }).then(() => window.location.reload());
       }
     });
-    let currentUser = null;
-    let currentRestaurant = null;
-    let unclaimedList = [];
-    let selectedRestaurantId = null;
 
     function showAlert(msg, type = 'success') {
       const box = document.getElementById('alert-box');
@@ -609,15 +613,36 @@
       setTimeout(() => box.classList.add('hidden'), 6000);
     }
 
-    // Toggle to true when ready to re-enable Stripe Checkout subscriptions
-    const BILLING_ENABLED = false;
+    function showAuthView() {
+      document.getElementById('auth-section').classList.remove('hidden');
+      document.getElementById('reset-password-section').classList.add('hidden');
+      document.getElementById('verify-email-section').classList.add('hidden');
+      document.getElementById('dashboard-section').classList.add('hidden');
+      document.getElementById('nav-actions').classList.add('hidden');
+    }
+
+    // Register auth state listener BEFORE init() so PASSWORD_RECOVERY is never missed
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        isRecoveryMode = true;
+        currentUser = session?.user || null;
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('verify-email-section').classList.add('hidden');
+        document.getElementById('dashboard-section').classList.add('hidden');
+        document.getElementById('reset-password-section').classList.remove('hidden');
+        showAlert('Enter and save your new password below.');
+      }
+    });
 
     async function init() {
       if (BILLING_ENABLED) {
         const sub = document.getElementById('claim-subtitle');
         if (sub) sub.textContent = 'Choose your single restaurant below to start your subscription. Your listing is reserved once checkout completes.';
       }
+
       const params = new URLSearchParams(window.location.search);
+
+      // 1. Handle Approve/Reject redirect from admin verification email
       if (params.get('force_login') === '1') {
         await sb.auth.signOut({ scope: 'local' });
         currentUser = null;
@@ -629,11 +654,7 @@
         const isErr = params.get('claim_error') === '1';
 
         window.history.replaceState({}, '', window.location.pathname);
-
-        document.getElementById('auth-section').classList.remove('hidden');
-        document.getElementById('verify-email-section').classList.add('hidden');
-        document.getElementById('dashboard-section').classList.add('hidden');
-        document.getElementById('nav-actions').classList.add('hidden');
+        showAuthView();
 
         if (heading) {
           const notice = body
@@ -646,31 +667,17 @@
         }
         return;
       }
-      if (params.get('force_login') === '1') {
-        await sb.auth.signOut({ scope: 'local' });
-        currentUser = null;
-        currentRestaurant = null;
-        selectedRestaurantId = null;
 
-        const heading = params.get('claim_heading');
-        const body = params.get('claim_body');
-        const isErr = params.get('claim_error') === '1';
-
-        window.history.replaceState({}, '', window.location.pathname);
-
-        document.getElementById('auth-section').classList.remove('hidden');
+      // 2. Handle password reset link landing state
+      if (isRecoveryMode || window.location.hash.includes('type=recovery') || params.get('type') === 'recovery') {
+        document.getElementById('auth-section').classList.add('hidden');
         document.getElementById('verify-email-section').classList.add('hidden');
         document.getElementById('dashboard-section').classList.add('hidden');
-        document.getElementById('nav-actions').classList.add('hidden');
-
-        if (heading) {
-          const notice = body
-            ? `${heading} — ${body} Please sign in below.`
-            : `${heading} Please sign in below.`;
-          showAlert(notice, isErr ? 'error' : 'success');
-        }
+        document.getElementById('reset-password-section').classList.remove('hidden');
         return;
       }
+
+      // 3. Handle Stripe checkout query notices
       if (params.get('checkout') === 'canceled') {
         selectedRestaurantId = null;
         window.history.replaceState({}, '', window.location.pathname);
@@ -680,31 +687,15 @@
         showAlert('Subscription active! Your restaurant has been linked to your account.');
       }
 
+      // 4. Load active session or show login card
       const { data: { session } } = await sb.auth.getSession();
       if (session) {
         currentUser = session.user;
         renderDashboard();
       } else {
-        document.getElementById('auth-section').classList.remove('hidden');
-        document.getElementById('verify-email-section').classList.add('hidden');
-        document.getElementById('dashboard-section').classList.add('hidden');
-        document.getElementById('nav-actions').classList.add('hidden');
+        showAuthView();
       }
     }
-
-    let isRecoveryMode = false;
-
-    sb.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        isRecoveryMode = true;
-        currentUser = session?.user || null;
-        document.getElementById('auth-section').classList.add('hidden');
-        document.getElementById('verify-email-section').classList.add('hidden');
-        document.getElementById('dashboard-section').classList.add('hidden');
-        document.getElementById('reset-password-section').classList.remove('hidden');
-        showAlert('Enter and save your new password below.');
-      }
-    });
 
     async function requestPasswordReset() {
       const email = document.getElementById('email').value.trim();
@@ -786,6 +777,7 @@
       currentUser = res.data.user;
       renderDashboard();
     }
+
     async function checkVerificationStatus() {
       const { data: { user }, error } = await sb.auth.getUser();
       if (error) return showAlert(error.message, 'error');
@@ -808,11 +800,13 @@
       currentUser = null;
       currentRestaurant = null;
       selectedRestaurantId = null;
+      if (window.turnstile) turnstile.reset();
       init();
     }
 
     async function renderDashboard() {
       document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('reset-password-section').classList.add('hidden');
       document.getElementById('nav-actions').classList.remove('hidden');
       document.getElementById('user-email-label').textContent = currentUser.email;
 
@@ -868,7 +862,9 @@
               badge.style.background = '#fee2e2';
               badge.style.color = '#991b1b';
             }
-            card.querySelector('p').innerHTML = `Your verification request for <strong>${existingReq.restaurants?.name || 'this restaurant'}</strong> was declined. This account is not eligible to submit additional restaurant claims. If you believe this is an error, contact <a href="mailto:information@farestir.com">information@farestir.com</a>.`;
+            const paragraphs = card.querySelectorAll('p');
+            paragraphs[0].innerHTML = `Your verification request for <strong>${existingReq.restaurants?.name || 'this restaurant'}</strong> was declined. This account is not eligible to submit additional restaurant claims. If you believe this is an error, contact <a href="mailto:information@farestir.com">information@farestir.com</a>.`;
+            if (paragraphs[1]) paragraphs[1].classList.add('hidden');
           }
           card.classList.remove('hidden');
         } else {
@@ -1000,7 +996,7 @@
             .is('owner_id', null);
 
           if (updateErr) throw updateErr;
-          showAlert(`Domain verified! You now manage ${target.name}.`);
+          showAlert(`Ownership verified! You now manage ${target.name}.`);
         } else {
           const { data: { session } } = await sb.auth.getSession();
           if (!session?.access_token) {
@@ -1087,7 +1083,7 @@
       const banner = document.getElementById('pending-review-banner');
       if (currentRestaurant.verification_status === 'pending_review') {
         badge.className = 'badge pending';
-        badge.textContent = 'Pending Domain Verification';
+        badge.textContent = 'Pending Verification';
         banner.classList.remove('hidden');
       } else {
         badge.className = 'badge live';
@@ -1197,7 +1193,7 @@
       document.getElementById('sp-desc').value = '';
       document.getElementById('sp-days').value = '';
       showAlert(currentRestaurant.verification_status === 'pending_review'
-        ? 'Special saved! It will go live in the app as soon as your domain verification is approved.'
+        ? 'Special saved! It will go live in the app as soon as your verification is approved.'
         : 'Special published to FareStir!');
       loadSpecials();
     }
@@ -1232,11 +1228,11 @@
       if (error) return showAlert(error.message, 'error');
       showAlert('Confirmation link sent to your new email address.');
     }
+
     document.getElementById('auth-form').addEventListener('submit', (e) => {
       e.preventDefault();
       handleAuth('signin');
     });
-    init();
 
     init();
   </script>
