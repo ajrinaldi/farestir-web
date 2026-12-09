@@ -803,36 +803,7 @@
       currentRestaurant = null;
       selectedRestaurantId = null;
       if (window.turnstile) turnstile.reset();
-      // Auto-detect claim approval while merchant sits on Ownership Verification Pending screen
-    let pendingPollTimer = null;
-    function startPendingApprovalWatcher() {
-      if (pendingPollTimer) return;
-      pendingPollTimer = setInterval(async () => {
-        if (sessionStorage.getItem('farestir_pending_claim') !== '1' || !currentUser) {
-          clearInterval(pendingPollTimer);
-          pendingPollTimer = null;
-          return;
-        }
-        const { data } = await sb
-          .from('restaurants')
-          .select('id')
-          .eq('owner_id', currentUser.id)
-          .maybeSingle();
-        if (data) {
-          clearInterval(pendingPollTimer);
-          pendingPollTimer = null;
-          renderDashboard();
-        }
-      }, 10000);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && sessionStorage.getItem('farestir_pending_claim') === '1' && currentUser) {
-        renderDashboard();
-      }
-    });
-
-    init();
+      init();
     }
 
     async function renderDashboard() {
@@ -1277,6 +1248,35 @@
     document.getElementById('auth-form').addEventListener('submit', (e) => {
       e.preventDefault();
       handleAuth('signin');
+    });
+
+    // Auto-detect claim approval while merchant sits on Ownership Verification Pending screen
+    let pendingPollTimer = null;
+    function startPendingApprovalWatcher() {
+      if (pendingPollTimer) return;
+      pendingPollTimer = setInterval(async () => {
+        if (sessionStorage.getItem('farestir_pending_claim') !== '1' || !currentUser) {
+          clearInterval(pendingPollTimer);
+          pendingPollTimer = null;
+          return;
+        }
+        const { data } = await sb
+          .from('restaurants')
+          .select('id')
+          .eq('owner_id', currentUser.id)
+          .maybeSingle();
+        if (data) {
+          clearInterval(pendingPollTimer);
+          pendingPollTimer = null;
+          renderDashboard();
+        }
+      }, 10000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && sessionStorage.getItem('farestir_pending_claim') === '1' && currentUser) {
+        renderDashboard();
+      }
     });
 
     init();
