@@ -506,24 +506,6 @@
     </div>
   </div>
 
-  <!-- TERMS & PRIVACY POPUP MODAL -->
-  <div id="terms-modal" class="hidden"
-    style="position:fixed; inset:0; background:rgba(15,23,42,0.72); display:flex; align-items:center; justify-content:center; z-index:9999; padding:1rem;">
-    <div
-      style="background:linear-gradient(145deg, #182b49 0%, #101e36 100%); color:#ffffff; border:2px solid #e69d35; border-radius:12px; max-width:440px; width:100%; padding:1.75rem; box-shadow:0 20px 35px rgba(0,0,0,0.35);">
-      <h3 style="margin:0 0 0.5rem; color:#ffffff;">Terms of Use & Privacy Policy</h3>
-      <p style="color:#e2e8f0; font-size:0.9rem; line-height:1.5; margin:0 0 1rem;">
-        Before creating your FareStir Merchant account, please review and accept our
-        <a href="terms.html" target="_blank" style="color:#e69d35;">Terms of Use</a> and
-        <a href="privacy.html" target="_blank" style="color:#e69d35;">Privacy Policy</a>.
-      </p>
-      <div class="actions" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="closeTermsModal()">Cancel</button>
-        <button type="button" id="confirm-signup-btn" disabled onclick="confirmTermsAndSignup()"
-          style="background:#e69d35; color:#182b49; font-weight:700;">Agree & Create Account</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     const SUPABASE_URL = 'https://hopxznymhvoefmptphto.supabase.co';
@@ -1246,6 +1228,25 @@
 
     init();
   </script>
+
+  <!-- TERMS & PRIVACY POPUP MODAL -->
+  <div id="terms-modal" class="hidden"
+    style="position:fixed; inset:0; background:rgba(15,23,42,0.72); display:flex; align-items:center; justify-content:center; z-index:9999; padding:1rem;">
+    <div
+      style="background:linear-gradient(145deg, #182b49 0%, #101e36 100%); color:#ffffff; border:2px solid #e69d35; border-radius:12px; max-width:440px; width:100%; padding:1.75rem; box-shadow:0 20px 35px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 0.5rem; color:#ffffff;">Terms of Use & Privacy Policy</h3>
+      <p style="color:#e2e8f0; font-size:0.9rem; line-height:1.5; margin:0 0 1rem;">
+        Before creating your FareStir Merchant account, please review and accept our
+        <a href="terms.html" target="_blank" style="color:#e69d35;">Terms of Use</a> and
+        <a href="privacy.html" target="_blank" style="color:#e69d35;">Privacy Policy</a>.
+      </p>
+      <div class="actions" style="justify-content:flex-end;">
+        <button type="button" class="secondary" onclick="closeTermsModal()">Cancel</button>
+        <button type="button" id="confirm-signup-btn" disabled onclick="confirmTermsAndSignup()"
+          style="background:#e69d35; color:#182b49; font-weight:700;">Agree & Create Account</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <div>
