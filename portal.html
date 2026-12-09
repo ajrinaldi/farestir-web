@@ -829,6 +829,16 @@
       if (error) return showAlert(error.message, 'error');
 
       if (owned) {
+        if (sessionStorage.getItem('farestir_pending_claim') === '1') {
+          sessionStorage.removeItem('farestir_pending_claim');
+          await sb.auth.signOut({ scope: 'local' });
+          currentUser = null;
+          currentRestaurant = null;
+          selectedRestaurantId = null;
+          showAuthView();
+          return showAlert('Ownership Approved! Your restaurant claim has been verified. Please sign in again to access your merchant workspace.');
+        }
+
         currentRestaurant = owned;
         document.getElementById('pending-claim-card').classList.add('hidden');
         document.getElementById('claim-card').classList.add('hidden');
@@ -850,6 +860,9 @@
           .maybeSingle();
 
         if (existingReq) {
+          if (existingReq.status === 'pending') {
+            sessionStorage.setItem('farestir_pending_claim', '1');
+          }
           document.getElementById('claim-card').classList.add('hidden');
           const card = document.getElementById('pending-claim-card');
           document.getElementById('pending-claim-rest-name').textContent = existingReq.restaurants?.name || 'your restaurant';
