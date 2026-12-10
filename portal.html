@@ -769,13 +769,18 @@
       document.getElementById('verify-email-section').classList.add('hidden');
       document.getElementById('dashboard-section').classList.remove('hidden');
 
-      const { data: owned, error } = await sb
+      const { data: ownedList, error } = await sb
         .from('restaurants')
         .select('*')
         .eq('owner_id', currentUser.id)
-        .maybeSingle();
+        .order('created_at', { ascending: false })
+        .limit(1);
 
-      if (error) return showAlert(error.message, 'error');
+      if (error) {
+        console.error('Error loading owned restaurant:', error);
+        showAlert(error.message, 'error');
+      }
+      const owned = ownedList?.[0] || null;
 
       if (owned) {
         if (sessionStorage.getItem('farestir_pending_claim') === '1') {
