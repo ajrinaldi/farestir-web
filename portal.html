@@ -1240,6 +1240,13 @@
         <a href="terms.html" target="_blank" style="color:#e69d35;">Terms of Use</a> and
         <a href="privacy.html" target="_blank" style="color:#e69d35;">Privacy Policy</a>.
       </p>
+      <label
+        style="display:flex; align-items:flex-start; gap:0.55rem; font-size:0.88rem; font-weight:400; color:#f8fafc; margin-bottom:1.25rem; cursor:pointer;">
+        <input type="checkbox" id="agree-terms"
+          style="width:auto; margin-top:0.2rem; accent-color:#e69d35; transform:scale(1.15);"
+          onchange="document.getElementById('confirm-signup-btn').disabled = !this.checked;" />
+        <span>I have read and agree to the Terms of Use and Privacy Policy.</span>
+      </label>
       <div class="actions" style="justify-content:flex-end;">
         <button type="button" class="secondary" onclick="closeTermsModal()">Cancel</button>
         <button type="button" id="confirm-signup-btn" disabled onclick="confirmTermsAndSignup()"
