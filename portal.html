@@ -1144,7 +1144,7 @@
 
     async function createSpecial() {
       const title = document.getElementById('sp-title').value.trim();
-      const price = document.getElementById('sp-price').value.trim() || null;
+      const price = document.getElementById('sp-price').value.trim() || '';
       const category = document.getElementById('sp-category').value;
       const description = document.getElementById('sp-desc').value.trim();
       const day_of_week = document.getElementById('sp-days').value.trim() || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday';
@@ -1292,7 +1292,7 @@
           website_url: currentRestaurant.website,
           specials_url: currentRestaurant.specials_url,
           title: `${currentRestaurant.name} Coupon`,
-          price: null,
+          price: '',
           category: 'Coupons',
           description: 'Show this coupon to your server.',
           day_of_week: 'Daily',
