@@ -1205,6 +1205,35 @@
       loadSpecials();
     }
 
+    async function compressImageIfNeeded(file) {
+      if (file.size <= 4.5 * 1024 * 1024 && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        return { blob: file, contentType: file.type, ext: file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg') };
+      }
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxDim = 1600;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+            else { width = Math.round(width * maxDim / height); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => {
+            if (!blob) return reject(new Error('Could not process image.'));
+            resolve({ blob, contentType: 'image/jpeg', ext: 'jpg' });
+          }, 'image/jpeg', 0.85);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Unsupported image format. Please upload a JPG, PNG, or WebP.')); };
+        img.src = url;
+      });
+    }
+
     async function createCoupon() {
       const statusEl = document.getElementById('cp-status');
       const setCpStatus = (msg, isErr) => {
@@ -1219,18 +1248,18 @@
       const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
 
       if (!imageFile) return setCpStatus('Please select a coupon image first.', true);
-      if (imageFile.size > 5 * 1024 * 1024) return setCpStatus('Image must be 5MB or smaller.', true);
 
       const pubBtn = document.getElementById('publish-cp-btn');
       if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing Coupon...'; }
-      if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Uploading coupon image...'; }
+      if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Optimizing & uploading coupon image...'; }
 
-      let uploadBlob = imageFile;
-      let contentType = imageFile.type;
-      let ext = 'jpg';
-      if (contentType === 'image/png') ext = 'png';
-      else if (contentType === 'image/webp') ext = 'webp';
-      else contentType = 'image/jpeg';
+      let uploadBlob, contentType, ext;
+      try {
+        ({ blob: uploadBlob, contentType, ext } = await compressImageIfNeeded(imageFile));
+      } catch (err) {
+        if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+        return setCpStatus(err.message, true);
+      }
 
       const filePath = `${currentUser.id}/coupon_${Date.now()}.${ext}`;
       const { error: uploadErr } = await sb.storage
