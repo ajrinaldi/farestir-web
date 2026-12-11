@@ -397,6 +397,36 @@
           affiliation shortly so your specials go live in the FareStir iOS app.
         </div>
 
+        <!-- DINER CLICKS & ENGAGEMENT ANALYTICS -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+            <h3 style="margin:0;">Diner Clicks & Engagement (Last 30 Days)</h3>
+            <button type="button" class="secondary" style="padding:0.3rem 0.7rem; font-size:0.8rem;" onclick="loadAnalytics()">Refresh</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:0.65rem; text-align:center;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-total" style="font-size:1.35rem; font-weight:800; color:#182b49;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Total Clicks</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-map" style="font-size:1.35rem; font-weight:800; color:#2563eb;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Map Clicks</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-links" style="font-size:1.35rem; font-weight:800; color:#7c3aed;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Menu / Web / Reserve</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-call" style="font-size:1.35rem; font-weight:800; color:#16a34a;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Call Clicks</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-deals" style="font-size:1.35rem; font-weight:800; color:#d8572a;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Specials & Coupons</div>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
             <h2 id="rest-name" style="margin:0;">Restaurant Name</h2>
@@ -1103,7 +1133,35 @@
       showAlert('Restaurant details saved.');
     }
 
+    async function loadAnalytics() {
+      if (!currentRestaurant) return;
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await sb
+        .from('special_events')
+        .select('event_type')
+        .eq('restaurant_id', currentRestaurant.id)
+        .gte('created_at', since);
+
+      if (error || !data) return;
+      let total = 0, mapClicks = 0, linkClicks = 0, callClicks = 0, dealClicks = 0;
+      for (const row of data) {
+        const t = row.event_type || '';
+        if (t === 'view') continue;
+        total++;
+        if (t === 'map_click') mapClicks++;
+        else if (['website_click', 'menu_click', 'reserve_click'].includes(t)) linkClicks++;
+        else if (t === 'call_click') callClicks++;
+        else if (['specials_click', 'coupon_click', 'events_click', 'happy_hour_click'].includes(t)) dealClicks++;
+      }
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-map').textContent = mapClicks;
+      document.getElementById('stat-links').textContent = linkClicks;
+      document.getElementById('stat-call').textContent = callClicks;
+      document.getElementById('stat-deals').textContent = dealClicks;
+    }
+
     async function loadSpecials() {
+      loadAnalytics();
       const { data, error } = await sb
         .from('specials')
         .select('*')
