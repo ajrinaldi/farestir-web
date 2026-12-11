@@ -421,8 +421,16 @@
               <div style="font-size:0.78rem; color:#64748b;">Call Clicks</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
-              <div id="stat-deals" style="font-size:1.35rem; font-weight:800; color:#d8572a;">0</div>
-              <div style="font-size:0.78rem; color:#64748b;">Specials & Coupons</div>
+              <div id="stat-coupons" style="font-size:1.35rem; font-weight:800; color:#db2777;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Coupon Clicks</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-events" style="font-size:1.35rem; font-weight:800; color:#92400e;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Events Clicks</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-hh" style="font-size:1.35rem; font-weight:800; color:#d8572a;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Happy Hour Clicks</div>
             </div>
           </div>
         </div>
@@ -1143,21 +1151,25 @@
         .gte('created_at', since);
 
       if (error || !data) return;
-      let total = 0, mapClicks = 0, linkClicks = 0, callClicks = 0, dealClicks = 0;
+      let total = 0, mapClicks = 0, linkClicks = 0, callClicks = 0, couponClicks = 0, eventClicks = 0, hhClicks = 0;
       for (const row of data) {
         const t = row.event_type || '';
         if (t === 'view') continue;
         total++;
         if (t === 'map_click') mapClicks++;
-        else if (['website_click', 'menu_click', 'reserve_click'].includes(t)) linkClicks++;
+        else if (['specials_click', 'website_click', 'menu_click', 'reserve_click'].includes(t)) linkClicks++;
         else if (t === 'call_click') callClicks++;
-        else if (['specials_click', 'coupon_click', 'events_click', 'happy_hour_click'].includes(t)) dealClicks++;
+        else if (t === 'coupon_click') couponClicks++;
+        else if (t === 'events_click') eventClicks++;
+        else if (t === 'happy_hour_click') hhClicks++;
       }
       document.getElementById('stat-total').textContent = total;
       document.getElementById('stat-map').textContent = mapClicks;
       document.getElementById('stat-links').textContent = linkClicks;
       document.getElementById('stat-call').textContent = callClicks;
-      document.getElementById('stat-deals').textContent = dealClicks;
+      document.getElementById('stat-coupons').textContent = couponClicks;
+      document.getElementById('stat-events').textContent = eventClicks;
+      document.getElementById('stat-hh').textContent = hhClicks;
     }
 
     async function loadSpecials() {
