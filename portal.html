@@ -1165,7 +1165,7 @@
         const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
         const { error: uploadErr } = await sb.storage
           .from('specials-flyers')
-          .upload(filePath, imageFile, { contentType: imageFile.type, upsert: true });
+          .upload(filePath, imageFile, { contentType: imageFile.type || 'image/jpeg', upsert: true });
         if (uploadErr) {
           if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
           return showAlert('Image upload failed: ' + uploadErr.message, 'error');
@@ -1218,7 +1218,7 @@
       const filePath = `${currentUser.id}/coupon_${Date.now()}.${ext}`;
       const { error: uploadErr } = await sb.storage
         .from('specials-flyers')
-        .upload(filePath, imageFile, { contentType: imageFile.type, upsert: true });
+        .upload(filePath, imageFile, { contentType: imageFile.type || 'image/jpeg', upsert: true });
 
       if (uploadErr) {
         if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
