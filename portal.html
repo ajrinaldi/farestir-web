@@ -1511,31 +1511,28 @@
     <div style="margin-top: 0.5rem;">© 2026 Cape Fear Software Development, LLC</div>
   </footer>
 
-<style>
-  .fs-card-tinted { transition: transform 0.15s ease; }
-</style>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const palette = {
-    "Specials":   { bg: "#fff7ed", border: "#fed7aa", text: "#ea580c" },
-    "Menu":       { bg: "#faf5ff", border: "#e9d5ff", text: "#7e22ce" },
-    "Reserve":    { bg: "#f0fdfa", border: "#99f6e4", text: "#0f766e" },
-    "Website":    { bg: "#eff6ff", border: "#bfdbfe", text: "#1d4ed8" },
-    "Map":        { bg: "#eef2ff", border: "#c7d2fe", text: "#4338ca" },
-    "Call":       { bg: "#f0fdf4", border: "#bbf7d0", text: "#15803d" },
-    "Coupon":     { bg: "#fdf2f8", border: "#fbcfe8", text: "#be185d" },
-    "Events":     { bg: "#fffbeb", border: "#fde68a", text: "#b45309" },
-    "Happy Hour": { bg: "#fef2f2", border: "#fecaca", text: "#dc2626" }
+    "Specials":   "#ea580c",
+    "Menu":       "#7e22ce",
+    "Reserve":    "#0f766e",
+    "Website":    "#1d4ed8",
+    "Map":        "#4338ca",
+    "Call":       "#15803d",
+    "Coupon":     "#be185d",
+    "Events":     "#b45309",
+    "Happy Hour": "#dc2626"
   };
 
   document.querySelectorAll("div").forEach(el => {
     const lines = el.innerText.trim().split("\n").map(s => s.trim()).filter(Boolean);
     if (lines.length === 2 && palette[lines[1]]) {
-      const c = palette[lines[1]];
-      el.style.backgroundColor = c.bg;
-      el.style.border = `1px solid ${c.border}`;
-      const numEl = el.firstElementChild;
-      if (numEl) numEl.style.color = c.text;
+      el.style.backgroundColor = palette[lines[1]];
+      el.style.border = "none";
+      Array.from(el.children).forEach(child => {
+        child.style.color = "#ffffff";
+      });
     }
   });
 });
