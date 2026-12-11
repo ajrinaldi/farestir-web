@@ -487,8 +487,9 @@
         <div class="card">
           <h3>Add New Coupon</h3>
           <label for="cp-image">Coupon Image (JPG, PNG, WebP up to 5MB) *</label>
-          <input type="file" id="cp-image" accept="image/jpeg,image/png,image/webp" />
-          <button id="publish-cp-btn" onclick="createCoupon()">Publish Coupon</button>
+          <input type="file" id="cp-image" accept="image/*" />
+          <button type="button" id="publish-cp-btn" onclick="createCoupon()">Publish Coupon</button>
+          <div id="cp-status" style="margin-top:0.65rem;font-size:0.9rem;font-weight:600;"></div>
         </div>
 
         <!-- EXISTING SPECIALS LIST -->
@@ -1205,24 +1206,40 @@
     }
 
     async function createCoupon() {
+      const statusEl = document.getElementById('cp-status');
+      const setCpStatus = (msg, isErr) => {
+        if (statusEl) {
+          statusEl.style.color = isErr ? '#dc2626' : '#15803d';
+          statusEl.textContent = msg;
+        }
+        showAlert(msg, isErr ? 'error' : 'success');
+      };
+
       const imageInput = document.getElementById('cp-image');
       const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
 
-      if (!imageFile) return showAlert('Please select a coupon image to upload.', 'error');
-      if (imageFile.size > 5 * 1024 * 1024) return showAlert('Image must be 5MB or smaller.', 'error');
+      if (!imageFile) return setCpStatus('Please select a coupon image first.', true);
+      if (imageFile.size > 5 * 1024 * 1024) return setCpStatus('Image must be 5MB or smaller.', true);
 
       const pubBtn = document.getElementById('publish-cp-btn');
       if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing Coupon...'; }
+      if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Uploading coupon image...'; }
 
-      const ext = (imageFile.name.split('.').pop() || 'jpg').toLowerCase();
+      let uploadBlob = imageFile;
+      let contentType = imageFile.type;
+      let ext = 'jpg';
+      if (contentType === 'image/png') ext = 'png';
+      else if (contentType === 'image/webp') ext = 'webp';
+      else contentType = 'image/jpeg';
+
       const filePath = `${currentUser.id}/coupon_${Date.now()}.${ext}`;
       const { error: uploadErr } = await sb.storage
         .from('specials-flyers')
-        .upload(filePath, imageFile, { contentType: imageFile.type || 'image/jpeg', upsert: true });
+        .upload(filePath, uploadBlob, { contentType, upsert: true });
 
       if (uploadErr) {
         if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
-        return showAlert('Coupon image upload failed: ' + uploadErr.message, 'error');
+        return setCpStatus('Coupon image upload failed: ' + uploadErr.message, true);
       }
 
       const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
