@@ -1251,7 +1251,7 @@
 
       const pubBtn = document.getElementById('publish-cp-btn');
       if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing Coupon...'; }
-      if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Optimizing & uploading coupon image...'; }
+      if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Optimizing coupon image...'; }
 
       let uploadBlob, contentType, ext;
       try {
@@ -1261,44 +1261,56 @@
         return setCpStatus(err.message, true);
       }
 
-      const filePath = `${currentUser.id}/coupon_${Date.now()}.${ext}`;
-      const { error: uploadErr } = await sb.storage
-        .from('specials-flyers')
-        .upload(filePath, uploadBlob, { contentType, upsert: true });
+      try {
+        if (statusEl) statusEl.textContent = 'Uploading compressed coupon (' + Math.round(uploadBlob.size / 1024) + ' KB)...';
+        const { data: sessData } = await sb.auth.getSession();
+        if (!sessData?.session) {
+          throw new Error('Your login session expired — please refresh the page and sign in again.');
+        }
 
-      if (uploadErr) {
+        const filePath = `${sessData.session.user.id}/coupon_${Date.now()}.${ext}`;
+        const uploadPromise = sb.storage
+          .from('specials-flyers')
+          .upload(filePath, uploadBlob, { contentType, upsert: true });
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Storage upload timed out after 15s. Check Supabase Storage policies.')), 15000)
+        );
+        const { error: uploadErr } = await Promise.race([uploadPromise, timeoutPromise]);
+        if (uploadErr) throw new Error('Storage error: ' + uploadErr.message);
+
+        if (statusEl) statusEl.textContent = 'Saving coupon to restaurant listing...';
+        const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
+        const image_url = pubData?.publicUrl || null;
+
+        const { error } = await sb.from('specials').insert({
+          restaurant_id: currentRestaurant.id,
+          owner_user_id: sessData.session.user.id,
+          restaurant_name: currentRestaurant.name,
+          city: currentRestaurant.city,
+          address: currentRestaurant.address,
+          phone_number: currentRestaurant.phone,
+          website_url: currentRestaurant.website,
+          specials_url: currentRestaurant.specials_url,
+          title: `${currentRestaurant.name} Coupon`,
+          price: null,
+          category: 'Coupons',
+          description: 'Show this coupon to your server.',
+          day_of_week: 'Daily',
+          image_url,
+          is_active: true
+        });
+        if (error) throw new Error('Database error: ' + error.message);
+
         if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
-        return setCpStatus('Coupon image upload failed: ' + uploadErr.message, true);
+        if (imageInput) imageInput.value = '';
+        setCpStatus(currentRestaurant.verification_status === 'pending_review'
+          ? 'Coupon saved! It will go live in the app as soon as your verification is approved.'
+          : 'Coupon published to FareStir!', false);
+        loadSpecials();
+      } catch (err) {
+        if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+        setCpStatus(err.message || 'Unexpected upload error.', true);
       }
-
-      const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
-      const image_url = pubData?.publicUrl || null;
-
-      const { error } = await sb.from('specials').insert({
-        restaurant_id: currentRestaurant.id,
-        owner_user_id: currentUser.id,
-        restaurant_name: currentRestaurant.name,
-        city: currentRestaurant.city,
-        address: currentRestaurant.address,
-        phone_number: currentRestaurant.phone,
-        website_url: currentRestaurant.website,
-        specials_url: currentRestaurant.specials_url,
-        title: `${currentRestaurant.name} Coupon`,
-        price: null,
-        category: 'Coupons',
-        description: 'Show this coupon to your server.',
-        day_of_week: 'Daily',
-        image_url,
-        is_active: true
-      });
-
-      if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
-      if (error) return showAlert(error.message, 'error');
-      if (imageInput) imageInput.value = '';
-      showAlert(currentRestaurant.verification_status === 'pending_review'
-        ? 'Coupon saved! It will go live in the app as soon as your verification is approved.'
-        : 'Coupon published to FareStir!');
-      loadSpecials();
     }
 
     async function togglePublish(id, newState) {
