@@ -399,39 +399,54 @@
 
         <!-- DINER CLICKS & ENGAGEMENT ANALYTICS -->
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
             <h3 style="margin:0;">Diner Clicks & Engagement (Last 30 Days)</h3>
             <button type="button" class="secondary" style="padding:0.3rem 0.7rem; font-size:0.8rem;" onclick="loadAnalytics()">Refresh</button>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:0.65rem; text-align:center;">
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.65rem; text-align:center;">
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
-              <div id="stat-total" style="font-size:1.35rem; font-weight:800; color:#182b49;">0</div>
-              <div style="font-size:0.78rem; color:#64748b;">Total Clicks</div>
+              <div id="stat-specials" style="font-size:1.35rem; font-weight:800; color:#ea580c;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Specials</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-menu" style="font-size:1.35rem; font-weight:800; color:#7c3aed;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Menu</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-reserve" style="font-size:1.35rem; font-weight:800; color:#0d9488;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Reserve</div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
+              <div id="stat-website" style="font-size:1.35rem; font-weight:800; color:#4f46e5;">0</div>
+              <div style="font-size:0.78rem; color:#64748b;">Website</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
               <div id="stat-map" style="font-size:1.35rem; font-weight:800; color:#2563eb;">0</div>
-              <div style="font-size:0.78rem; color:#64748b;">Map Clicks</div>
-            </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
-              <div id="stat-links" style="font-size:1.35rem; font-weight:800; color:#7c3aed;">0</div>
-              <div style="font-size:0.78rem; color:#64748b;">Menu / Web / Reserve</div>
+              <div style="font-size:0.78rem; color:#64748b;">Map</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
               <div id="stat-call" style="font-size:1.35rem; font-weight:800; color:#16a34a;">0</div>
-              <div style="font-size:0.78rem; color:#64748b;">Call Clicks</div>
+              <div style="font-size:0.78rem; color:#64748b;">Call</div>
             </div>
+
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
               <div id="stat-coupons" style="font-size:1.35rem; font-weight:800; color:#db2777;">0</div>
-              <div style="font-size:0.78rem; color:#64748b;">Coupon Clicks</div>
+              <div style="font-size:0.78rem; color:#64748b;">Coupon</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
               <div id="stat-events" style="font-size:1.35rem; font-weight:800; color:#92400e;">0</div>
-              <div style="font-size:0.78rem; color:#64748b;">Events Clicks</div>
+              <div style="font-size:0.78rem; color:#64748b;">Events</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem;">
               <div id="stat-hh" style="font-size:1.35rem; font-weight:800; color:#d8572a;">0</div>
-              <div style="font-size:0.78rem; color:#64748b;">Happy Hour Clicks</div>
+              <div style="font-size:0.78rem; color:#64748b;">Happy Hour</div>
             </div>
+          </div>
+
+          <div style="margin-top:0.75rem; background:#182b49; color:#ffffff; border-radius:8px; padding:0.75rem 1rem; display:flex; justify-content:center; align-items:center; gap:0.65rem; text-align:center;">
+            <span style="font-size:0.95rem; font-weight:600; color:#e2e8f0;">Total Clicks (Last 30 Days):</span>
+            <span id="stat-total" style="font-size:1.4rem; font-weight:800; color:#e69d35;">0</span>
           </div>
         </div>
 
@@ -1151,25 +1166,35 @@
         .gte('created_at', since);
 
       if (error || !data) return;
-      let total = 0, mapClicks = 0, linkClicks = 0, callClicks = 0, couponClicks = 0, eventClicks = 0, hhClicks = 0;
+      const counts = {
+        specials_click: 0,
+        menu_click: 0,
+        reserve_click: 0,
+        website_click: 0,
+        map_click: 0,
+        call_click: 0,
+        coupon_click: 0,
+        events_click: 0,
+        happy_hour_click: 0,
+      };
+      let total = 0;
       for (const row of data) {
         const t = row.event_type || '';
-        if (t === 'view') continue;
-        total++;
-        if (t === 'map_click') mapClicks++;
-        else if (['specials_click', 'website_click', 'menu_click', 'reserve_click'].includes(t)) linkClicks++;
-        else if (t === 'call_click') callClicks++;
-        else if (t === 'coupon_click') couponClicks++;
-        else if (t === 'events_click') eventClicks++;
-        else if (t === 'happy_hour_click') hhClicks++;
+        if (t in counts) {
+          counts[t]++;
+          total++;
+        }
       }
+      document.getElementById('stat-specials').textContent = counts.specials_click;
+      document.getElementById('stat-menu').textContent = counts.menu_click;
+      document.getElementById('stat-reserve').textContent = counts.reserve_click;
+      document.getElementById('stat-website').textContent = counts.website_click;
+      document.getElementById('stat-map').textContent = counts.map_click;
+      document.getElementById('stat-call').textContent = counts.call_click;
+      document.getElementById('stat-coupons').textContent = counts.coupon_click;
+      document.getElementById('stat-events').textContent = counts.events_click;
+      document.getElementById('stat-hh').textContent = counts.happy_hour_click;
       document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-map').textContent = mapClicks;
-      document.getElementById('stat-links').textContent = linkClicks;
-      document.getElementById('stat-call').textContent = callClicks;
-      document.getElementById('stat-coupons').textContent = couponClicks;
-      document.getElementById('stat-events').textContent = eventClicks;
-      document.getElementById('stat-hh').textContent = hhClicks;
     }
 
     async function loadSpecials() {
