@@ -455,7 +455,6 @@
                 <option value="Drinks">Drinks</option>
                 <option value="Happy Hour">Happy Hour</option>
                 <option value="Events">Events (Music Bingo, Trivia, Live Music)</option>
-                <option value="Coupons">Coupons</option>
                 <option value="Lunch">Lunch</option>
                 <option value="Dinner">Dinner</option>
                 <option value="Brunch">Brunch</option>
@@ -479,9 +478,48 @@
           </div>
           <label for="sp-desc">Description *</label>
           <textarea id="sp-desc" rows="2" placeholder="Details, hours, or happy hour terms..."></textarea>
-          <label for="sp-image">Promo Flyer / Coupon Image (Optional — JPG, PNG, WebP up to 5MB)</label>
+          <label for="sp-image">Event / Special Flyer Image (Optional — JPG, PNG, WebP up to 5MB)</label>
           <input type="file" id="sp-image" accept="image/jpeg,image/png,image/webp" />
           <button id="publish-sp-btn" onclick="createSpecial()">Publish Special</button>
+        </div>
+
+        <!-- CREATE COUPON CARD -->
+        <div class="card">
+          <h3>Add New Coupon</h3>
+          <div class="row">
+            <div>
+              <label for="cp-title">Coupon Title *</label>
+              <input type="text" id="cp-title" placeholder="e.g., $5 Off $25 or Free Appetizer" />
+            </div>
+            <div>
+              <label for="cp-price">Discount / Offer Value (Optional)</label>
+              <input type="text" id="cp-price" placeholder="e.g., $5 Off or BOGO 50% Off" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="cp-days">Days Valid</label>
+              <select id="cp-days">
+                <option value="Daily">Daily</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+                <option value="Weekdays (Mon–Fri)">Weekdays (Mon–Fri)</option>
+                <option value="Weekends (Sat–Sun)">Weekends (Sat–Sun)</option>
+              </select>
+            </div>
+            <div>
+              <label for="cp-image">Coupon Image / Graphic (Optional — JPG, PNG, WebP up to 5MB)</label>
+              <input type="file" id="cp-image" accept="image/jpeg,image/png,image/webp" />
+            </div>
+          </div>
+          <label for="cp-desc">Coupon Terms & Details *</label>
+          <textarea id="cp-desc" rows="2" placeholder="e.g., Show this coupon to your server. Dine-in only, one per table..."></textarea>
+          <button id="publish-cp-btn" onclick="createCoupon()">Publish Coupon</button>
         </div>
 
         <!-- EXISTING SPECIALS LIST -->
@@ -1194,6 +1232,68 @@
       showAlert(currentRestaurant.verification_status === 'pending_review'
         ? 'Special saved! It will go live in the app as soon as your verification is approved.'
         : 'Special published to FareStir!');
+      loadSpecials();
+    }
+
+    async function createCoupon() {
+      const title = document.getElementById('cp-title').value.trim();
+      const price = document.getElementById('cp-price').value.trim() || null;
+      const description = document.getElementById('cp-desc').value.trim();
+      const day_of_week = document.getElementById('cp-days').value.trim() || 'Daily';
+      const imageInput = document.getElementById('cp-image');
+      const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
+
+      if (!title || !description) return showAlert('Coupon title and details are required.', 'error');
+
+      const pubBtn = document.getElementById('publish-cp-btn');
+      if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing Coupon...'; }
+
+      let image_url = null;
+      if (imageFile) {
+        if (imageFile.size > 5 * 1024 * 1024) {
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+          return showAlert('Coupon image must be 5MB or smaller.', 'error');
+        }
+        const ext = (imageFile.name.split('.').pop() || 'jpg').toLowerCase();
+        const filePath = `${currentUser.id}/coupon_${Date.now()}.${ext}`;
+        const { error: uploadErr } = await sb.storage
+          .from('specials-flyers')
+          .upload(filePath, imageFile, { contentType: imageFile.type, upsert: true });
+        if (uploadErr) {
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+          return showAlert('Image upload failed: ' + uploadErr.message, 'error');
+        }
+        const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
+        image_url = pubData?.publicUrl || null;
+      }
+
+      const { error } = await sb.from('specials').insert({
+        restaurant_id: currentRestaurant.id,
+        owner_user_id: currentUser.id,
+        restaurant_name: currentRestaurant.name,
+        city: currentRestaurant.city,
+        address: currentRestaurant.address,
+        phone_number: currentRestaurant.phone,
+        website_url: currentRestaurant.website,
+        specials_url: currentRestaurant.specials_url,
+        title,
+        price,
+        category: 'Coupons',
+        description,
+        day_of_week,
+        image_url,
+        is_active: true
+      });
+
+      if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+      if (error) return showAlert(error.message, 'error');
+      document.getElementById('cp-title').value = '';
+      document.getElementById('cp-price').value = '';
+      document.getElementById('cp-desc').value = '';
+      if (imageInput) imageInput.value = '';
+      showAlert(currentRestaurant.verification_status === 'pending_review'
+        ? 'Coupon saved! It will go live in the app as soon as your verification is approved.'
+        : 'Coupon published to FareStir!');
       loadSpecials();
     }
 
