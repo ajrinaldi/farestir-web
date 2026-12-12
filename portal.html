@@ -401,7 +401,7 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
             <h3 style="margin:0;">Diner Clicks & Engagement (Last 30 Days)</h3>
-            <button type="button" id="refresh-analytics-btn" style="padding:0.3rem 0.7rem; font-size:0.8rem; background:#16a34a; color:#ffffff; border:1px solid #16a34a; border-radius:6px; font-weight:600; cursor:pointer; transition:all 0.2s ease;" onclick="loadAnalytics(true)">Refresh</button>
+            <button type="button" id="refresh-analytics-btn" style="padding:0.3rem 0.7rem; font-size:0.8rem; background:#16a34a; color:#ffffff; border:1px solid #16a34a; border-radius:6px; font-weight:600; cursor:pointer; transition:all 0.2s ease;" onclick="loadAnalytics(true)">Refresh Click Count</button>
           </div>
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.65rem; text-align:center;">
             <div style="background:#ffedd5; border:1px solid #fdba74; border-radius:8px; padding:0.65rem;">
@@ -1168,7 +1168,7 @@
         .gte('created_at', since);
 
       if (error || !data) {
-        if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
+        if (btn) { btn.disabled = false; btn.textContent = "Refresh Click Count"; }
         if (manual && error) showAlert("Analytics error: " + error.message, "error");
         return;
       }
@@ -1205,9 +1205,9 @@
         btn.disabled = false;
         if (manual) {
           btn.textContent = "Updated!";
-          setTimeout(() => { btn.textContent = "Refresh"; }, 1200);
+          setTimeout(() => { btn.textContent = "Refresh Click Count"; }, 1200);
         } else {
-          btn.textContent = "Refresh";
+          btn.textContent = "Refresh Click Count";
         }
       }
     }
