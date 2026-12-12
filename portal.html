@@ -291,7 +291,7 @@
       <style>#auth-section input { margin-bottom: 0.7rem; padding: 0.55rem 0.65rem; } #auth-section .cf-turnstile { margin: 0.25rem 0 0.6rem !important; }</style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
       <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your
         restaurant and publish daily specials.</p>
-      <form id="auth-form">
+      <form id="auth-form" onsubmit="event.preventDefault(); handleAuth('signin');">
         <label for="email" style="color: #f8fafc;">Email Address</label>
         <input type="email" id="email" name="email" autocomplete="username" placeholder="you@restaurant.com" required
           style="background: rgba(255, 255, 255, 0.95); color: #0f172a; border-color: rgba(255,255,255,0.25);" />
@@ -303,10 +303,11 @@
           style="margin: 0.5rem 0 0.65rem;"></div>
 
         <div class="actions">
-          <button type="submit">Sign In</button>
+          <button type="submit" id="signin-btn">Sign In</button>
           <button type="button" class="secondary" onclick="openTermsModal()"
             style="background: #e69d35; color: #182b49; font-weight: 700;">Create Account</button>
         </div>
+        <div id="auth-status" style="margin-top:0.65rem;font-size:0.88rem;font-weight:600;min-height:1.1rem;"></div>
         <div style="margin-top: 0.75rem; font-size: 0.85rem;">
           <a href="#" onclick="requestPasswordReset(); return false;" style="color: #e69d35;">Forgot password?</a>
         </div>
@@ -696,7 +697,7 @@
       }
       const captchaToken = window.turnstile ? turnstile.getResponse() : '';
       if (!captchaToken) {
-        return showAlert('Please complete the human verification check first.', 'warning');
+        return setAuthStatus('Please complete the human verification check first.', 'warning');
       }
       const { error } = await sb.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + window.location.pathname,
@@ -749,9 +750,19 @@
     }
 
     async function handleAuth(mode) {
+      const authStatus = document.getElementById('auth-status');
+      const setAuthStatus = (msg, type = 'error') => {
+        if (authStatus) {
+          authStatus.style.color = type === 'error' ? '#fca5a5' : (type === 'warning' ? '#fde047' : '#86efac');
+          authStatus.textContent = msg;
+        }
+        showAlert(msg, type);
+      };
+      if (authStatus) authStatus.textContent = '';
+
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      if (!email || !password) return showAlert('Please enter email and password.', 'error');
+      if (!email || !password) return setAuthStatus('Please enter email and password.', 'error');
 
       if (mode === 'signup') {
         const agreed = document.getElementById('agree-terms')?.checked;
@@ -782,12 +793,12 @@
         });
 
       if (window.turnstile) turnstile.reset();
-      if (res.error) return showAlert(res.error.message, 'error');
+      if (res.error) return setAuthStatus(res.error.message, 'error');
       if (mode === 'signup' && !res.data.session) {
         if (res.data?.user?.identities?.length === 0) {
-          return showAlert('An account with this email already exists. Please click Sign In or Forgot password.', 'warning');
+          return setAuthStatus('An account with this email already exists. Please click Sign In or Forgot password.', 'warning');
         }
-        return showAlert('Account created! Check your email to confirm your address before signing in.');
+        return setAuthStatus('Account created! Check your email to confirm your address before signing in.', 'success');
       }
       currentUser = res.data.user;
       renderDashboard();
@@ -1479,10 +1490,7 @@
       showAlert('Confirmation link sent to your new email address.');
     }
 
-    document.getElementById('auth-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      handleAuth('signin');
-    });
+
 
     // Auto-detect claim approval while merchant sits on Ownership Verification Pending screen
     let pendingPollTimer = null;
