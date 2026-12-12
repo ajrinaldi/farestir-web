@@ -540,7 +540,7 @@
         <div class="card">
           <h3>Add A New Coupon</h3>
           <label for="cp-image">Coupon Image (JPG, PNG, WebP up to 5MB) *</label>
-          <input type="file" id="cp-image" accept="image/*" />
+          <input type="file" id="cp-image" accept="image/jpeg,image/png,image/webp" />
           <button type="button" id="publish-cp-btn" onclick="createCoupon()">Publish Coupon</button>
           <div id="cp-status" style="margin-top:0.65rem;font-size:0.9rem;font-weight:600;"></div>
         </div>
@@ -1268,6 +1268,11 @@
 
       let image_url = null;
       if (imageFile) {
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (!allowedTypes.includes(imageFile.type) || imageFile.name.toLowerCase().endsWith('.svg')) {
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
+          return showAlert('Only JPG, PNG, and WebP images are allowed.', 'error');
+        }
         if (imageFile.size > 5 * 1024 * 1024) {
           if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
           return showAlert('Image must be 5MB or smaller.', 'error');
@@ -1362,6 +1367,12 @@
       const pubBtn = document.getElementById('publish-cp-btn');
       if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing Coupon...'; }
       if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Optimizing coupon image...'; }
+
+      const allowedCpTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedCpTypes.includes(imageFile.type) || imageFile.name.toLowerCase().endsWith('.svg')) {
+        if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+        return setCpStatus('Only JPG, PNG, and WebP images are allowed.', true);
+      }
 
       let uploadBlob, contentType, ext;
       try {
