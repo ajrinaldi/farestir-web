@@ -1325,9 +1325,9 @@
       document.getElementById('sp-price').value = '';
       document.getElementById('sp-desc').value = '';
       if (imageInput) imageInput.value = '';
-      showAlert(currentRestaurant.verification_status === 'pending_review'
+      setSpStatus(currentRestaurant.verification_status === 'pending_review'
         ? 'Special saved! It will go live in the app as soon as your verification is approved.'
-        : 'Special published to FareStir!');
+        : 'Special published to FareStir!', false);
       loadSpecials();
     }
 
