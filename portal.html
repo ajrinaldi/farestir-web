@@ -534,6 +534,7 @@
           <label for="sp-image">Special Image (Optional — JPG, PNG, WebP up to 5MB)</label>
           <input type="file" id="sp-image" accept="image/jpeg,image/png,image/webp" />
           <button id="publish-sp-btn" onclick="createSpecial()">Publish Special</button>
+          <div id="sp-status" style="margin-top:0.65rem;font-size:0.9rem;font-weight:600;"></div>
         </div>
 
         <!-- CREATE COUPON CARD -->
@@ -1253,6 +1254,16 @@
     }
 
     async function createSpecial() {
+      const statusEl = document.getElementById('sp-status');
+      const setSpStatus = (msg, isErr = false) => {
+        if (statusEl) {
+          statusEl.style.color = isErr ? '#dc2626' : '#15803d';
+          statusEl.textContent = msg;
+        }
+        showAlert(msg, isErr ? 'error' : 'success');
+      };
+      if (statusEl) statusEl.textContent = '';
+
       const title = document.getElementById('sp-title').value.trim();
       const price = document.getElementById('sp-price').value.trim() || '';
       const category = document.getElementById('sp-category').value;
@@ -1261,7 +1272,7 @@
       const imageInput = document.getElementById('sp-image');
       const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
 
-      if (!title || !description) return showAlert('Title and description are required.', 'error');
+      if (!title || !description) return setSpStatus('Title and description are required.', true);
 
       const pubBtn = document.getElementById('publish-sp-btn');
       if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing...'; }
@@ -1271,11 +1282,11 @@
         const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
         if (!allowedTypes.includes(imageFile.type) || imageFile.name.toLowerCase().endsWith('.svg')) {
           if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
-          return showAlert('Only JPG, PNG, and WebP images are allowed.', 'error');
+          return setSpStatus('Only JPG, PNG, and WebP images are allowed.', true);
         }
         if (imageFile.size > 5 * 1024 * 1024) {
           if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
-          return showAlert('Image must be 5MB or smaller.', 'error');
+          return setSpStatus('Image must be 5MB or smaller.', true);
         }
         const ext = (imageFile.name.split('.').pop() || 'jpg').toLowerCase();
         const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
@@ -1284,7 +1295,7 @@
           .upload(filePath, imageFile, { contentType: imageFile.type || 'image/jpeg', upsert: true });
         if (uploadErr) {
           if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
-          return showAlert('Image upload failed: ' + uploadErr.message, 'error');
+          return setSpStatus('Image upload failed: ' + uploadErr.message, true);
         }
         const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
         image_url = pubData?.publicUrl || null;
