@@ -1284,15 +1284,18 @@
           if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
           return setSpStatus('Only JPG, PNG, and WebP images are allowed.', true);
         }
-        if (imageFile.size > 5 * 1024 * 1024) {
+        if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Optimizing image...'; }
+        let uploadBlob, contentType, ext;
+        try {
+          ({ blob: uploadBlob, contentType, ext } = await compressImageIfNeeded(imageFile));
+        } catch (err) {
           if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
-          return setSpStatus('Image must be 5MB or smaller.', true);
+          return setSpStatus(err.message, true);
         }
-        const ext = (imageFile.name.split('.').pop() || 'jpg').toLowerCase();
         const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
         const { error: uploadErr } = await sb.storage
           .from('specials-flyers')
-          .upload(filePath, imageFile, { contentType: imageFile.type || 'image/jpeg', upsert: true });
+          .upload(filePath, uploadBlob, { contentType, upsert: true });
         if (uploadErr) {
           if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
           return setSpStatus('Image upload failed: ' + uploadErr.message, true);
