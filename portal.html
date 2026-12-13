@@ -1137,16 +1137,108 @@
       }
     }
 
+    const BLOCKED_DOMAINS = new Set([
+      'pornhub.com', 'xvideos.com', 'xnxx.com', 'xhamster.com',
+      'onlyfans.com', 'chaturbate.com', 'redtube.com', 'youporn.com',
+      'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly'
+    ]);
+
+    function sanitizePortalUrl(raw, label) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return null;
+
+      const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      let parsed;
+      try {
+        parsed = new URL(withScheme);
+      } catch {
+        throw new Error(`${label}: Enter a valid URL (e.g., https://yourrestaurant.com).`);
+      }
+
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        throw new Error(`${label}: URL must start with https:// or http://.`);
+      }
+
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+      if (
+        !host.includes('.') ||
+        host === 'localhost' ||
+        /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+      ) {
+        throw new Error(`${label}: Enter a valid public domain name.`);
+      }
+
+      if (/\.(xxx|porn|adult|sex)$/i.test(host)) {
+        throw new Error(`${label}: This domain extension is not permitted on FareStir.`);
+      }
+
+      for (const blocked of BLOCKED_DOMAINS) {
+        if (host === blocked || host.endsWith('.' + blocked)) {
+          throw new Error(`${label}: This website domain is not permitted on FareStir.`);
+        }
+      }
+
+      return parsed.href;
+    }
+
+    function attachLiveUrlValidation() {
+      const fields = [
+        { id: 'rest-website', label: 'Website URL' },
+        { id: 'rest-menu', label: 'Direct Menu URL' },
+        { id: 'rest-specials', label: 'Specials Page URL' },
+        { id: 'rest-res', label: 'Reservation URL' }
+      ];
+
+      fields.forEach(({ id, label }) => {
+        const input = document.getElementById(id);
+        if (!input || input.dataset.liveValidated) return;
+        input.dataset.liveValidated = 'true';
+
+        const hint = document.createElement('div');
+        hint.style.cssText = 'color:#dc2626; font-size:0.78rem; margin-top:4px; display:none;';
+        input.insertAdjacentElement('afterend', hint);
+
+        const validateField = (normalizeOnBlur) => {
+          const val = input.value.trim();
+          if (!val) {
+            input.style.borderColor = '';
+            hint.style.display = 'none';
+            return;
+          }
+          try {
+            const cleanUrl = sanitizePortalUrl(val, label);
+            input.style.borderColor = '#16a34a';
+            hint.style.display = 'none';
+            if (normalizeOnBlur && cleanUrl) input.value = cleanUrl;
+          } catch (err) {
+            input.style.borderColor = '#dc2626';
+            hint.textContent = err.message;
+            hint.style.display = 'block';
+          }
+        };
+
+        input.addEventListener('input', () => validateField(false));
+        input.addEventListener('blur', () => validateField(true));
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', attachLiveUrlValidation);
+
     function normalizeComparableUrl(raw) {
       if (!raw) return '';
       return raw.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
     }
 
     async function updateRestaurant() {
-      const website = document.getElementById('rest-website').value.trim() || null;
-      const menu_url = document.getElementById('rest-menu').value.trim() || null;
-      const specials_url = document.getElementById('rest-specials').value.trim() || null;
-      const reservation_url = document.getElementById('rest-res').value.trim() || null;
+      let website, menu_url, specials_url, reservation_url;
+      try {
+        website = sanitizePortalUrl(document.getElementById('rest-website').value, 'Website URL');
+        menu_url = sanitizePortalUrl(document.getElementById('rest-menu').value, 'Direct Menu URL');
+        specials_url = sanitizePortalUrl(document.getElementById('rest-specials').value, 'Specials Page URL');
+        reservation_url = sanitizePortalUrl(document.getElementById('rest-res').value, 'Reservation URL');
+      } catch (validationErr) {
+        return showAlert(validationErr.message, 'error');
+      }
 
       if (specials_url) {
         const normSpecials = normalizeComparableUrl(specials_url);
@@ -1165,6 +1257,10 @@
       const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
       if (error) return showAlert(error.message, 'error');
       Object.assign(currentRestaurant, updates);
+      document.getElementById('rest-website').value = website || '';
+      document.getElementById('rest-menu').value = menu_url || '';
+      document.getElementById('rest-specials').value = specials_url || '';
+      document.getElementById('rest-res').value = reservation_url || '';
       showAlert('Restaurant details saved.');
     }
 
