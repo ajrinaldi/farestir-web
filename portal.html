@@ -483,8 +483,40 @@
               <label for="rest-res">Reservation URL (Optional)</label>
               <input type="url" id="rest-res" placeholder="https://resy.com/..." />
             </div>
-            <div></div>
+            <div>
+              <label for="rest-cuisine">Cuisine / Restaurant Type</label>
+              <select id="rest-cuisine">
+                <option value="">Select Cuisine (Optional)</option>
+                <option value="American">American</option>
+                <option value="Asian">Asian</option>
+                <option value="Bar &amp; Pub">Bar &amp; Pub</option>
+                <option value="BBQ">BBQ</option>
+                <option value="Breakfast &amp; Cafe">Breakfast &amp; Cafe</option>
+                <option value="Burgers">Burgers</option>
+                <option value="Burgers &amp; Fast Casual">Burgers &amp; Fast Casual</option>
+                <option value="Deli &amp; Sandwiches">Deli &amp; Sandwiches</option>
+                <option value="Desserts &amp; Treats">Desserts &amp; Treats</option>
+                <option value="Indian">Indian</option>
+                <option value="Italian">Italian</option>
+                <option value="Mediterranean">Mediterranean</option>
+                <option value="Mexican">Mexican</option>
+                <option value="Pizza">Pizza</option>
+                <option value="Seafood">Seafood</option>
+                <option value="Steakhouse">Steakhouse</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
           </div>
+
+          <div style="margin-top: 0.75rem; margin-bottom: 0.9rem; padding: 0.85rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+              <label style="margin:0; font-weight:700;">Business Hours (Optional)</label>
+              <button type="button" onclick="copyMondayHours()" style="width:auto; padding:0.3rem 0.65rem; font-size:0.78rem; background:#e2e8f0; color:#1e293b; border-radius:6px; margin:0;">Copy Monday to Tue–Fri</button>
+            </div>
+            <div id="hours-editor" style="display:grid; gap:0.45rem;"></div>
+            <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--muted);">Example: 11:00 AM–9:00 PM (leave blank if unknown, or check Closed).</p>
+          </div>
+
           <button onclick="updateRestaurant()">Save Restaurant Details</button>
         </div>
 
@@ -1115,6 +1147,83 @@
       }
     }
 
+    const DAYS_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    function renderHoursEditor(rawHours) {
+      const container = document.getElementById('hours-editor');
+      if (!container) return;
+      const byDay = {};
+      if (rawHours) {
+        rawHours
+          .replace(/ \| /g, '\n')
+          .replace(/; /g, '\n')
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .forEach(line => {
+            const idx = line.indexOf(':');
+            if (idx > 0) {
+              const day = line.slice(0, idx).trim();
+              const val = line.slice(idx + 1).trim();
+              const matched = DAYS_ORDER.find(d => d.toLowerCase() === day.toLowerCase());
+              if (matched) byDay[matched] = val;
+            }
+          });
+      }
+      container.innerHTML = DAYS_ORDER.map(day => {
+        const val = byDay[day] || '';
+        const isClosed = /^closed$/i.test(val);
+        const textVal = isClosed ? '' : val.replace(/"/g, '&quot;');
+        return `
+          <div style="display:grid; grid-template-columns: 95px 1fr auto; align-items:center; gap:0.5rem;">
+            <span style="font-size:0.85rem; font-weight:600;">${day}</span>
+            <input type="text" id="hours-${day}" value="${textVal}" placeholder="11:00 AM–9:00 PM" ${isClosed ? 'disabled' : ''} style="margin:0; padding:0.42rem 0.6rem; font-size:0.85rem;" />
+            <label style="display:flex; align-items:center; gap:0.3rem; margin:0; font-size:0.8rem; font-weight:500; cursor:pointer; white-space:nowrap;">
+              <input type="checkbox" id="closed-${day}" ${isClosed ? 'checked' : ''} onchange="toggleDayClosed('${day}')" style="width:auto; margin:0;" />
+              Closed
+            </label>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleDayClosed(day) {
+      const cb = document.getElementById(`closed-${day}`);
+      const inp = document.getElementById(`hours-${day}`);
+      if (!cb || !inp) return;
+      inp.disabled = cb.checked;
+      if (cb.checked) inp.value = '';
+    }
+
+    function copyMondayHours() {
+      const monClosed = document.getElementById('closed-Monday')?.checked;
+      const monVal = document.getElementById('hours-Monday')?.value || '';
+      ['Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach(day => {
+        const cb = document.getElementById(`closed-${day}`);
+        const inp = document.getElementById(`hours-${day}`);
+        if (!cb || !inp) return;
+        cb.checked = !!monClosed;
+        inp.disabled = !!monClosed;
+        inp.value = monClosed ? '' : monVal;
+      });
+    }
+
+    function collectHoursFromEditor() {
+      const lines = [];
+      DAYS_ORDER.forEach(day => {
+        const cb = document.getElementById(`closed-${day}`);
+        const inp = document.getElementById(`hours-${day}`);
+        if (!cb || !inp) return;
+        if (cb.checked) {
+          lines.push(`${day}: Closed`);
+        } else {
+          const val = inp.value.trim();
+          if (val) lines.push(`${day}: ${val}`);
+        }
+      });
+      return lines.length ? lines.join('\n') : null;
+    }
+
     function populateRestaurantForm() {
       document.getElementById('rest-name').textContent = currentRestaurant.name;
       document.getElementById('rest-address').textContent = `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`;
@@ -1123,6 +1232,8 @@
       document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
       document.getElementById('rest-specials').value = currentRestaurant.specials_url || '';
       document.getElementById('rest-res').value = currentRestaurant.reservation_url || '';
+      document.getElementById('rest-cuisine').value = currentRestaurant.cuisine || '';
+      renderHoursEditor(currentRestaurant.hours || '');
 
       const badge = document.getElementById('verification-badge');
       const banner = document.getElementById('pending-review-banner');
@@ -1263,7 +1374,9 @@
         website,
         menu_url,
         specials_url,
-        reservation_url
+        reservation_url,
+        cuisine: document.getElementById('rest-cuisine').value || null,
+        hours: collectHoursFromEditor()
       };
       const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
       if (error) return showAlert(error.message, 'error');
