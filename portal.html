@@ -1240,11 +1240,22 @@
         return showAlert(validationErr.message, 'error');
       }
 
-      if (specials_url) {
-        const normSpecials = normalizeComparableUrl(specials_url);
-        if (normSpecials === normalizeComparableUrl(website) || normSpecials === normalizeComparableUrl(menu_url)) {
-          return showAlert('Specials Page URL must be a dedicated specials or happy-hour page, not your main website or regular menu URL.', 'error');
+      const filledUrls = [
+        { label: 'Website URL', norm: normalizeComparableUrl(website) },
+        { label: 'Direct Menu URL', norm: normalizeComparableUrl(menu_url) },
+        { label: 'Specials Page URL', norm: normalizeComparableUrl(specials_url) },
+        { label: 'Reservation URL', norm: normalizeComparableUrl(reservation_url) }
+      ].filter(item => item.norm);
+
+      const seenUrls = new Map();
+      for (const item of filledUrls) {
+        if (seenUrls.has(item.norm)) {
+          return showAlert(
+            `${item.label} cannot be the same URL as ${seenUrls.get(item.norm)}. Please enter a direct link to that specific page or leave it blank.`,
+            'error'
+          );
         }
+        seenUrls.set(item.norm, item.label);
       }
 
       const updates = {
