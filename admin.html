@@ -116,14 +116,16 @@
     ]);
     const errs = [r1.error, r2.error, r3.error, r4.error].filter(Boolean).map(e => e.message);
     document.getElementById("statusMsg").textContent = errs.length ? "Notice: " + errs.join(" | ") : "";
-    store = { restaurants: r1.data || [], specials: r2.data || [], claims: r3.data || [], users: r4.data || [] };
+    const rMap = Object.fromEntries((r1.data || []).map(r => [r.id, r.name]));
+    const enrichedClaims = (r3.data || []).map(c => ({ restaurant_name: rMap[c.restaurant_id] || "", ...c }));
+    store = { restaurants: r1.data || [], specials: r2.data || [], claims: enrichedClaims, users: r4.data || [] };
     document.getElementById("statRestaurants").textContent = store.restaurants.length;
     document.getElementById("statSpecials").textContent = store.specials.length;
     document.getElementById("statClaims").textContent = store.claims.length;
     document.getElementById("statUsers").textContent = store.users.length;
     renderTable();
   }
-  function switchTab(tab, btn) { currentTab = tab; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
+  function switchTab(tab, btn) { currentTab = tab; document.getElementById("searchInput").value = ""; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
   function renderTable() {
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
