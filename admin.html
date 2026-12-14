@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>FareStir — Admin Console</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f97316; --red:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; background:var(--card); border-bottom:1px solid var(--border); }
+    .badge { background:rgba(249,115,22,.18); color:var(--accent); padding:3px 8px; border-radius:6px; font-size:.75rem; margin-left:8px; }
+    .container { max-width:1320px; margin:24px auto; padding:0 20px; }
+    .login-box { max-width:400px; margin:80px auto; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; }
+    input { width:100%; padding:10px 12px; margin:6px 0 14px; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:.95rem; }
+    button { background:var(--accent); color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer; }
+    button.secondary { background:#334155; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:20px; }
+    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; }
+    .stat-card .label { color:var(--muted); font-size:.8rem; }
+    .stat-card .val { font-size:1.7rem; font-weight:700; margin-top:4px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .tab { background:var(--card); border:1px solid var(--border); color:var(--muted); }
+    .tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .search { max-width:300px; margin:0; }
+    .table-wrap { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.86rem; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; max-width:280px; word-break:break-word; }
+    th { background:rgba(15,23,42,.6); color:var(--muted); font-weight:600; }
+    .error { color:var(--red); font-size:.88rem; margin-top:8px; }
+    .hidden { display:none; }
+  </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+<div id="loginView" class="login-box">
+  <h2 style="margin-top:0;">FareStir Admin Console</h2>
+  <p style="color:var(--muted);font-size:.9rem;">Restricted operator access only.</p>
+  <form id="loginForm">
+    <label>Admin Email</label><input type="email" id="email" required />
+    <label>Password</label><input type="password" id="password" required />
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGmPBs8rfzYGjwob" data-theme="dark" data-callback="onTurnstileSuccess" style="margin-bottom:14px;"></div>
+    <button type="submit" style="width:100%;">Sign In</button>
+    <div id="loginError" class="error"></div>
+  </form>
+</div>
+<div id="appView" class="hidden">
+  <header>
+    <div><strong>FareStir</strong><span class="badge">ADMIN ONLY</span></div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span id="adminUserLabel" style="color:var(--muted);font-size:.85rem;"></span>
+      <button class="secondary" onclick="loadAllData()">Refresh</button>
+      <button class="secondary" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+  <div class="container">
+    <div class="stats">
+      <div class="stat-card"><div class="label">Restaurants</div><div class="val" id="statRestaurants">—</div></div>
+      <div class="stat-card"><div class="label">Specials</div><div class="val" id="statSpecials">—</div></div>
+      <div class="stat-card"><div class="label">Claim Requests</div><div class="val" id="statClaims">—</div></div>
+      <div class="stat-card"><div class="label">Portal Accounts</div><div class="val" id="statUsers">—</div></div>
+    </div>
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('restaurants',this)">Restaurants</button>
+        <button class="tab" onclick="switchTab('specials',this)">Specials</button>
+        <button class="tab" onclick="switchTab('claims',this)">Claims</button>
+        <button class="tab" onclick="switchTab('users',this)">Account Owners</button>
+      </div>
+      <input id="searchInput" class="search" type="search" placeholder="Filter table..." oninput="renderTable()" />
+    </div>
+    <div id="statusMsg" class="error" style="margin-bottom:10px;"></div>
+    <div class="table-wrap"><table id="dataTable"><thead></thead><tbody></tbody></table></div>
+  </div>
+</div>
+<script>
+  const CONFIG = {
+    SUPABASE_URL: "https://hopxznymhvoefmptphto.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_wZYX1wEwsE4jMWcXczzceA_f77kz9cp",
+    ADMIN_EMAIL: "trinaldi2354@gmail.com"
+  };
+  const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { storageKey: "farestir-admin-auth", persistSession: true } });
+  let captchaToken = "";
+  function onTurnstileSuccess(token) { captchaToken = token; }
+  let currentTab = "restaurants", store = { restaurants: [], specials: [], claims: [], users: [] };
+  async function checkSession() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return showLogin();
+    if ((session.user.email || "").toLowerCase() !== CONFIG.ADMIN_EMAIL.toLowerCase()) { await sb.auth.signOut(); return showLogin("Unauthorized account."); }
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("appView").classList.remove("hidden");
+    document.getElementById("adminUserLabel").textContent = session.user.email;
+    await loadAllData();
+  }
+  function showLogin(msg = "") { document.getElementById("appView").classList.add("hidden"); document.getElementById("loginView").classList.remove("hidden"); document.getElementById("loginError").textContent = msg; }
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim(), password = document.getElementById("password").value;
+    if (email.toLowerCase() !== CONFIG.ADMIN_EMAIL.toLowerCase()) { document.getElementById("loginError").textContent = "Access denied."; return; }
+    const { error } = await sb.auth.signInWithPassword({ email, password, options: { captchaToken } });
+    if (error) { document.getElementById("loginError").textContent = error.message; if (window.turnstile) turnstile.reset(); return; }
+    await checkSession();
+  });
+  async function signOut() { await sb.auth.signOut(); showLogin(); }
+  async function loadAllData() {
+    const [r1, r2, r3, r4] = await Promise.all([
+      sb.from("restaurants").select("*").order("name"),
+      sb.from("specials").select("*").order("created_at", { ascending: false }),
+      sb.from("claim_requests").select("*").order("created_at", { ascending: false }),
+      sb.rpc("admin_get_users")
+    ]);
+    const errs = [r1.error, r2.error, r3.error, r4.error].filter(Boolean).map(e => e.message);
+    document.getElementById("statusMsg").textContent = errs.length ? "Notice: " + errs.join(" | ") : "";
+    store = { restaurants: r1.data || [], specials: r2.data || [], claims: r3.data || [], users: r4.data || [] };
+    document.getElementById("statRestaurants").textContent = store.restaurants.length;
+    document.getElementById("statSpecials").textContent = store.specials.length;
+    document.getElementById("statClaims").textContent = store.claims.length;
+    document.getElementById("statUsers").textContent = store.users.length;
+    renderTable();
+  }
+  function switchTab(tab, btn) { currentTab = tab; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
+  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+  function renderTable() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const rows = (store[currentTab] || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+    const thead = document.querySelector("#dataTable thead"), tbody = document.querySelector("#dataTable tbody");
+    if (!rows.length) { thead.innerHTML = ""; tbody.innerHTML = '<tr><td style="padding:20px;color:var(--muted);">No records found.</td></tr>'; return; }
+    const cols = Object.keys(rows[0]);
+    thead.innerHTML = "<tr>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
+    tbody.innerHTML = rows.map(r => "<tr>" + cols.map(c => "<td>" + esc(typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : r[c]) + "</td>").join("") + "</tr>").join("");
+  }
+  checkSession();
+</script>
+</body>
+</html>
