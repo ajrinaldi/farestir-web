@@ -1517,7 +1517,9 @@
       const imageInput = document.getElementById('sp-image');
       const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
 
-      if (!title || !description) return setSpStatus('Title and description are required.', true);
+      if (!title && !description) return setSpStatus('Special Title and Description are required.', true);
+      if (!title) return setSpStatus('Special Title is required.', true);
+      if (!description) return setSpStatus('Description is required.', true);
 
       const pubBtn = document.getElementById('publish-sp-btn');
       if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing...'; }
