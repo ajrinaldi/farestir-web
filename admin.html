@@ -154,6 +154,40 @@
     if (error) { document.getElementById("statusMsg").textContent = "Reject failed: " + error.message; return; }
     await loadAllData();
   }
+  async function approveClaim(claimId, restaurantId, userId) {
+    if (!claimId) return;
+    if (restaurantId && userId) {
+      const { error: restErr } = await sb
+        .from("restaurants")
+        .update({ owner_user_id: userId })
+        .eq("id", restaurantId);
+      if (restErr) {
+        document.getElementById("statusMsg").textContent = "Assigning restaurant owner failed: " + restErr.message;
+        return;
+      }
+    }
+    const { error: claimErr } = await sb
+      .from("claim_requests")
+      .update({ status: "approved" })
+      .eq("id", claimId);
+    if (claimErr) {
+      document.getElementById("statusMsg").textContent = "Approve claim failed: " + claimErr.message;
+      return;
+    }
+    await loadAllData();
+  }
+  async function rejectClaim(claimId) {
+    if (!claimId) return;
+    const { error } = await sb
+      .from("claim_requests")
+      .update({ status: "rejected" })
+      .eq("id", claimId);
+    if (error) {
+      document.getElementById("statusMsg").textContent = "Reject claim failed: " + error.message;
+      return;
+    }
+    await loadAllData();
+  }
   function switchTab(tab, btn) { currentTab = tab; document.getElementById("searchInput").value = ""; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
   function renderTable() {
@@ -173,6 +207,29 @@
           <button class="reject" style="margin-left:6px;" onclick="rejectPhoto('${esc(r.id)}', '${esc(r.pending_image_url)}')">Reject</button>
         </td>
       </tr>`).join("");
+      return;
+    }
+    if (currentTab === "claims") {
+      thead.innerHTML = "<tr><th>Restaurant</th><th>Requester</th><th>Status</th><th>Submitted</th><th>Actions</th></tr>";
+      tbody.innerHTML = rows.map(r => {
+        const requester = r.email || r.requester_email || r.user_email || r.user_id || "";
+        const status = (r.status || "pending").toLowerCase();
+        const isPending = status === "pending";
+        const claimUserId = r.user_id || r.requester_id || "";
+        return `<tr>
+          <td><strong>${esc(r.restaurant_name || r.restaurant_id || "")}</strong></td>
+          <td>${esc(requester)}</td>
+          <td>${esc(r.status || "pending")}</td>
+          <td style="color:var(--muted);font-size:.8rem;">${esc(r.created_at || "")}</td>
+          <td style="white-space:nowrap;">
+            ${isPending
+              ? `<button class="approve" onclick="approveClaim('${esc(r.id)}', '${esc(r.restaurant_id || "")}', '${esc(claimUserId)}')">Approve</button>
+                 <button class="reject" style="margin-left:6px;" onclick="rejectClaim('${esc(r.id)}')">Reject</button>`
+              : `<span style="color:var(--muted);font-size:.8rem;">${esc(r.status)}</span>`
+            }
+          </td>
+        </tr>`;
+      }).join("");
       return;
     }
     const cols = Object.keys(rows[0]);
