@@ -148,7 +148,8 @@
     }
     const { error } = await sb.from("specials").update({
       pending_image_url: null,
-      image_status: "rejected"
+      image_status: "rejected",
+      is_active: false
     }).eq("id", id);
     if (error) { document.getElementById("statusMsg").textContent = "Reject failed: " + error.message; return; }
     await loadAllData();
