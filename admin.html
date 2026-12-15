@@ -159,7 +159,12 @@
     if (restaurantId && userId) {
       const { error: restErr } = await sb
         .from("restaurants")
-        .update({ owner_user_id: userId })
+        .update({
+          owner_id: userId,
+          owner_user_id: userId,
+          is_verified: true,
+          verification_status: "verified"
+        })
         .eq("id", restaurantId);
       if (restErr) {
         document.getElementById("statusMsg").textContent = "Assigning restaurant owner failed: " + restErr.message;
