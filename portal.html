@@ -1476,9 +1476,9 @@
           ${!sp.image_url && sp.pending_image_url ? `<div style="margin-top:0.5rem;"><span style="display:inline-block;background:#fef3c7;color:#92400e;font-size:0.75rem;font-weight:600;padding:2px 8px;border-radius:6px;margin-bottom:4px;">Photo Pending Admin Approval</span><img src="${sp.pending_image_url}" alt="${sp.title} (Pending)" style="max-height:110px;border-radius:8px;border:1px dashed #f59e0b;display:block;opacity:0.85;" /></div>` : ''}
         </div>
         <div class="actions">
-          <button class="secondary" onclick="togglePublish('${sp.id}', ${!sp.is_active})">
+          ${String(sp.category || '').toLowerCase() !== 'coupons' ? `<button class="secondary" onclick="togglePublish('${sp.id}', ${!sp.is_active})">
             ${sp.is_active ? 'Unpublish' : 'Publish'}
-          </button>
+          </button>` : ''}
           <button class="danger" onclick="deleteSpecial('${sp.id}')">Delete</button>
         </div>
       </div>
@@ -1699,7 +1699,7 @@
           image_url: null,
           pending_image_url: image_url,
           image_status: image_url ? 'pending' : 'none',
-          is_active: false
+          is_active: true
         });
         if (error) {
           if (isDuplicateActiveCouponError(error)) {
@@ -1741,8 +1741,37 @@
       loadSpecials();
     }
 
+    function extractSpecialsFlyerPath(url) {
+      if (!url || typeof url !== 'string') return null;
+      const marker = '/object/public/specials-flyers/';
+      const idx = url.indexOf(marker);
+      if (idx === -1) return null;
+      return decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
+    }
+
     async function deleteSpecial(id) {
       if (!confirm('Delete this special permanently?')) return;
+      const targetRow = (typeof specialsList !== 'undefined' && Array.isArray(specialsList))
+        ? specialsList.find((item) => String(item.id) === String(id))
+        : null;
+
+      const pathsToRemove = [];
+      if (targetRow) {
+        for (const u of [targetRow.image_url, targetRow.pending_image_url]) {
+          const storagePath = extractSpecialsFlyerPath(u);
+          if (storagePath && !pathsToRemove.includes(storagePath)) {
+            pathsToRemove.push(storagePath);
+          }
+        }
+      }
+
+      if (pathsToRemove.length > 0) {
+        const { error: rmErr } = await sb.storage.from('specials-flyers').remove(pathsToRemove);
+        if (rmErr) {
+          console.error('Failed to remove coupon/special image from storage:', rmErr);
+        }
+      }
+
       const { error } = await sb.from('specials').delete().eq('id', id);
       if (error) return showAlert(error.message, 'error');
       showAlert('Special deleted.');
