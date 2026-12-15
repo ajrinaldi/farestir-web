@@ -244,7 +244,7 @@
               ? `<button class="approve" onclick="approveClaim('${esc(r.id)}', '${esc(r.restaurant_id || "")}', '${esc(claimUserId)}')">Approve</button>
                  <button class="reject" style="margin-left:6px;" onclick="rejectClaim('${esc(r.id)}')">Reject</button>`
               : status === "rejected" && claimUserId
-                ? `<button class="secondary" style="padding:7px 12px;font-size:.82rem;" onclick="unlockAccount('${esc(claimUserId)}')">Unlock Account</button>`
+                ? `<button class="approve" onclick="unlockAccount('${esc(claimUserId)}')">Unlock Account</button>`
                 : `<span style="color:var(--muted);font-size:.8rem;">${esc(r.status)}</span>`
             }
           </td>
@@ -265,7 +265,7 @@
         const isBlocked = blockedIds.has(uid);
         return "<tr>" +
           cols.map(c => "<td>" + esc(typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : r[c]) + "</td>").join("") +
-          `<td style="white-space:nowrap;">${isBlocked ? `<button class="secondary" style="padding:7px 12px;font-size:.82rem;" onclick="unlockAccount('${esc(uid)}')">Unlock Account</button>` : `<span style="color:var(--muted);font-size:.8rem;">Active</span>`}</td>` +
+          `<td style="white-space:nowrap;">${isBlocked ? `<button class="approve" onclick="unlockAccount('${esc(uid)}')">Unlock Account</button>` : `<span style="color:var(--muted);font-size:.8rem;">Active</span>`}</td>` +
         "</tr>";
       }).join("");
       return;
