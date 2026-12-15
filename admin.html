@@ -7,7 +7,7 @@
   <title>FareStir — Admin Console</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f97316; --red:#ef4444; }
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f97316; --green:#16a34a; --red:#ef4444; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
     header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; background:var(--card); border-bottom:1px solid var(--border); }
@@ -17,6 +17,8 @@
     input { width:100%; padding:10px 12px; margin:6px 0 14px; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:.95rem; }
     button { background:var(--accent); color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer; }
     button.secondary { background:#334155; }
+    button.approve { background:var(--green); padding:7px 12px; font-size:.82rem; }
+    button.reject { background:var(--red); padding:7px 12px; font-size:.82rem; }
     .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:20px; }
     .stat-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; }
     .stat-card .label { color:var(--muted); font-size:.8rem; }
@@ -27,11 +29,9 @@
     .tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
     .search { max-width:300px; margin:0; }
     .table-wrap { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:.86rem; }
-    table { width: max-content; min-width: 100%; border-collapse: collapse; }
-    th { text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); white-space:nowrap; position:sticky; top:0; background:#161d2f; z-index:1; }
+    table { width:max-content; min-width:100%; border-collapse:collapse; font-size:.86rem; }
+    th { text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); white-space:nowrap; position:sticky; top:0; background:rgba(15,23,42,.9); color:var(--muted); font-weight:600; z-index:1; }
     td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:top; min-width:130px; max-width:260px; white-space:normal; overflow-wrap:anywhere; word-break:normal; }
-    th { background:rgba(15,23,42,.6); color:var(--muted); font-weight:600; }
     .error { color:var(--red); font-size:.88rem; margin-top:8px; }
     .hidden { display:none; }
   </style>
@@ -62,6 +62,7 @@
     <div class="stats">
       <div class="stat-card"><div class="label">Restaurants</div><div class="val" id="statRestaurants">—</div></div>
       <div class="stat-card"><div class="label">Specials</div><div class="val" id="statSpecials">—</div></div>
+      <div class="stat-card"><div class="label">Pending Photos</div><div class="val" id="statPhotos" style="color:var(--accent);">—</div></div>
       <div class="stat-card"><div class="label">Claim Requests</div><div class="val" id="statClaims">—</div></div>
       <div class="stat-card"><div class="label">Portal Accounts</div><div class="val" id="statUsers">—</div></div>
     </div>
@@ -69,6 +70,7 @@
       <div class="tabs">
         <button class="tab active" onclick="switchTab('restaurants',this)">Restaurants</button>
         <button class="tab" onclick="switchTab('specials',this)">Specials</button>
+        <button class="tab" onclick="switchTab('photos',this)">Pending Photos</button>
         <button class="tab" onclick="switchTab('claims',this)">Claims</button>
         <button class="tab" onclick="switchTab('users',this)">Account Owners</button>
       </div>
@@ -87,7 +89,7 @@
   const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { storageKey: "farestir-admin-auth", persistSession: true } });
   let captchaToken = "";
   function onTurnstileSuccess(token) { captchaToken = token; }
-  let currentTab = "restaurants", store = { restaurants: [], specials: [], claims: [], users: [] };
+  let currentTab = "restaurants", store = { restaurants: [], specials: [], photos: [], claims: [], users: [] };
   async function checkSession() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return showLogin();
@@ -118,12 +120,37 @@
     document.getElementById("statusMsg").textContent = errs.length ? "Notice: " + errs.join(" | ") : "";
     const rMap = Object.fromEntries((r1.data || []).map(r => [r.id, r.name]));
     const enrichedClaims = (r3.data || []).map(c => ({ restaurant_name: rMap[c.restaurant_id] || "", ...c }));
-    store = { restaurants: r1.data || [], specials: r2.data || [], claims: enrichedClaims, users: r4.data || [] };
+    const pendingPhotos = (r2.data || []).filter(s => s.image_status === "pending" && s.pending_image_url);
+    store = { restaurants: r1.data || [], specials: r2.data || [], photos: pendingPhotos, claims: enrichedClaims, users: r4.data || [] };
     document.getElementById("statRestaurants").textContent = store.restaurants.length;
     document.getElementById("statSpecials").textContent = store.specials.length;
+    document.getElementById("statPhotos").textContent = store.photos.length;
     document.getElementById("statClaims").textContent = store.claims.length;
     document.getElementById("statUsers").textContent = store.users.length;
     renderTable();
+  }
+  async function approvePhoto(id, pendingUrl) {
+    const { error } = await sb.from("specials").update({
+      image_url: pendingUrl,
+      pending_image_url: null,
+      image_status: "approved"
+    }).eq("id", id);
+    if (error) { document.getElementById("statusMsg").textContent = "Approve failed: " + error.message; return; }
+    await loadAllData();
+  }
+  async function rejectPhoto(id, pendingUrl) {
+    const marker = "/object/public/specials-flyers/";
+    const idx = (pendingUrl || "").indexOf(marker);
+    if (idx !== -1) {
+      const storagePath = decodeURIComponent(pendingUrl.slice(idx + marker.length));
+      await sb.storage.from("specials-flyers").remove([storagePath]);
+    }
+    const { error } = await sb.from("specials").update({
+      pending_image_url: null,
+      image_status: "rejected"
+    }).eq("id", id);
+    if (error) { document.getElementById("statusMsg").textContent = "Reject failed: " + error.message; return; }
+    await loadAllData();
   }
   function switchTab(tab, btn) { currentTab = tab; document.getElementById("searchInput").value = ""; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
@@ -132,6 +159,20 @@
     const rows = (store[currentTab] || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
     const thead = document.querySelector("#dataTable thead"), tbody = document.querySelector("#dataTable tbody");
     if (!rows.length) { thead.innerHTML = ""; tbody.innerHTML = '<tr><td style="padding:20px;color:var(--muted);">No records found.</td></tr>'; return; }
+    if (currentTab === "photos") {
+      thead.innerHTML = "<tr><th>Preview</th><th>Restaurant</th><th>Title & Category</th><th>Submitted</th><th>Actions</th></tr>";
+      tbody.innerHTML = rows.map(r => `<tr>
+        <td><a href="${esc(r.pending_image_url)}" target="_blank" rel="noopener"><img src="${esc(r.pending_image_url)}" alt="Pending" style="max-width:180px;max-height:130px;border-radius:8px;border:1px solid var(--border);display:block;" /></a></td>
+        <td><strong>${esc(r.restaurant_name)}</strong><div style="color:var(--muted);font-size:.8rem;">${esc(r.city)}</div></td>
+        <td><strong>${esc(r.title)}</strong><div style="color:var(--muted);font-size:.8rem;">${esc(r.category)} • ${esc(r.description)}</div></td>
+        <td style="color:var(--muted);font-size:.8rem;">${esc(r.created_at)}</td>
+        <td style="white-space:nowrap;">
+          <button class="approve" onclick="approvePhoto('${esc(r.id)}', '${esc(r.pending_image_url)}')">Approve</button>
+          <button class="reject" style="margin-left:6px;" onclick="rejectPhoto('${esc(r.id)}', '${esc(r.pending_image_url)}')">Reject</button>
+        </td>
+      </tr>`).join("");
+      return;
+    }
     const cols = Object.keys(rows[0]);
     thead.innerHTML = "<tr>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
     tbody.innerHTML = rows.map(r => "<tr>" + cols.map(c => "<td>" + esc(typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : r[c]) + "</td>").join("") + "</tr>").join("");

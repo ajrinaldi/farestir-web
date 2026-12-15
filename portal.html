@@ -1473,6 +1473,7 @@
           </div>
           <div style="font-size:0.9rem;">${sp.description}</div>
           ${sp.image_url ? `<img src="${sp.image_url}" alt="${sp.title}" style="max-height:110px;border-radius:8px;margin-top:0.5rem;border:1px solid var(--border);display:block;" />` : ''}
+          ${!sp.image_url && sp.pending_image_url ? `<div style="margin-top:0.5rem;"><span style="display:inline-block;background:#fef3c7;color:#92400e;font-size:0.75rem;font-weight:600;padding:2px 8px;border-radius:6px;margin-bottom:4px;">Photo Pending Admin Approval</span><img src="${sp.pending_image_url}" alt="${sp.title} (Pending)" style="max-height:110px;border-radius:8px;border:1px dashed #f59e0b;display:block;opacity:0.85;" /></div>` : ''}
         </div>
         <div class="actions">
           <button class="secondary" onclick="togglePublish('${sp.id}', ${!sp.is_active})">
@@ -1549,7 +1550,9 @@
         category,
         description,
         day_of_week,
-        image_url,
+        image_url: null,
+        pending_image_url: image_url,
+        image_status: image_url ? 'pending' : 'none',
         is_active: true
       });
 
@@ -1662,16 +1665,16 @@
           category: 'Coupons',
           description: 'Show this coupon to your server.',
           day_of_week: 'Daily',
-          image_url,
+          image_url: null,
+          pending_image_url: image_url,
+          image_status: image_url ? 'pending' : 'none',
           is_active: true
         });
         if (error) throw new Error('Database error: ' + error.message);
 
         if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
         if (imageInput) imageInput.value = '';
-        setCpStatus(currentRestaurant.verification_status === 'pending_review'
-          ? 'Coupon saved! It will go live in the app as soon as your verification is approved.'
-          : 'Coupon published to FareStir!', false);
+        setCpStatus('Coupon photo submitted! It will appear in the app once approved by an admin.', false);
         loadSpecials();
       } catch (err) {
         if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
