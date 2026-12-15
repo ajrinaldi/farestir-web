@@ -1597,6 +1597,31 @@
       });
     }
 
+      async function hasActiveCouponForRestaurant(restaurantId, excludeId = null) {
+        let query = sb
+          .from('specials')
+          .select('id, title')
+          .eq('restaurant_id', restaurantId)
+          .ilike('category', 'Coupons')
+          .eq('is_active', true);
+
+        if (excludeId) {
+          query = query.neq('id', excludeId);
+        }
+
+        const { data, error } = await query.limit(1);
+        if (error) {
+          console.error('Error checking existing active coupon:', error);
+          return false;
+        }
+        return Array.isArray(data) && data.length > 0;
+      }
+
+      function isDuplicateActiveCouponError(err) {
+        const text = ((err && (err.message || err.details || err.code)) || String(err || '')).toLowerCase();
+        return text.includes('uq_specials_one_active_coupon_per_restaurant') || text.includes('duplicate key');
+      }
+
     async function createCoupon() {
       const statusEl = document.getElementById('cp-status');
       const setCpStatus = (msg, isErr) => {
@@ -1611,6 +1636,12 @@
       const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
 
       if (!imageFile) return setCpStatus('Please select a coupon image first.', true);
+      if (currentRestaurant && currentRestaurant.id) {
+        const alreadyHasCoupon = await hasActiveCouponForRestaurant(currentRestaurant.id);
+        if (alreadyHasCoupon) {
+          return setCpStatus('This restaurant already has a published coupon. Delete the existing coupon before uploading a new one.', true);
+        }
+      }
 
       const pubBtn = document.getElementById('publish-cp-btn');
       if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing Coupon...'; }
@@ -1670,7 +1701,13 @@
           image_status: image_url ? 'pending' : 'none',
           is_active: false
         });
-        if (error) throw new Error('Database error: ' + error.message);
+        if (error) {
+          if (isDuplicateActiveCouponError(error)) {
+            if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+            return setCpStatus('This restaurant already has a published coupon. Delete the existing coupon before uploading a new one.', true);
+          }
+          throw new Error('Database error: ' + error.message);
+        }
 
         if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
         if (imageInput) imageInput.value = '';
@@ -1683,8 +1720,24 @@
     }
 
     async function togglePublish(id, newState) {
+      if (newState && currentRestaurant && currentRestaurant.id) {
+        const existingSpecial = (typeof specialsList !== 'undefined' && Array.isArray(specialsList))
+          ? specialsList.find((item) => String(item.id) === String(id))
+          : null;
+        if (existingSpecial && String(existingSpecial.category || '').toLowerCase() === 'coupons') {
+          const alreadyHasCoupon = await hasActiveCouponForRestaurant(currentRestaurant.id, id);
+          if (alreadyHasCoupon) {
+            return showAlert('This restaurant already has a published coupon. Delete the existing coupon before publishing another one.', 'error');
+          }
+        }
+      }
       const { error } = await sb.from('specials').update({ is_active: newState }).eq('id', id);
-      if (error) return showAlert(error.message, 'error');
+      if (error) {
+        if (isDuplicateActiveCouponError(error)) {
+          return showAlert('This restaurant already has a published coupon. Delete the existing coupon before publishing another one.', 'error');
+        }
+        return showAlert(error.message, 'error');
+      }
       loadSpecials();
     }
 
