@@ -1228,7 +1228,7 @@
       document.getElementById('rest-name').textContent = currentRestaurant.name;
       document.getElementById('rest-address').textContent = `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`;
       document.getElementById('rest-phone').value = currentRestaurant.phone || '';
-      document.getElementById('rest-website').value = currentRestaurant.website || '';
+      document.getElementById('rest-website').value = currentRestaurant.website || currentRestaurant.website_url || '';
       document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
       document.getElementById('rest-specials').value = currentRestaurant.specials_url || '';
       document.getElementById('rest-res').value = currentRestaurant.reservation_url || '';
@@ -1274,9 +1274,10 @@
       if (
         !host.includes('.') ||
         host === 'localhost' ||
-        /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+        /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) ||
+        /(^|\.)example\.(com|org|net)$/i.test(host)
       ) {
-        throw new Error(`${label}: Enter a valid public domain name.`);
+        throw new Error(`${label}: Enter a valid public domain name (placeholder example domains are not allowed).`);
       }
 
       if (/\.(xxx|porn|adult|sex)$/i.test(host)) {
@@ -1369,9 +1370,11 @@
         seenUrls.set(item.norm, item.label);
       }
 
+      const phoneVal = document.getElementById('rest-phone').value.trim() || null;
       const updates = {
-        phone: document.getElementById('rest-phone').value.trim() || null,
+        phone: phoneVal,
         website,
+        website_url: website,
         menu_url,
         specials_url,
         reservation_url,
@@ -1380,6 +1383,19 @@
       };
       const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
       if (error) return showAlert(error.message, 'error');
+
+      const { error: specialsSyncErr } = await sb
+        .from('specials')
+        .update({
+          phone_number: phoneVal,
+          website_url: website,
+          specials_url
+        })
+        .eq('restaurant_id', currentRestaurant.id);
+      if (specialsSyncErr) {
+        console.error('Failed to sync restaurant URLs to specials:', specialsSyncErr);
+      }
+
       Object.assign(currentRestaurant, updates);
       document.getElementById('rest-website').value = website || '';
       document.getElementById('rest-menu').value = menu_url || '';
