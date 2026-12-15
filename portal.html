@@ -1492,9 +1492,6 @@
           ${!sp.image_url && sp.pending_image_url ? `<div style="margin-top:0.5rem;"><span style="display:inline-block;background:#fef3c7;color:#92400e;font-size:0.75rem;font-weight:600;padding:2px 8px;border-radius:6px;margin-bottom:4px;">Photo Pending Admin Approval</span><img src="${sp.pending_image_url}" alt="${sp.title} (Pending)" style="max-height:110px;border-radius:8px;border:1px dashed #f59e0b;display:block;opacity:0.85;" /></div>` : ''}
         </div>
         <div class="actions">
-          ${String(sp.category || '').toLowerCase() !== 'coupons' ? `<button class="secondary" onclick="togglePublish('${sp.id}', ${!sp.is_active})">
-            ${sp.is_active ? 'Unpublish' : 'Publish'}
-          </button>` : ''}
           <button class="danger" onclick="deleteSpecial('${sp.id}')">Delete</button>
         </div>
       </div>
@@ -1578,9 +1575,18 @@
       document.getElementById('sp-price').value = '';
       document.getElementById('sp-desc').value = '';
       if (imageInput) imageInput.value = '';
-      setSpStatus(currentRestaurant.verification_status === 'pending_review'
-        ? 'Special saved! It will go live in the app as soon as your verification is approved.'
-        : 'Special published to FareStir!', false);
+      const hasPendingPhoto = Boolean(image_url);
+      const isPendingVerification = currentRestaurant.verification_status === 'pending_review';
+      setSpStatus(
+        hasPendingPhoto
+          ? (isPendingVerification
+              ? 'Special & photo saved! The photo is pending admin approval, and the special will go live once verification and photo approval are complete.'
+              : 'Special saved & photo submitted for review! The photo will appear once approved by an admin.')
+          : (isPendingVerification
+              ? 'Special saved! It will go live in the app as soon as your verification is approved.'
+              : 'Special published to FareStir!'),
+        false
+      );
       loadSpecials();
     }
 
