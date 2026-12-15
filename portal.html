@@ -627,8 +627,14 @@
       }
     });
 
+    function setTextById(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text ?? '';
+    }
+
     function showAlert(msg, type = 'success') {
       const box = document.getElementById('alert-box');
+      if (!box) return;
       box.textContent = msg;
       box.className = `status ${type}`;
       box.classList.remove('hidden');
@@ -866,12 +872,12 @@
       document.getElementById('auth-section').classList.add('hidden');
       document.getElementById('reset-password-section').classList.add('hidden');
       document.getElementById('nav-actions').classList.remove('hidden');
-      document.getElementById('user-email-label').textContent = currentUser.email;
+      setTextById('user-email-label', currentUser.email);
 
       if (!currentUser.email_confirmed_at) {
         document.getElementById('dashboard-section').classList.add('hidden');
         document.getElementById('verify-email-section').classList.remove('hidden');
-        document.getElementById('unverified-email').textContent = currentUser.email;
+        setTextById('unverified-email', currentUser.email);
         return;
       }
 
@@ -929,10 +935,10 @@
           }
           document.getElementById('claim-card').classList.add('hidden');
           const card = document.getElementById('pending-claim-card');
-          document.getElementById('pending-claim-rest-name').textContent = existingReq.restaurants?.name || 'your restaurant';
-          document.getElementById('pending-claim-email').textContent = currentUser.email || '';
+          setTextById('pending-claim-rest-name', existingReq.restaurants?.name || 'your restaurant');
+          setTextById('pending-claim-email', currentUser.email || '');
           if (existingReq.status === 'rejected') {
-            card.querySelector('h2').textContent = 'Ownership Verification Declined';
+            if (card?.querySelector('h2')) card.querySelector('h2').textContent = 'Ownership Verification Declined';
             const badge = card.querySelector('.badge');
             if (badge) {
               badge.textContent = 'Declined';
@@ -1225,8 +1231,8 @@
     }
 
     function populateRestaurantForm() {
-      document.getElementById('rest-name').textContent = currentRestaurant.name;
-      document.getElementById('rest-address').textContent = `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`;
+      setTextById('rest-name', currentRestaurant.name);
+      setTextById('rest-address', `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`);
       document.getElementById('rest-phone').value = currentRestaurant.phone || '';
       document.getElementById('rest-website').value = currentRestaurant.website || currentRestaurant.website_url || '';
       document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
@@ -1439,16 +1445,16 @@
           total++;
         }
       }
-      document.getElementById('stat-specials').textContent = counts.specials_click;
-      document.getElementById('stat-menu').textContent = counts.menu_click;
-      document.getElementById('stat-reserve').textContent = counts.reserve_click;
-      document.getElementById('stat-website').textContent = counts.website_click;
-      document.getElementById('stat-map').textContent = counts.map_click;
-      document.getElementById('stat-call').textContent = counts.call_click;
-      document.getElementById('stat-coupons').textContent = counts.coupon_click;
-      document.getElementById('stat-events').textContent = counts.events_click;
-      document.getElementById('stat-hh').textContent = counts.happy_hour_click;
-      document.getElementById('stat-total').textContent = total;
+      setTextById('stat-specials', counts.specials_click);
+      setTextById('stat-menu', counts.menu_click);
+      setTextById('stat-reserve', counts.reserve_click);
+      setTextById('stat-website', counts.website_click);
+      setTextById('stat-map', counts.map_click);
+      setTextById('stat-call', counts.call_click);
+      setTextById('stat-coupons', counts.coupon_click);
+      setTextById('stat-events', counts.events_click);
+      setTextById('stat-hh', counts.happy_hour_click);
+      setTextById('stat-total', total);
       if (btn) {
         btn.disabled = false;
         if (manual) {
