@@ -133,7 +133,8 @@
     const { error } = await sb.from("specials").update({
       image_url: pendingUrl,
       pending_image_url: null,
-      image_status: "approved"
+      image_status: "approved",
+      is_active: true
     }).eq("id", id);
     if (error) { document.getElementById("statusMsg").textContent = "Approve failed: " + error.message; return; }
     await loadAllData();

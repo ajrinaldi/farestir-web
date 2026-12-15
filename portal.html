@@ -1553,7 +1553,7 @@
         image_url: null,
         pending_image_url: image_url,
         image_status: image_url ? 'pending' : 'none',
-        is_active: true
+        is_active: image_url ? false : true
       });
 
       if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
@@ -1668,7 +1668,7 @@
           image_url: null,
           pending_image_url: image_url,
           image_status: image_url ? 'pending' : 'none',
-          is_active: true
+          is_active: false
         });
         if (error) throw new Error('Database error: ' + error.message);
 
