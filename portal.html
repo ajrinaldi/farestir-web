@@ -113,8 +113,12 @@
     }
 
     button.secondary {
-      background: #e2e8f0;
-      color: var(--text);
+      background: var(--accent, #d8572a);
+      color: #ffffff;
+    }
+    button.secondary:hover {
+      background: var(--accent-dark, #b8441c);
+      color: #ffffff;
     }
 
     button.danger {
@@ -305,7 +309,7 @@
         <div class="actions">
           <button type="submit" id="signin-btn">Sign In</button>
           <button type="button" class="secondary" onclick="openTermsModal()"
-            style="background: #e69d35; color: #182b49; font-weight: 700;">Create Account</button>
+            style="background: #d8572a; color: #ffffff; font-weight: 700;">Create Account</button>
         </div>
         <div id="auth-status" style="margin-top:0.65rem;font-size:0.88rem;font-weight:600;min-height:1.1rem;"></div>
         <div style="margin-top: 0.75rem; font-size: 0.85rem;">
@@ -402,7 +406,7 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
             <h3 style="margin:0;">Customer Activity (Last 30 Days)</h3>
-            <button type="button" id="refresh-analytics-btn" style="padding:0.3rem 0.7rem; font-size:0.8rem; background:#16a34a; color:#ffffff; border:1px solid #16a34a; border-radius:6px; font-weight:600; cursor:pointer; transition:all 0.2s ease;" onclick="loadAnalytics(true)">Refresh Click Count</button>
+            <button type="button" id="refresh-analytics-btn" style="padding:0.3rem 0.7rem; font-size:0.8rem; background:#d8572a; color:#ffffff; border:1px solid #b8441c; border-radius:6px; font-weight:600; cursor:pointer; transition:all 0.2s ease;" onclick="loadAnalytics(true)">Refresh Click Count</button>
           </div>
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.65rem; text-align:center;">
             <div style="background:#d8572a; border:1px solid #b8441c; border-radius:8px; padding:0.65rem;">
@@ -2001,7 +2005,7 @@
       <div class="actions" style="justify-content:flex-end;">
         <button type="button" class="secondary" onclick="closeTermsModal()">Cancel</button>
         <button type="button" id="confirm-signup-btn" disabled onclick="confirmTermsAndSignup()"
-          style="background:#e69d35; color:#182b49; font-weight:700;">Agree & Create Account</button>
+          style="background:#d8572a; color:#ffffff; font-weight:700;">Agree & Create Account</button>
       </div>
     </div>
   </div>
