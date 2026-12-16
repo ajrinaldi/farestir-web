@@ -530,8 +530,14 @@
               <input type="text" id="sp-title" placeholder="e.g., Taco Tuesday & $5 Margaritas" />
             </div>
             <div>
-              <label for="sp-price">Price (Optional)</label>
-              <input type="text" id="sp-price" placeholder="e.g., $12.99 or $5 Drinks" />
+              <label for="sp-price-amount">Price (Optional)</label>
+              <div style="display:grid; grid-template-columns: 115px minmax(0, 1fr); gap:0.5rem; align-items:center;">
+                <div style="display:flex; align-items:center; border:1px solid var(--border); border-radius:8px; background:#fff; padding:0 0.55rem;">
+                  <span style="color:var(--muted); font-weight:700; font-size:0.9rem; margin-right:0.25rem;">$</span>
+                  <input type="number" id="sp-price-amount" min="0" step="0.01" inputmode="decimal" placeholder="12.99" style="border:none; box-shadow:none; padding:0.55rem 0; margin:0; width:100%; min-width:0; background:transparent;" />
+                </div>
+                <input type="text" id="sp-price-note" maxlength="40" placeholder="Short note (e.g., Margaritas)" aria-label="Price short description" style="margin:0; min-width:0;" />
+              </div>
             </div>
           </div>
           <div class="row">
@@ -1620,7 +1626,17 @@
       if (statusEl) statusEl.textContent = '';
 
       const title = document.getElementById('sp-title').value.trim();
-      const price = document.getElementById('sp-price').value.trim() || '';
+      const rawAmount = document.getElementById('sp-price-amount').value.trim();
+      const priceNote = document.getElementById('sp-price-note').value.trim();
+      let formattedAmount = '';
+      if (rawAmount !== '') {
+        const num = Number(rawAmount);
+        if (!Number.isFinite(num) || num < 0) {
+          return setSpStatus('Please enter a valid dollar amount.', true);
+        }
+        formattedAmount = Number.isInteger(num) ? `$${num}` : `$${num.toFixed(2)}`;
+      }
+      const price = [formattedAmount, priceNote].filter(Boolean).join(' ');
       const category = document.getElementById('sp-category').value;
       const description = document.getElementById('sp-desc').value.trim();
       const day_of_week = document.getElementById('sp-days').value.trim() || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday';
@@ -1684,7 +1700,8 @@
       if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
       if (error) return showAlert(error.message, 'error');
       document.getElementById('sp-title').value = '';
-      document.getElementById('sp-price').value = '';
+      document.getElementById('sp-price-amount').value = '';
+      document.getElementById('sp-price-note').value = '';
       document.getElementById('sp-desc').value = '';
       if (imageInput) imageInput.value = '';
       const hasPendingPhoto = Boolean(image_url);
