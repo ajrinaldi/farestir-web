@@ -569,7 +569,7 @@
               </select>
             </div>
           </div>
-          <label for="sp-desc">Description *</label>
+          <label for="sp-desc">Description (Optional)</label>
           <textarea id="sp-desc" rows="2" placeholder="Details, hours, or happy hour terms..."></textarea>
           <label for="sp-image">Special Image (Optional — JPG, PNG, WebP up to 5MB)</label>
           <input type="file" id="sp-image" accept="image/jpeg,image/png,image/webp" />
@@ -749,7 +749,7 @@
         captchaToken
       });
       if (window.turnstile) turnstile.reset();
-      if (error) return showAlert(error.message, 'error');
+      if (error) return setSpStatus(error.message, true);
       showAlert(`Password reset link sent to ${email}! Check your inbox (and spam folder).`);
     }
 
@@ -1621,7 +1621,6 @@
           statusEl.style.color = isErr ? '#dc2626' : '#15803d';
           statusEl.textContent = msg;
         }
-        showAlert(msg, isErr ? 'error' : 'success');
       };
       if (statusEl) statusEl.textContent = '';
 
@@ -1643,9 +1642,7 @@
       const imageInput = document.getElementById('sp-image');
       const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
 
-      if (!title && !description) return setSpStatus('Special Title and Description are required.', true);
       if (!title) return setSpStatus('Special Title is required.', true);
-      if (!description) return setSpStatus('Description is required.', true);
 
       const pubBtn = document.getElementById('publish-sp-btn');
       if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing...'; }
