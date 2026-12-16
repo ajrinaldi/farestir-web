@@ -1177,15 +1177,62 @@
             }
           });
       }
+      const parseClockToken = (token, fallbackMeridiem = '') => {
+        const clean = (token || '').trim();
+        const m = clean.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+        if (!m) return '';
+        let hour = parseInt(m[1], 10);
+        const minute = m[2] || '00';
+        const mer = (m[3] || fallbackMeridiem || '').toUpperCase();
+        if (mer === 'PM' && hour < 12) hour += 12;
+        if (mer === 'AM' && hour === 12) hour = 0;
+        if (hour < 0 || hour > 23) return '';
+        return `${String(hour).padStart(2, '0')}:${minute}`;
+      };
+
+      const splitHoursRange = (raw) => {
+        if (!raw) return { open: '', close: '' };
+        const parts = raw.split(/\s*[–—-]\s*/);
+        if (parts.length < 2) return { open: '', close: '' };
+        const endMer = (parts[1].match(/(AM|PM)\s*$/i) || [])[1] || '';
+        const startMer = (parts[0].match(/(AM|PM)\s*$/i) || [])[1] || endMer;
+        return {
+          open: parseClockToken(parts[0], startMer),
+          close: parseClockToken(parts[1], endMer)
+        };
+      };
+
+      const formatTime12h = (hhmm) => {
+        if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return '';
+        const [hStr, mStr] = hhmm.split(':');
+        let hour = parseInt(hStr, 10);
+        const minute = mStr;
+        const mer = hour >= 12 ? 'PM' : 'AM';
+        hour = hour % 12;
+        if (hour === 0) hour = 12;
+        return `${hour}:${minute} ${mer}`;
+      };
+
+      window.__formatHoursRange = (openVal, closeVal) => {
+        const openFmt = formatTime12h((openVal || '').trim());
+        const closeFmt = formatTime12h((closeVal || '').trim());
+        if (!openFmt && !closeFmt) return '';
+        if (!openFmt || !closeFmt) return '__INCOMPLETE__';
+        return `${openFmt}–${closeFmt}`;
+      };
+
       container.innerHTML = DAYS_ORDER.map(day => {
         const val = byDay[day] || '';
         const isClosed = /^closed$/i.test(val);
-        const textVal = isClosed ? '' : val.replace(/"/g, '&quot;');
+        const { open, close } = isClosed ? { open: '', close: '' } : splitHoursRange(val);
+        const disAttr = isClosed ? 'disabled' : '';
         return `
-          <div style="display:grid; grid-template-columns: 95px 1fr auto; align-items:center; gap:0.5rem;">
+          <div style="display:grid; grid-template-columns: 86px minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items:center; gap:0.4rem;">
             <span style="font-size:0.85rem; font-weight:600;">${day}</span>
-            <input type="text" id="hours-${day}" value="${textVal}" placeholder="11:00 AM–9:00 PM" ${isClosed ? 'disabled' : ''} style="margin:0; padding:0.42rem 0.6rem; font-size:0.85rem;" />
-            <label style="display:flex; align-items:center; gap:0.3rem; margin:0; font-size:0.8rem; font-weight:500; cursor:pointer; white-space:nowrap;">
+            <input type="time" id="hours-open-${day}" value="${open}" aria-label="${day} open time" ${disAttr} style="margin:0; padding:0.38rem 0.45rem; font-size:0.82rem; min-width:0;" />
+            <span style="font-size:0.78rem; color:var(--muted);">to</span>
+            <input type="time" id="hours-close-${day}" value="${close}" aria-label="${day} close time" ${disAttr} style="margin:0; padding:0.38rem 0.45rem; font-size:0.82rem; min-width:0;" />
+            <label style="display:flex; align-items:center; gap:0.25rem; margin:0; font-size:0.8rem; font-weight:500; cursor:pointer; white-space:nowrap;">
               <input type="checkbox" id="closed-${day}" ${isClosed ? 'checked' : ''} onchange="toggleDayClosed('${day}')" style="width:auto; margin:0;" />
               Closed
             </label>
@@ -1196,38 +1243,51 @@
 
     function toggleDayClosed(day) {
       const cb = document.getElementById(`closed-${day}`);
-      const inp = document.getElementById(`hours-${day}`);
-      if (!cb || !inp) return;
-      inp.disabled = cb.checked;
-      if (cb.checked) inp.value = '';
+      const openInp = document.getElementById(`hours-open-${day}`);
+      const closeInp = document.getElementById(`hours-close-${day}`);
+      if (!cb || !openInp || !closeInp) return;
+      openInp.disabled = cb.checked;
+      closeInp.disabled = cb.checked;
+      if (cb.checked) {
+        openInp.value = '';
+        closeInp.value = '';
+      }
     }
 
     function copyMondayHours() {
-      const monClosed = document.getElementById('closed-Monday')?.checked;
-      const monVal = document.getElementById('hours-Monday')?.value || '';
+      const monClosed = !!document.getElementById('closed-Monday')?.checked;
+      const monOpen = document.getElementById('hours-open-Monday')?.value || '';
+      const monClose = document.getElementById('hours-close-Monday')?.value || '';
       ['Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach(day => {
         const cb = document.getElementById(`closed-${day}`);
-        const inp = document.getElementById(`hours-${day}`);
-        if (!cb || !inp) return;
-        cb.checked = !!monClosed;
-        inp.disabled = !!monClosed;
-        inp.value = monClosed ? '' : monVal;
+        const openInp = document.getElementById(`hours-open-${day}`);
+        const closeInp = document.getElementById(`hours-close-${day}`);
+        if (!cb || !openInp || !closeInp) return;
+        cb.checked = monClosed;
+        openInp.disabled = monClosed;
+        closeInp.disabled = monClosed;
+        openInp.value = monClosed ? '' : monOpen;
+        closeInp.value = monClosed ? '' : monClose;
       });
     }
 
     function collectHoursFromEditor() {
       const lines = [];
-      DAYS_ORDER.forEach(day => {
+      for (const day of DAYS_ORDER) {
         const cb = document.getElementById(`closed-${day}`);
-        const inp = document.getElementById(`hours-${day}`);
-        if (!cb || !inp) return;
+        const openInp = document.getElementById(`hours-open-${day}`);
+        const closeInp = document.getElementById(`hours-close-${day}`);
+        if (!cb || !openInp || !closeInp) continue;
         if (cb.checked) {
           lines.push(`${day}: Closed`);
         } else {
-          const val = inp.value.trim();
-          if (val) lines.push(`${day}: ${val}`);
+          const formatted = window.__formatHoursRange(openInp.value, closeInp.value);
+          if (formatted === '__INCOMPLETE__') {
+            throw new Error(`Please select both an open and close time for ${day} (or check Closed).`);
+          }
+          if (formatted) lines.push(`${day}: ${formatted}`);
         }
-      });
+      }
       return lines.length ? lines.join('\n') : null;
     }
 
@@ -1394,6 +1454,13 @@
         btn.disabled = true;
         btn.textContent = 'Saving...';
       }
+      let hoursVal;
+      try {
+        hoursVal = collectHoursFromEditor();
+      } catch (hoursErr) {
+        return showRestaurantSaveStatus(hoursErr.message, 'error');
+      }
+
       const phoneVal = document.getElementById('rest-phone').value.trim() || null;
       const updates = {
         phone: phoneVal,
@@ -1403,7 +1470,7 @@
         specials_url,
         reservation_url,
         cuisine: document.getElementById('rest-cuisine').value || null,
-        hours: collectHoursFromEditor()
+        hours: hoursVal
       };
       const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
       if (error) {
