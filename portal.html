@@ -733,10 +733,21 @@
         showAlert('Subscription active! Your restaurant has been linked to your account.');
       }
 
-      // 4. Load active session or show login card
+      // 4. Load active session and sync latest user email/claims from Auth server
       const { data: { session } } = await sb.auth.getSession();
       if (session) {
-        currentUser = session.user;
+        const { data: { user: freshUser }, error: userErr } = await sb.auth.getUser();
+        if (userErr || !freshUser) {
+          await sb.auth.signOut({ scope: 'local' });
+          showAuthView();
+          return;
+        }
+        if (freshUser.email && session.user?.email !== freshUser.email) {
+          const { data: refreshed } = await sb.auth.refreshSession();
+          currentUser = refreshed?.user || freshUser;
+        } else {
+          currentUser = freshUser;
+        }
         renderDashboard();
       } else {
         showAuthView();

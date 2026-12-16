@@ -117,7 +117,7 @@
       <p id="page-desc">
         Diners discover live daily deals on the <strong>FareStir</strong> iOS app. Restaurant owners and managers can sign in to our Merchant Portal to claim their listing, publish daily specials, and update their Menu, Specials, Reservation, and Website links.
       </p>
-      <a href="portal.html" class="btn">Open Restaurant Merchant Portal</a>
+      <a id="open-portal-btn" href="portal.html" class="btn">Open Restaurant Merchant Portal</a>
       <p class="sub-note">
         Need assistance? Contact <a href="mailto:information@farestir.com" style="color: #e69d35; font-weight: 600;">information@farestir.com</a>
       </p>
@@ -134,6 +134,10 @@
       document.getElementById('page-heading').textContent = 'Email Verified!';
       document.getElementById('page-desc').innerHTML =
         'Your restaurant owner account is confirmed. Continue to the <strong>FareStir Merchant Portal</strong> to claim your restaurant and publish daily specials.';
+      const portalBtn = document.getElementById('open-portal-btn');
+      if (portalBtn && (hash || window.location.search)) {
+        portalBtn.href = 'portal.html' + window.location.search + hash;
+      }
     }
   </script>
 
