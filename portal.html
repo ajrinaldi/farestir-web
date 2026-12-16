@@ -517,7 +517,8 @@
             <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--muted);">Example: 11:00 AM–9:00 PM (leave blank if unknown, or check Closed).</p>
           </div>
 
-          <button onclick="updateRestaurant()">Save Restaurant Details</button>
+          <button id="save-restaurant-btn" onclick="updateRestaurant()">Save Restaurant Details</button>
+          <div id="restaurant-save-status" class="status hidden" style="margin-top:0.75rem; margin-bottom:0;"></div>
         </div>
 
         <!-- CREATE SPECIAL CARD -->
@@ -1347,7 +1348,20 @@
       return raw.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
     }
 
+    let restaurantSaveTimer = null;
+    function showRestaurantSaveStatus(msg, type = 'success') {
+      const box = document.getElementById('restaurant-save-status');
+      if (!box) return showAlert(msg, type);
+      box.textContent = msg;
+      box.className = `status ${type}`;
+      box.classList.remove('hidden');
+      if (restaurantSaveTimer) clearTimeout(restaurantSaveTimer);
+      restaurantSaveTimer = setTimeout(() => box.classList.add('hidden'), 6000);
+    }
+
     async function updateRestaurant() {
+      if (!currentRestaurant) return;
+      const btn = document.getElementById('save-restaurant-btn');
       let website, menu_url, specials_url, reservation_url;
       try {
         website = sanitizePortalUrl(document.getElementById('rest-website').value, 'Website URL');
@@ -1355,7 +1369,7 @@
         specials_url = sanitizePortalUrl(document.getElementById('rest-specials').value, 'Specials Page URL');
         reservation_url = sanitizePortalUrl(document.getElementById('rest-res').value, 'Reservation URL');
       } catch (validationErr) {
-        return showAlert(validationErr.message, 'error');
+        return showRestaurantSaveStatus(validationErr.message, 'error');
       }
 
       const filledUrls = [
@@ -1368,7 +1382,7 @@
       const seenUrls = new Map();
       for (const item of filledUrls) {
         if (seenUrls.has(item.norm)) {
-          return showAlert(
+          return showRestaurantSaveStatus(
             `${item.label} cannot be the same URL as ${seenUrls.get(item.norm)}. Please enter a direct link to that specific page or leave it blank.`,
             'error'
           );
@@ -1376,6 +1390,10 @@
         seenUrls.set(item.norm, item.label);
       }
 
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+      }
       const phoneVal = document.getElementById('rest-phone').value.trim() || null;
       const updates = {
         phone: phoneVal,
@@ -1388,7 +1406,13 @@
         hours: collectHoursFromEditor()
       };
       const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
-      if (error) return showAlert(error.message, 'error');
+      if (error) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Save Restaurant Details';
+        }
+        return showRestaurantSaveStatus(error.message, 'error');
+      }
 
       const { error: specialsSyncErr } = await sb
         .from('specials')
@@ -1407,7 +1431,14 @@
       document.getElementById('rest-menu').value = menu_url || '';
       document.getElementById('rest-specials').value = specials_url || '';
       document.getElementById('rest-res').value = reservation_url || '';
-      showAlert('Restaurant details saved.');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Saved!';
+        setTimeout(() => {
+          btn.textContent = 'Save Restaurant Details';
+        }, 1500);
+      }
+      showRestaurantSaveStatus('Restaurant details saved.');
     }
 
     async function loadAnalytics(manual = false) {
