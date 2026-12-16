@@ -1415,36 +1415,42 @@
       const btn = document.getElementById("refresh-analytics-btn");
       if (manual && btn) { btn.disabled = true; btn.textContent = "Refreshing..."; }
       const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-      const { data, error } = await sb
-        .from('special_events')
-        .select('event_type')
-        .eq('restaurant_id', currentRestaurant.id)
-        .gte('created_at', since);
+      const eventTypes = [
+        'specials_click',
+        'menu_click',
+        'reserve_click',
+        'website_click',
+        'map_click',
+        'call_click',
+        'coupon_click',
+        'events_click',
+        'happy_hour_click',
+      ];
+      const results = await Promise.all(
+        eventTypes.map((type) =>
+          sb
+            .from('special_events')
+            .select('id', { count: 'exact', head: true })
+            .eq('restaurant_id', currentRestaurant.id)
+            .eq('event_type', type)
+            .gte('created_at', since)
+        )
+      );
 
-      if (error || !data) {
+      const firstErr = results.find((r) => r.error)?.error;
+      if (firstErr) {
         if (btn) { btn.disabled = false; btn.textContent = "Refresh Click Count"; }
-        if (manual && error) showAlert("Analytics error: " + error.message, "error");
+        if (manual) showAlert("Analytics error: " + firstErr.message, "error");
         return;
       }
-      const counts = {
-        specials_click: 0,
-        menu_click: 0,
-        reserve_click: 0,
-        website_click: 0,
-        map_click: 0,
-        call_click: 0,
-        coupon_click: 0,
-        events_click: 0,
-        happy_hour_click: 0,
-      };
+
+      const counts = {};
       let total = 0;
-      for (const row of data) {
-        const t = row.event_type || '';
-        if (t in counts) {
-          counts[t]++;
-          total++;
-        }
-      }
+      eventTypes.forEach((type, idx) => {
+        const c = results[idx].count || 0;
+        counts[type] = c;
+        total += c;
+      });
       setTextById('stat-specials', counts.specials_click);
       setTextById('stat-menu', counts.menu_click);
       setTextById('stat-reserve', counts.reserve_click);
