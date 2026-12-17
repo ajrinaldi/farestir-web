@@ -290,12 +290,18 @@
       }
       .hours-day-row > .hours-sep {
         font-size: 0 !important;
-        text-align: center;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        justify-self: center !important;
+        width: 100% !important;
+        line-height: 1 !important;
         color: var(--muted);
       }
       .hours-day-row > .hours-sep::before {
         content: "–";
         font-size: 0.85rem;
+        line-height: 1;
       }
       .hours-day-row > input[type="time"] {
         width: 100% !important;
