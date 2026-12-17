@@ -1127,6 +1127,11 @@
 
     async function claimRestaurantFree() {
       if (!selectedRestaurantId || !currentUser) return;
+      const termsBox = document.getElementById('claimTermsCheckbox');
+      if (!termsBox || !termsBox.checked) {
+        showAlert('Please confirm that you are authorized to manage this restaurant and accept responsibility for the listing content.', 'error');
+        return;
+      }
       const btn = document.getElementById('checkout-btn');
       btn.disabled = true;
       btn.textContent = 'Claiming Restaurant...';
