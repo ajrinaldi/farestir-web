@@ -266,6 +266,30 @@
       text-decoration: none;
       margin: 0 0.5rem;
     }
+    @media (max-width: 600px) {
+      .hours-day-row {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+        gap: 0.5rem 0.55rem !important;
+        padding: 0.5rem 0.65rem;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .hours-day-row > span:first-child {
+        grid-column: 1 / 3;
+        grid-row: 1;
+      }
+      .hours-day-row > label:last-child {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        margin-left: 0.75rem !important;
+      }
+      .hours-day-row > input[type="time"],
+      .hours-day-row > span:nth-child(3) {
+        grid-row: 2;
+      }
+    }
   </style>
 </head>
 
@@ -1255,7 +1279,7 @@
         const { open, close } = isClosed ? { open: '', close: '' } : splitHoursRange(val);
         const disAttr = isClosed ? 'disabled' : '';
         return `
-          <div style="display:grid; grid-template-columns: 86px minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items:center; gap:0.4rem;">
+          <div class="hours-day-row" style="display:grid; grid-template-columns: 86px minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items:center; gap:0.4rem;">
             <span style="font-size:0.85rem; font-weight:600;">${day}</span>
             <input type="time" id="hours-open-${day}" value="${open}" aria-label="${day} open time" ${disAttr} style="margin:0; padding:0.38rem 0.45rem; font-size:0.82rem; min-width:0;" />
             <span style="font-size:0.78rem; color:var(--muted);">to</span>
