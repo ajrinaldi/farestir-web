@@ -440,6 +440,11 @@
           <span>Scroll list to see more • Select 1</span>
         </div>
 
+        <label class="claim-acknowledgment" style="display:flex; gap:10px; align-items:flex-start; margin:0.75rem 0 0.85rem; font-size:0.88rem; line-height:1.45; cursor:pointer;">
+          <input type="checkbox" id="claimTermsCheckbox" required style="width:auto; margin:0.2rem 0 0 0; flex:0 0 auto;" />
+          <span>I confirm that I am authorized to manage this restaurant and take full responsibility for reviewing and correcting all listing content—including any pre-seeded details—as well as the accuracy, legality, and appropriateness of all specials, hours, and updates posted on FareStir.</span>
+        </label>
+
         <button id="checkout-btn" onclick="startCheckout()" disabled style="padding:0.65rem 1rem;">Select a Restaurant
           to Continue</button>
       </div>
@@ -1170,7 +1175,11 @@
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${session.access_token}`
             },
-            body: JSON.stringify({ restaurant_id: selectedRestaurantId })
+            body: JSON.stringify({
+              restaurant_id: selectedRestaurantId,
+              terms_accepted: true,
+              terms_accepted_at: new Date().toISOString()
+            })
           });
           const fnData = await fnRes.json().catch(() => ({}));
           if (!fnRes.ok) {
@@ -1196,6 +1205,12 @@
       btn.textContent = 'Redirecting to Stripe Checkout...';
 
       try {
+      const termsBox = document.getElementById('claimTermsCheckbox');
+      if (!termsBox || !termsBox.checked) {
+        showAlert('Please confirm that you are authorized to manage this restaurant and accept responsibility for the listing content.', 'error');
+        return;
+      }
+
         const { data: { session } } = await sb.auth.getSession();
         if (!session?.access_token) {
           throw new Error('Your session expired. Please sign out and sign back in.');
@@ -2118,6 +2133,29 @@
     </div>
     <div style="margin-top: 0.5rem;">© 2026 Cape Fear Software Development, LLC</div>
   </footer>
+
+<script>
+(function () {
+  const box = document.getElementById('claimTermsCheckbox');
+  const btn = document.getElementById('checkout-btn');
+  if (!box || !btn) return;
+  const syncClaimBtn = () => {
+    if (!box.checked) {
+      btn.disabled = true;
+    } else if (typeof updateCheckoutButton === 'function') {
+      updateCheckoutButton();
+    }
+  };
+  box.addEventListener('change', syncClaimBtn);
+  const origUpdate = window.updateCheckoutButton;
+  if (typeof origUpdate === 'function') {
+    window.updateCheckoutButton = function () {
+      origUpdate();
+      if (!box.checked) btn.disabled = true;
+    };
+  }
+})();
+</script>
 </body>
 
 </html>
