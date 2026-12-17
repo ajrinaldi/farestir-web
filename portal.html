@@ -271,42 +271,43 @@
         gap: 0.45rem !important;
       }
       .hours-day-row {
-        grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto !important;
-        gap: 0.28rem !important;
+        grid-template-columns: 36px minmax(0, 1fr) 12px minmax(0, 1fr) auto !important;
+        gap: 0.25rem !important;
         align-items: center !important;
         padding: 0 !important;
         background: transparent !important;
         border: none !important;
-        border-radius: 0 !important;
       }
-      .hours-day-row > span:first-child {
-        grid-column: 1 !important;
-        grid-row: 1 !important;
-        font-size: 0.76rem !important;
-        min-width: 44px;
+      .hours-day-row > .hours-day-label {
+        font-size: 0 !important;
+        line-height: 1;
+      }
+      .hours-day-row > .hours-day-label::before {
+        content: attr(data-short);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text, #0f172a);
+      }
+      .hours-day-row > .hours-sep {
+        font-size: 0 !important;
+        text-align: center;
+        color: var(--muted);
+      }
+      .hours-day-row > .hours-sep::before {
+        content: "–";
+        font-size: 0.85rem;
       }
       .hours-day-row > input[type="time"] {
-        grid-row: 1 !important;
         width: 100% !important;
         min-width: 0 !important;
-        padding: 0.28rem 0.22rem !important;
-        font-size: 0.72rem !important;
-        letter-spacing: -0.02em;
-      }
-      .hours-day-row > span:nth-child(3) {
-        grid-column: 3 !important;
-        grid-row: 1 !important;
-        font-size: 0.72rem !important;
-        padding: 0 0.1rem;
-        background: transparent !important;
-      }
-      .hours-day-row > label:last-child {
-        grid-column: 5 !important;
-        grid-row: 1 !important;
-        justify-self: end !important;
-        margin-left: 0.1rem !important;
-        gap: 0.2rem !important;
+        padding: 0.3rem 0.2rem !important;
         font-size: 0.74rem !important;
+        text-align: center;
+      }
+      .hours-day-row > label.hours-closed-label {
+        font-size: 0.74rem !important;
+        gap: 0.2rem !important;
+        margin-left: 0.15rem !important;
       }
     }
   </style>
@@ -1299,11 +1300,11 @@
         const disAttr = isClosed ? 'disabled' : '';
         return `
           <div class="hours-day-row" style="display:grid; grid-template-columns: 86px minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items:center; gap:0.4rem;">
-            <span style="font-size:0.85rem; font-weight:600;">${day}</span>
+            <span class="hours-day-label" data-short="${day.slice(0, 3)}" style="font-size:0.85rem; font-weight:600;">${day}</span>
             <input type="time" id="hours-open-${day}" value="${open}" aria-label="${day} open time" ${disAttr} style="margin:0; padding:0.38rem 0.45rem; font-size:0.82rem; min-width:0;" />
-            <span style="font-size:0.78rem; color:var(--muted);">to</span>
+            <span class="hours-sep" style="font-size:0.78rem; color:var(--muted);">to</span>
             <input type="time" id="hours-close-${day}" value="${close}" aria-label="${day} close time" ${disAttr} style="margin:0; padding:0.38rem 0.45rem; font-size:0.82rem; min-width:0;" />
-            <label style="display:flex; align-items:center; gap:0.25rem; margin:0; font-size:0.8rem; font-weight:500; cursor:pointer; white-space:nowrap;">
+            <label class="hours-closed-label" style="display:flex; align-items:center; gap:0.25rem; margin:0; font-size:0.8rem; font-weight:500; cursor:pointer; white-space:nowrap;">
               <input type="checkbox" id="closed-${day}" ${isClosed ? 'checked' : ''} onchange="toggleDayClosed('${day}')" style="width:auto; margin:0;" />
               Closed
             </label>
