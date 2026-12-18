@@ -712,33 +712,35 @@
               </div>
             </div>
           </div>
-          <div class="row">
-            <div>
-              <label for="sp-category">Category *</label>
-              <select id="sp-category">
-                <option value="Food">Food</option>
-                <option value="Drinks">Drinks</option>
-                <option value="Happy Hour">Happy Hour</option>
-                <option value="Events">Events (Music Bingo, Trivia, Live Music)</option>
-                <option value="Lunch">Lunch</option>
-                <option value="Dinner">Dinner</option>
-                <option value="Brunch">Brunch</option>
-              </select>
+          <div style="margin-bottom:0.9rem;">
+            <div style="margin-bottom:0.85rem;">
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">Category *</div>
+              <div id="sp-category-chips" role="group" aria-label="Category" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+                <button type="button" class="sp-cat-chip" data-value="Food" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Food</button>
+                <button type="button" class="sp-cat-chip" data-value="Drinks" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Drinks</button>
+                <button type="button" class="sp-cat-chip" data-value="Happy Hour" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Happy Hour</button>
+                <button type="button" class="sp-cat-chip" data-value="Events" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Events (Music Bingo, Trivia, Live Music)</button>
+                <button type="button" class="sp-cat-chip" data-value="Lunch" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Lunch</button>
+                <button type="button" class="sp-cat-chip" data-value="Dinner" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Dinner</button>
+                <button type="button" class="sp-cat-chip" data-value="Brunch" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Brunch</button>
+              </div>
+              <input id="sp-category" type="hidden" value="Food" />
             </div>
             <div>
-              <label for="sp-days">Days Active *</label>
-              <select id="sp-days">
-                <option value="Daily">Daily</option>
-                <option value="Monday">Monday</option>
-                <option value="Tuesday">Tuesday</option>
-                <option value="Wednesday">Wednesday</option>
-                <option value="Thursday">Thursday</option>
-                <option value="Friday">Friday</option>
-                <option value="Saturday">Saturday</option>
-                <option value="Sunday">Sunday</option>
-                <option value="Weekdays (Mon–Fri)">Weekdays (Mon–Fri)</option>
-                <option value="Weekends (Sat–Sun)">Weekends (Sat–Sun)</option>
-              </select>
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">Days Active *</div>
+              <div id="sp-days-chips" role="group" aria-label="Days Active" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+                <button type="button" class="sp-day-chip" data-value="Daily" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Daily</button>
+                <button type="button" class="sp-day-chip" data-value="Monday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Monday</button>
+                <button type="button" class="sp-day-chip" data-value="Tuesday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Tuesday</button>
+                <button type="button" class="sp-day-chip" data-value="Wednesday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Wednesday</button>
+                <button type="button" class="sp-day-chip" data-value="Thursday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Thursday</button>
+                <button type="button" class="sp-day-chip" data-value="Friday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Friday</button>
+                <button type="button" class="sp-day-chip" data-value="Saturday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Saturday</button>
+                <button type="button" class="sp-day-chip" data-value="Sunday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Sunday</button>
+                <button type="button" class="sp-day-chip" data-value="Weekdays (Mon–Fri)" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Weekdays (Mon–Fri)</button>
+                <button type="button" class="sp-day-chip" data-value="Weekends (Sat–Sun)" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Weekends (Sat–Sun)</button>
+              </div>
+              <input id="sp-days" type="hidden" value="Daily" />
             </div>
           </div>
           <label for="sp-desc">Description (Optional)</label>
@@ -1707,6 +1709,31 @@
         container.appendChild(btn);
       });
       syncMetaChipInput(inputId);
+    }
+    function selectSpCategoryChip(btn) {
+      document.querySelectorAll('#sp-category-chips .sp-cat-chip').forEach(b => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.style.background = active ? '#1d4ed8' : '#fff';
+        b.style.color = active ? '#fff' : '#1e293b';
+        b.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      });
+      const input = document.getElementById('sp-category');
+      if (input) {
+        input.value = btn.dataset.value;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    function selectSpDayChip(btn) {
+      document.querySelectorAll('#sp-days-chips .sp-day-chip').forEach(b => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.style.background = active ? '#1d4ed8' : '#fff';
+        b.style.color = active ? '#fff' : '#1e293b';
+        b.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      });
+      const input = document.getElementById('sp-days');
+      if (input) input.value = btn.dataset.value;
     }
     function getAmenitySelection() {
       const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false };
