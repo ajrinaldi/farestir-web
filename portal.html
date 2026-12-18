@@ -2101,6 +2101,8 @@
               : 'Special published to FareStir!'),
         false
       );
+      const dailyDayChip = document.querySelector('#sp-days-chips .sp-day-chip[data-value="Daily"]');
+      if (dailyDayChip) selectSpDayChip(dailyDayChip);
       loadSpecials();
     }
 
