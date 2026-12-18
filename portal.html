@@ -1643,18 +1643,18 @@
         const active = Boolean(map[btn.dataset.field]);
         btn.dataset.selected = active ? 'true' : 'false';
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.style.background = active ? '#0f766e' : '#fff';
+        btn.style.background = active ? '#1d4ed8' : '#fff';
         btn.style.color = active ? '#fff' : '#1e293b';
-        btn.style.borderColor = active ? '#0f766e' : '#cbd5e1';
+        btn.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
       });
     }
     function toggleAmenityChip(btn) {
       const next = btn.dataset.selected !== 'true';
       btn.dataset.selected = next ? 'true' : 'false';
       btn.setAttribute('aria-pressed', next ? 'true' : 'false');
-      btn.style.background = next ? '#0f766e' : '#fff';
+      btn.style.background = next ? '#1d4ed8' : '#fff';
       btn.style.color = next ? '#fff' : '#1e293b';
-      btn.style.borderColor = next ? '#0f766e' : '#cbd5e1';
+      btn.style.borderColor = next ? '#1d4ed8' : '#cbd5e1';
     }
     function getAmenitySelection() {
       const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false };
