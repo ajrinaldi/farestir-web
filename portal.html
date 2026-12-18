@@ -1557,6 +1557,60 @@
       restaurantSaveTimer = setTimeout(() => box.classList.add('hidden'), 6000);
     }
 
+    function setAmenitySelection(rest) {
+      const map = {
+        has_patio: Boolean(rest && rest.has_patio),
+        has_live_music: Boolean(rest && rest.has_live_music),
+        is_dog_friendly: Boolean(rest && rest.is_dog_friendly),
+      };
+      document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
+        const active = Boolean(map[btn.dataset.field]);
+        btn.dataset.selected = active ? 'true' : 'false';
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.style.background = active ? '#0f766e' : '#fff';
+        btn.style.color = active ? '#fff' : '#1e293b';
+        btn.style.borderColor = active ? '#0f766e' : '#cbd5e1';
+      });
+    }
+    function toggleAmenityChip(btn) {
+      const next = btn.dataset.selected !== 'true';
+      btn.dataset.selected = next ? 'true' : 'false';
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      btn.style.background = next ? '#0f766e' : '#fff';
+      btn.style.color = next ? '#fff' : '#1e293b';
+      btn.style.borderColor = next ? '#0f766e' : '#cbd5e1';
+    }
+    function getAmenitySelection() {
+      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false };
+      document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
+        if (btn.dataset.field in out) out[btn.dataset.field] = btn.dataset.selected === 'true';
+      });
+      return out;
+    }
+    function setOwnerIdentitySelection(values) {
+      const selected = new Set(Array.isArray(values) ? values : []);
+      document.querySelectorAll('#rest-owner-identities .owner-id-chip').forEach(btn => {
+        const active = selected.has(btn.dataset.value);
+        btn.dataset.selected = active ? 'true' : 'false';
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.style.background = active ? '#1d4ed8' : '#fff';
+        btn.style.color = active ? '#fff' : '#1e293b';
+        btn.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      });
+    }
+    function toggleOwnerIdentityChip(btn) {
+      const next = btn.dataset.selected !== 'true';
+      btn.dataset.selected = next ? 'true' : 'false';
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      btn.style.background = next ? '#1d4ed8' : '#fff';
+      btn.style.color = next ? '#fff' : '#1e293b';
+      btn.style.borderColor = next ? '#1d4ed8' : '#cbd5e1';
+    }
+    function getOwnerIdentitySelection() {
+      return Array.from(document.querySelectorAll('#rest-owner-identities .owner-id-chip[data-selected="true"]'))
+        .map(btn => btn.dataset.value);
+    }
+
     async function updateRestaurant() {
       if (!currentRestaurant) return;
       const btn = document.getElementById('save-restaurant-btn');
