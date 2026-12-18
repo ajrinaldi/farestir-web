@@ -576,20 +576,23 @@
             <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--muted);">Example: 11:00 AM–9:00 PM (leave blank if unknown, or check Closed).</p>
           </div>
 
-          <fieldset style="border:none; padding:0; margin-top:0.85rem; margin-bottom:0.85rem;">
-            <legend style="font-weight:600; font-size:0.9rem; margin-bottom:0.35rem;">
-              Amenities <span style="font-weight:400; color:var(--muted);">(select all that apply)</span>
-            </legend>
-            <label style="margin-right:1rem; font-weight:400;">
-              <input type="checkbox" id="rest-patio" /> Patio
-            </label>
-            <label style="margin-right:1rem; font-weight:400;">
-              <input type="checkbox" id="rest-live-music" /> Live Music
-            </label>
-            <label style="font-weight:400;">
-              <input type="checkbox" id="rest-dog-friendly" /> Dog Friendly
-            </label>
-          </fieldset>
+          <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
+            <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+              Amenities <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+            </div>
+            <div id="rest-amenities" role="group" aria-label="Amenities"
+                 style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <button type="button" class="amenity-chip" data-field="has_patio" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Patio</button>
+              <button type="button" class="amenity-chip" data-field="has_live_music" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Live Music</button>
+              <button type="button" class="amenity-chip" data-field="is_dog_friendly" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Dog Friendly</button>
+            </div>
+          </div>
           <div style="margin-top:0.85rem; margin-bottom:0.85rem;">
             <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:0.4rem;">
               Identifies As <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
@@ -1429,9 +1432,7 @@
       setTextById('rest-address', `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`);
       document.getElementById('rest-phone').value = currentRestaurant.phone || '';
       document.getElementById('rest-website').value = currentRestaurant.website || currentRestaurant.website_url || '';
-      document.getElementById('rest-patio').checked = Boolean(currentRestaurant.has_patio);
-      document.getElementById('rest-live-music').checked = Boolean(currentRestaurant.has_live_music);
-      document.getElementById('rest-dog-friendly').checked = Boolean(currentRestaurant.is_dog_friendly);
+      setAmenitySelection(currentRestaurant);
       setOwnerIdentitySelection(currentRestaurant.owner_identities);
       document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
       document.getElementById('rest-specials').value = currentRestaurant.specials_url || '';
@@ -1609,6 +1610,7 @@
         cuisine: document.getElementById('rest-cuisine').value || null,
         hours: hoursVal
       };
+      Object.assign(updates, getAmenitySelection());
       const selectedIdentities = getOwnerIdentitySelection();
       updates.owner_identities = selectedIdentities.length > 0 ? selectedIdentities : null;
       const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
