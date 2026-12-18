@@ -591,6 +591,71 @@
               <button type="button" class="amenity-chip" data-field="is_dog_friendly" data-selected="false"
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
                       style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Dog Friendly</button>
+              <button type="button" class="amenity-chip" data-field="is_seasonal" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Seasonal</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <label for="rest-price-tier" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Price Tier</label>
+              <select id="rest-price-tier">
+                <option value="">Not specified</option>
+                <option value="$">$</option>
+                <option value="$$">$$</option>
+                <option value="$$$">$$$</option>
+                <option value="$$$$">$$$$</option>
+              </select>
+            </div>
+            <div>
+              <label for="rest-business-status" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Business Status</label>
+              <select id="rest-business-status">
+                <option value="">Open / Normal</option>
+                <option value="CLOSED_TEMPORARILY">Temporarily Closed</option>
+              </select>
+            </div>
+            <div>
+              <label for="rest-reopening-date" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Reopening Date</label>
+              <input id="rest-reopening-date" type="text" placeholder="e.g. March 15 or 2027-03-15" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <label for="rest-business-email" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Business Email</label>
+              <input id="rest-business-email" type="email" placeholder="owner@restaurant.com" />
+            </div>
+            <div>
+              <label for="rest-order-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Online Ordering URL</label>
+              <input id="rest-order-url" type="url" placeholder="https://..." />
+            </div>
+            <div>
+              <label for="rest-gift-card-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Gift Card URL</label>
+              <input id="rest-gift-card-url" type="url" placeholder="https://..." />
+            </div>
+            <div>
+              <label for="rest-facebook-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Facebook URL</label>
+              <input id="rest-facebook-url" type="url" placeholder="https://facebook.com/..." />
+            </div>
+            <div>
+              <label for="rest-instagram-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Instagram URL</label>
+              <input id="rest-instagram-url" type="url" placeholder="https://instagram.com/..." />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem; margin-bottom:1.1rem;">
+            <div>
+              <label for="rest-dietary-options" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Dietary Options</label>
+              <input id="rest-dietary-options" type="text" placeholder="Gluten-Free, Vegan, Vegetarian" />
+            </div>
+            <div>
+              <label for="rest-service-seating" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Seating &amp; Service</label>
+              <input id="rest-service-seating" type="text" placeholder="Counter, Outdoor, Walk-ins" />
+            </div>
+            <div>
+              <label for="rest-drinks-parking" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Drinks &amp; Parking</label>
+              <input id="rest-drinks-parking" type="text" placeholder="Full Bar, Free Lot, Street" />
             </div>
           </div>
           <div style="margin-top:0.85rem; margin-bottom:0.85rem;">
@@ -1433,6 +1498,17 @@
       document.getElementById('rest-website').value = currentRestaurant.website || currentRestaurant.website_url || '';
       setAmenitySelection(currentRestaurant);
       setOwnerIdentitySelection(currentRestaurant.owner_identities);
+      document.getElementById('rest-price-tier').value = currentRestaurant.price_tier_text || '';
+      document.getElementById('rest-business-status').value = currentRestaurant.business_status || '';
+      document.getElementById('rest-reopening-date').value = currentRestaurant.reopening_date || '';
+      document.getElementById('rest-business-email').value = currentRestaurant.business_email || '';
+      document.getElementById('rest-order-url').value = currentRestaurant.order_url || '';
+      document.getElementById('rest-gift-card-url').value = currentRestaurant.gift_card_url || '';
+      document.getElementById('rest-facebook-url').value = currentRestaurant.facebook_url || '';
+      document.getElementById('rest-instagram-url').value = currentRestaurant.instagram_url || '';
+      document.getElementById('rest-dietary-options').value = Array.isArray(currentRestaurant.dietary_options) ? currentRestaurant.dietary_options.join(', ') : (currentRestaurant.dietary_options || '');
+      document.getElementById('rest-service-seating').value = Array.isArray(currentRestaurant.service_seating) ? currentRestaurant.service_seating.join(', ') : (currentRestaurant.service_seating || '');
+      document.getElementById('rest-drinks-parking').value = Array.isArray(currentRestaurant.drinks_parking) ? currentRestaurant.drinks_parking.join(', ') : (currentRestaurant.drinks_parking || '');
       document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
       document.getElementById('rest-specials').value = currentRestaurant.specials_url || '';
       document.getElementById('rest-res').value = currentRestaurant.reservation_url || '';
@@ -1561,6 +1637,7 @@
         has_patio: Boolean(rest && rest.has_patio),
         has_live_music: Boolean(rest && rest.has_live_music),
         is_dog_friendly: Boolean(rest && rest.is_dog_friendly),
+        is_seasonal: Boolean(rest && rest.is_seasonal),
       };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
         const active = Boolean(map[btn.dataset.field]);
@@ -1580,7 +1657,7 @@
       btn.style.borderColor = next ? '#0f766e' : '#cbd5e1';
     }
     function getAmenitySelection() {
-      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false };
+      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
         if (btn.dataset.field in out) out[btn.dataset.field] = btn.dataset.selected === 'true';
       });
@@ -1653,6 +1730,13 @@
       }
 
       const phoneVal = document.getElementById('rest-phone').value.trim() || null;
+    function splitCsvList(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const items = el.value.split(',').map(s => s.trim()).filter(Boolean);
+      return items.length ? items : null;
+    }
+
       const updates = {
         phone: phoneVal,
         website,
@@ -1661,6 +1745,17 @@
         specials_url,
         reservation_url,
         cuisine: document.getElementById('rest-cuisine').value || null,
+        price_tier_text: document.getElementById('rest-price-tier').value || null,
+        business_status: document.getElementById('rest-business-status').value || null,
+        reopening_date: document.getElementById('rest-reopening-date').value.trim() || null,
+        business_email: document.getElementById('rest-business-email').value.trim() || null,
+        order_url: document.getElementById('rest-order-url').value.trim() || null,
+        gift_card_url: document.getElementById('rest-gift-card-url').value.trim() || null,
+        facebook_url: document.getElementById('rest-facebook-url').value.trim() || null,
+        instagram_url: document.getElementById('rest-instagram-url').value.trim() || null,
+        dietary_options: splitCsvList('rest-dietary-options'),
+        service_seating: splitCsvList('rest-service-seating'),
+        drinks_parking: splitCsvList('rest-drinks-parking'),
         hours: hoursVal
       };
       Object.assign(updates, getAmenitySelection());
