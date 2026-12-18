@@ -576,27 +576,6 @@
             <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--muted);">Example: 11:00 AM–9:00 PM (leave blank if unknown, or check Closed).</p>
           </div>
 
-          <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
-            <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
-              Amenities <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
-            </div>
-            <div id="rest-amenities" role="group" aria-label="Amenities"
-                 style="display:flex; flex-wrap:wrap; gap:0.45rem;">
-              <button type="button" class="amenity-chip" data-field="has_patio" data-selected="false"
-                      aria-pressed="false" onclick="toggleAmenityChip(this)"
-                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Patio</button>
-              <button type="button" class="amenity-chip" data-field="has_live_music" data-selected="false"
-                      aria-pressed="false" onclick="toggleAmenityChip(this)"
-                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Live Music</button>
-              <button type="button" class="amenity-chip" data-field="is_dog_friendly" data-selected="false"
-                      aria-pressed="false" onclick="toggleAmenityChip(this)"
-                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Dog Friendly</button>
-              <button type="button" class="amenity-chip" data-field="is_seasonal" data-selected="false"
-                      aria-pressed="false" onclick="toggleAmenityChip(this)"
-                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Seasonal</button>
-            </div>
-          </div>
-
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
             <div>
               <label for="rest-price-tier" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Price Tier</label>
@@ -656,6 +635,26 @@
             <div>
               <label for="rest-drinks-parking" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Drinks &amp; Parking</label>
               <input id="rest-drinks-parking" type="text" placeholder="Full Bar, Free Lot, Street" />
+            </div>
+          </div>
+          <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
+            <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+              Amenities <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+            </div>
+            <div id="rest-amenities" role="group" aria-label="Amenities"
+                 style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <button type="button" class="amenity-chip" data-field="has_patio" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Patio</button>
+              <button type="button" class="amenity-chip" data-field="has_live_music" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Live Music</button>
+              <button type="button" class="amenity-chip" data-field="is_dog_friendly" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Dog Friendly</button>
+              <button type="button" class="amenity-chip" data-field="is_seasonal" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Seasonal</button>
             </div>
           </div>
           <div style="margin-top:0.85rem; margin-bottom:0.85rem;">
