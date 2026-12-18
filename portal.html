@@ -1725,15 +1725,34 @@
       }
     }
     function selectSpDayChip(btn) {
-      document.querySelectorAll('#sp-days-chips .sp-day-chip').forEach(b => {
-        const active = b === btn;
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        b.style.background = active ? '#1d4ed8' : '#fff';
-        b.style.color = active ? '#fff' : '#1e293b';
-        b.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
-      });
+      const chips = Array.from(document.querySelectorAll('#sp-days-chips .sp-day-chip'));
+      const val = btn.dataset.value;
+      const setChip = (el, active) => {
+        el.setAttribute('aria-pressed', active ? 'true' : 'false');
+        el.style.background = active ? '#1d4ed8' : '#fff';
+        el.style.color = active ? '#fff' : '#1e293b';
+        el.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      };
+
+      if (val === 'Daily') {
+        chips.forEach(c => setChip(c, c === btn));
+      } else {
+        const isCurrentlyActive = btn.getAttribute('aria-pressed') === 'true';
+        setChip(btn, !isCurrentlyActive);
+        const dailyChip = chips.find(c => c.dataset.value === 'Daily');
+        if (dailyChip) setChip(dailyChip, false);
+
+        const activeVals = chips.filter(c => c.getAttribute('aria-pressed') === 'true');
+        if (activeVals.length === 0 && dailyChip) {
+          setChip(dailyChip, true);
+        }
+      }
+
+      const selected = chips
+        .filter(c => c.getAttribute('aria-pressed') === 'true')
+        .map(c => c.dataset.value);
       const input = document.getElementById('sp-days');
-      if (input) input.value = btn.dataset.value;
+      if (input) input.value = selected.join(',');
     }
     function getAmenitySelection() {
       const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false };
