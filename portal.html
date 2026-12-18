@@ -576,6 +576,20 @@
             <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--muted);">Example: 11:00 AM–9:00 PM (leave blank if unknown, or check Closed).</p>
           </div>
 
+          <fieldset style="border:none; padding:0; margin-top:0.85rem; margin-bottom:0.85rem;">
+            <legend style="font-weight:600; font-size:0.9rem; margin-bottom:0.35rem;">
+              Amenities <span style="font-weight:400; color:var(--muted);">(select all that apply)</span>
+            </legend>
+            <label style="margin-right:1rem; font-weight:400;">
+              <input type="checkbox" id="rest-patio" /> Patio
+            </label>
+            <label style="margin-right:1rem; font-weight:400;">
+              <input type="checkbox" id="rest-live-music" /> Live Music
+            </label>
+            <label style="font-weight:400;">
+              <input type="checkbox" id="rest-dog-friendly" /> Dog Friendly
+            </label>
+          </fieldset>
           <div style="margin-top:0.85rem; margin-bottom:0.85rem;">
             <label for="rest-owner-identities" style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:0.35rem;">
               Identifies As <span style="font-weight:400; color:var(--muted);">(optional — hold Cmd/Ctrl to select multiple)</span>
@@ -1415,6 +1429,9 @@
       setTextById('rest-address', `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`);
       document.getElementById('rest-phone').value = currentRestaurant.phone || '';
       document.getElementById('rest-website').value = currentRestaurant.website || currentRestaurant.website_url || '';
+      document.getElementById('rest-patio').checked = Boolean(currentRestaurant.has_patio);
+      document.getElementById('rest-live-music').checked = Boolean(currentRestaurant.has_live_music);
+      document.getElementById('rest-dog-friendly').checked = Boolean(currentRestaurant.is_dog_friendly);
       const idSelect = document.getElementById('rest-owner-identities');
       if (idSelect) {
         const savedIds = new Set(Array.isArray(currentRestaurant.owner_identities) ? currentRestaurant.owner_identities : []);
@@ -1600,6 +1617,9 @@
       const selectedIdentities = idSelect
         ? Array.from(idSelect.selectedOptions).map(o => o.value)
         : [];
+      updates.has_patio = document.getElementById('rest-patio')?.checked ?? false;
+      updates.has_live_music = document.getElementById('rest-live-music')?.checked ?? false;
+      updates.is_dog_friendly = document.getElementById('rest-dog-friendly')?.checked ?? false;
       updates.owner_identities = selectedIdentities.length > 0 ? selectedIdentities : null;
       const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
       if (error) {
