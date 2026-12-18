@@ -591,22 +591,22 @@
             </label>
           </fieldset>
           <div style="margin-top:0.85rem; margin-bottom:0.85rem;">
-            <label for="rest-owner-identities" style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:0.35rem;">
-              Identifies As <span style="font-weight:400; color:var(--muted);">(optional — hold Cmd/Ctrl to select multiple)</span>
+            <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:0.4rem;">
+              Identifies As <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
             </label>
-            <select id="rest-owner-identities" name="owner_identities" multiple size="5"
-                    style="width:100%; max-width:420px; padding:0.5rem; border-radius:8px; border:1px solid #cbd5e1;">
-              <option value="Women-Owned">Women-Owned</option>
-              <option value="Black-Owned">Black-Owned</option>
-              <option value="Latino/Hispanic-Owned">Latino/Hispanic-Owned</option>
-              <option value="Asian-Owned">Asian-Owned</option>
-              <option value="Indigenous-Owned">Indigenous-Owned</option>
-              <option value="Veteran-Owned">Veteran-Owned</option>
-              <option value="LGBTQ+-Owned">LGBTQ+-Owned</option>
-              <option value="Disability-Owned">Disability-Owned</option>
-              <option value="Family-Owned">Family-Owned</option>
-              <option value="Locally Owned">Locally Owned</option>
-            </select>
+            <div id="rest-owner-identities" role="group" aria-label="Identifies As"
+                 style="display:flex; flex-wrap:wrap; gap:0.45rem; max-width:100%;">
+              <button type="button" class="owner-id-chip" data-value="Women-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Women-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Black-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Black-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Latino/Hispanic-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Latino/Hispanic-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Asian-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Asian-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Indigenous-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Indigenous-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Veteran-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Veteran-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="LGBTQ+-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">LGBTQ+-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Disability-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Disability-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Family-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Family-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Locally Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Locally Owned</button>
+            </div>
             <small style="display:block; color:var(--muted); margin-top:0.3rem;">
               Only shown on your claimed FareStir card if one or more options are selected.
             </small>
@@ -1432,11 +1432,7 @@
       document.getElementById('rest-patio').checked = Boolean(currentRestaurant.has_patio);
       document.getElementById('rest-live-music').checked = Boolean(currentRestaurant.has_live_music);
       document.getElementById('rest-dog-friendly').checked = Boolean(currentRestaurant.is_dog_friendly);
-      const idSelect = document.getElementById('rest-owner-identities');
-      if (idSelect) {
-        const savedIds = new Set(Array.isArray(currentRestaurant.owner_identities) ? currentRestaurant.owner_identities : []);
-        for (const opt of idSelect.options) opt.selected = savedIds.has(opt.value);
-      }
+      setOwnerIdentitySelection(currentRestaurant.owner_identities);
       document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
       document.getElementById('rest-specials').value = currentRestaurant.specials_url || '';
       document.getElementById('rest-res').value = currentRestaurant.reservation_url || '';
@@ -1613,13 +1609,7 @@
         cuisine: document.getElementById('rest-cuisine').value || null,
         hours: hoursVal
       };
-      const idSelect = document.getElementById('rest-owner-identities');
-      const selectedIdentities = idSelect
-        ? Array.from(idSelect.selectedOptions).map(o => o.value)
-        : [];
-      updates.has_patio = document.getElementById('rest-patio')?.checked ?? false;
-      updates.has_live_music = document.getElementById('rest-live-music')?.checked ?? false;
-      updates.is_dog_friendly = document.getElementById('rest-dog-friendly')?.checked ?? false;
+      const selectedIdentities = getOwnerIdentitySelection();
       updates.owner_identities = selectedIdentities.length > 0 ? selectedIdentities : null;
       const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
       if (error) {
