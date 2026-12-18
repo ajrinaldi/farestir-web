@@ -623,18 +623,27 @@
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem; margin-bottom:1.1rem;">
-            <div>
-              <label for="rest-dietary-options" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Dietary Options</label>
-              <input id="rest-dietary-options" type="text" placeholder="Gluten-Free, Vegan, Vegetarian" />
+          <div style="margin-bottom:1.1rem;">
+            <div style="margin-bottom:0.85rem;">
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+                Dietary Options <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+              </div>
+              <div id="rest-dietary-options-chips" role="group" aria-label="Dietary Options" style="display:flex; flex-wrap:wrap; gap:0.45rem;"></div>
+              <input id="rest-dietary-options" type="hidden" />
+            </div>
+            <div style="margin-bottom:0.85rem;">
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+                Seating &amp; Service <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+              </div>
+              <div id="rest-service-seating-chips" role="group" aria-label="Seating &amp; Service" style="display:flex; flex-wrap:wrap; gap:0.45rem;"></div>
+              <input id="rest-service-seating" type="hidden" />
             </div>
             <div>
-              <label for="rest-service-seating" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Seating &amp; Service</label>
-              <input id="rest-service-seating" type="text" placeholder="Counter, Outdoor, Walk-ins" />
-            </div>
-            <div>
-              <label for="rest-drinks-parking" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Drinks &amp; Parking</label>
-              <input id="rest-drinks-parking" type="text" placeholder="Full Bar, Free Lot, Street" />
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+                Drinks &amp; Parking <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+              </div>
+              <div id="rest-drinks-parking-chips" role="group" aria-label="Drinks &amp; Parking" style="display:flex; flex-wrap:wrap; gap:0.45rem;"></div>
+              <input id="rest-drinks-parking" type="hidden" />
             </div>
           </div>
           <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
@@ -1505,9 +1514,9 @@
       document.getElementById('rest-gift-card-url').value = currentRestaurant.gift_card_url || '';
       document.getElementById('rest-facebook-url').value = currentRestaurant.facebook_url || '';
       document.getElementById('rest-instagram-url').value = currentRestaurant.instagram_url || '';
-      document.getElementById('rest-dietary-options').value = Array.isArray(currentRestaurant.dietary_options) ? currentRestaurant.dietary_options.join(', ') : (currentRestaurant.dietary_options || '');
-      document.getElementById('rest-service-seating').value = Array.isArray(currentRestaurant.service_seating) ? currentRestaurant.service_seating.join(', ') : (currentRestaurant.service_seating || '');
-      document.getElementById('rest-drinks-parking').value = Array.isArray(currentRestaurant.drinks_parking) ? currentRestaurant.drinks_parking.join(', ') : (currentRestaurant.drinks_parking || '');
+      setMetaChipGroup('rest-dietary-options', META_CHIP_OPTIONS.dietary, currentRestaurant.dietary_options);
+      setMetaChipGroup('rest-service-seating', META_CHIP_OPTIONS.seating, currentRestaurant.service_seating);
+      setMetaChipGroup('rest-drinks-parking', META_CHIP_OPTIONS.drinksParking, currentRestaurant.drinks_parking);
       document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
       document.getElementById('rest-specials').value = currentRestaurant.specials_url || '';
       document.getElementById('rest-res').value = currentRestaurant.reservation_url || '';
@@ -1654,6 +1663,50 @@
       btn.style.background = next ? '#1d4ed8' : '#fff';
       btn.style.color = next ? '#fff' : '#1e293b';
       btn.style.borderColor = next ? '#1d4ed8' : '#cbd5e1';
+    }
+    const META_CHIP_OPTIONS = {
+      dietary: ['Gluten-Free', 'Vegetarian', 'Vegan', 'Dairy-Free', 'Nut-Free', 'Halal', 'Kosher', 'Keto'],
+      seating: ['Dine-In', 'Takeout', 'Delivery', 'Outdoor Seating', 'Counter Service', 'Walk-Ins Welcome', 'Reservations Recommended', 'Private Dining'],
+      drinksParking: ['Full Bar', 'Beer & Wine', 'Craft Cocktails', 'Non-Alcoholic', 'BYOB', 'Free Lot', 'Street Parking', 'Valet', 'Paid Garage']
+    };
+    function applyMetaChipStyle(btn, active) {
+      btn.dataset.selected = active ? 'true' : 'false';
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.style.background = active ? '#1d4ed8' : '#fff';
+      btn.style.color = active ? '#fff' : '#1e293b';
+      btn.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+    }
+    function syncMetaChipInput(inputId) {
+      const container = document.getElementById(inputId + '-chips');
+      const selected = Array.from(container.querySelectorAll('button[data-selected="true"]')).map(b => b.dataset.value);
+      document.getElementById(inputId).value = selected.join(', ');
+    }
+    function setMetaChipGroup(inputId, presets, rawVal) {
+      const existing = Array.isArray(rawVal)
+        ? rawVal.map(s => String(s).trim()).filter(Boolean)
+        : String(rawVal || '').split(',').map(s => s.trim()).filter(Boolean);
+      const existingLower = new Map(existing.map(v => [v.toLowerCase(), v]));
+      const allOptions = [...presets];
+      existing.forEach(v => {
+        if (!allOptions.some(p => p.toLowerCase() === v.toLowerCase())) allOptions.push(v);
+      });
+      const container = document.getElementById(inputId + '-chips');
+      container.innerHTML = '';
+      allOptions.forEach(label => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.value = label;
+        btn.textContent = label;
+        btn.style.cssText = 'display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;';
+        const active = existingLower.has(label.toLowerCase());
+        applyMetaChipStyle(btn, active);
+        btn.onclick = () => {
+          applyMetaChipStyle(btn, btn.dataset.selected !== 'true');
+          syncMetaChipInput(inputId);
+        };
+        container.appendChild(btn);
+      });
+      syncMetaChipInput(inputId);
     }
     function getAmenitySelection() {
       const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false };
