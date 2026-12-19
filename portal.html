@@ -3330,6 +3330,35 @@ function syncPortalSidebar(){}
     justify-content: center !important;
     align-items: center !important;
   }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+  }
+  html body .portal-layout,
+  html body #portal-layout,
+  html body .portal-shell,
+  html body #portal-shell,
+  html body .portal-main,
+  html body #portal-main,
+  html body #portal-scroll-pane,
+  html body main,
+  html body .portal-content {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex: none !important;
+  }
+  html body main,
+  html body #portal-scroll-pane,
+  html body .portal-main {
+    padding-bottom: 48px !important;
+  }
 </style>
 <script>
 (() => {
