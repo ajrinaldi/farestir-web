@@ -944,6 +944,51 @@ footer {
   color: #f8fafc !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
+
+/* FARESTIR_LOCKED_FOOTER_SHELL */
+@media (min-width: 821px) {
+  html, body {
+    height: 100vh !important;
+    overflow: hidden !important;
+  }
+  footer {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 230px !important;
+    right: 0 !important;
+    margin-left: 0 !important;
+    height: var(--portal-footer-h, 58px) !important;
+    z-index: 60 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 0.45rem 1rem !important;
+    background: #182b49 !important;
+    color: #f8fafc !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  #portal-sidebar.portal-sidebar,
+  #portal-sidebar.portal-sidebar.collapsed {
+    height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    bottom: 0 !important;
+  }
+  .portal-shell, .portal-layout {
+    height: 100vh !important;
+    overflow: hidden !important;
+    padding-top: var(--portal-header-h, 76px) !important;
+    padding-bottom: var(--portal-footer-h, 58px) !important;
+    box-sizing: border-box !important;
+  }
+  #portal-scroll-pane, .portal-main {
+    margin-left: 230px !important;
+    height: calc(100vh - var(--portal-header-h, 76px) - var(--portal-footer-h, 58px)) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    padding-bottom: 1.5rem !important;
+  }
+}
 </style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
       <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your
         restaurant and publish daily specials.</p>
