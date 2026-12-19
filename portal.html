@@ -651,6 +651,44 @@ footer {
       }
     }
 
+  
+    /* Desktop fix: native window scroll + sticky header & sidebar (fixes dead wheel/trackpad) */
+    @media (min-width: 769px) {
+      html, body {
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow-x: clip !important;
+        overflow-y: auto !important;
+      }
+      header, .topbar, .site-header, nav.navbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 50 !important;
+      }
+      .portal-shell, .portal-layout {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+      #portal-sidebar.portal-sidebar {
+        position: sticky !important;
+        top: var(--portal-header-h, 64px) !important;
+        height: calc(100vh - var(--portal-header-h, 64px)) !important;
+        overflow-y: auto !important;
+        flex-shrink: 0 !important;
+      }
+      #portal-scroll-pane {
+        flex: 1 1 0% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        padding: 1.25rem 1.5rem 5rem !important;
+      }
+    }
+
   </style>
 </head>
 
