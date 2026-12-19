@@ -707,6 +707,25 @@ footer {
     }
 
   </style>
+<style id="farestir-remove-sidebar-nav">
+  #portal-sidebar,
+  .portal-sidebar,
+  .portal-nav-btn {
+    display: none !important;
+  }
+  .portal-layout,
+  .portal-shell,
+  #portal-layout,
+  .portal-main,
+  #portal-scroll-pane,
+  main {
+    grid-template-columns: 1fr !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+</style>
 </head>
 
 <body>
@@ -3175,7 +3194,7 @@ footer {
         if (pane) { pane.scrollTo({ top: target, behavior: 'smooth' }); }
       }
     }
-function syncPortalSidebar(){const d=document.getElementById('dashboard-section'),sb=document.getElementById('portal-sidebar');if(d&&sb)sb.style.display=d.classList.contains('hidden')?'none':'';}setInterval(syncPortalSidebar,300);document.addEventListener('DOMContentLoaded',syncPortalSidebar);
+function syncPortalSidebar(){}
 
     function syncActiveSidebarTab() {}
     function bindPortalScrollSpy() {}
