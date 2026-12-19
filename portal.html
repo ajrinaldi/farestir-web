@@ -346,7 +346,7 @@
       .portal-nav-btn { width: auto; white-space: nowrap; }
     }
 
-    [id$='-section'], #restaurant-workspace, #hours-editor, #rest-dietary-options-chips, #rest-service-seating-chips, #rest-drinks-parking-chips, #rest-amenities, #add-special-section, #add-coupon-section { scroll-margin-top: 24px; }
+    [id$='-section'], #restaurant-workspace, #profile-section, #hours-editor, #rest-dietary-options-chips, #rest-service-seating-chips, #rest-drinks-parking-chips, #rest-amenities, #add-special-section, #add-coupon-section { scroll-margin-top: 24px; }
 
     /* Soften just the cards while leaving the page background untouched */
     .card {
@@ -509,7 +509,7 @@
         <aside id="portal-sidebar" class="portal-sidebar" aria-label="Merchant sections">
       <button type="button" class="portal-sidebar-toggle" onclick="togglePortalSidebar()" aria-label="Toggle sidebar" style="color:#e69d35;border-color:rgba(230,157,53,0.4);">☰</button>
       <button type="button" class="portal-nav-btn is-active" data-target="diner-clicks-card" onclick="selectPortalSection(this)"><span>📊</span><span class="portal-nav-label">Diner Clicks</span></button>
-      <button type="button" class="portal-nav-btn" data-target="restaurant-workspace" onclick="selectPortalSection(this)"><span>🏪</span><span class="portal-nav-label">Restaurant Profile</span></button>
+      <button type="button" class="portal-nav-btn" data-target="profile-section" onclick="selectPortalSection(this)"><span>🏪</span><span class="portal-nav-label">Restaurant Profile</span></button>
       <button type="button" class="portal-nav-btn" data-target="hours-section" onclick="selectPortalSection(this)"><span>🕒</span><span class="portal-nav-label">Business Hours</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-dietary-options-chips" onclick="selectPortalSection(this)"><span>🥗</span><span class="portal-nav-label">Dietary Options</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-service-seating-chips" onclick="selectPortalSection(this)"><span>🪑</span><span class="portal-nav-label">Seating &amp; Service</span></button>
@@ -699,7 +699,7 @@
         </div>
 
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;" id="profile-section">
             <h2 id="rest-name" style="margin:0;">Restaurant Name</h2>
             <span id="verification-badge" class="badge live" style="background:#182b49; color:#ffffff;">Verified Merchant</span>
           </div>
