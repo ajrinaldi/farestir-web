@@ -411,7 +411,7 @@
   <div class="portal-shell">
         <aside id="portal-sidebar" class="portal-sidebar" aria-label="Merchant sections">
       <button type="button" class="portal-sidebar-toggle" onclick="togglePortalSidebar()" aria-label="Toggle sidebar" style="color:#e69d35;border-color:rgba(230,157,53,0.4);">☰</button>
-      <button type="button" class="portal-nav-btn is-active" data-target="dashboard-section" onclick="selectPortalSection(this)"><span>📊</span><span class="portal-nav-label">Dashboard</span></button>
+      <button type="button" class="portal-nav-btn is-active" data-target="diner-clicks-card" onclick="selectPortalSection(this)"><span>📊</span><span class="portal-nav-label">Diner Clicks</span></button>
       <button type="button" class="portal-nav-btn" data-target="restaurant-workspace" onclick="selectPortalSection(this)"><span>🏪</span><span class="portal-nav-label">Restaurant Profile</span></button>
       <button type="button" class="portal-nav-btn" data-target="hours-editor" onclick="selectPortalSection(this)"><span>🕒</span><span class="portal-nav-label">Business Hours</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-dietary-options-chips" onclick="selectPortalSection(this)"><span>🥗</span><span class="portal-nav-label">Dietary Options</span></button>
@@ -550,7 +550,7 @@
 
         <!-- DINER CLICKS & ENGAGEMENT ANALYTICS -->
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;" id="diner-clicks-card">
             <h3 style="margin:0;">Diner Clicks (Last 30 Days)</h3>
             <button type="button" id="refresh-analytics-btn" style="padding:0.3rem 0.7rem; font-size:0.8rem; background:#d8572a; color:#ffffff; border:1px solid #b8441c; border-radius:6px; font-weight:600; cursor:pointer; transition:all 0.2s ease;" onclick="loadAnalytics(true)">Refresh Click Count</button>
           </div>
@@ -2566,11 +2566,15 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
       const btns = Array.from(document.querySelectorAll('.portal-nav-btn'));
       if (!btns.length) return;
       let current = btns[0];
+      let bestAbove = -Infinity;
       for (const btn of btns) {
         const el = document.getElementById(btn.dataset.target);
         if (el && el.offsetParent !== null) {
           const relTop = el.getBoundingClientRect().top - paneTop;
-          if (relTop <= 140) current = btn;
+          if (relTop <= 160 && relTop > bestAbove) {
+            bestAbove = relTop;
+            current = btn;
+          }
         }
       }
       btns.forEach(b => b.classList.toggle('is-active', b === current));
