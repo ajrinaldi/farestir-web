@@ -2934,6 +2934,76 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     </div>
     <div style="margin-top: 0.5rem;">© 2026 Cape Fear Software Development, LLC</div>
   </footer>
+
+<script>
+/* MOBILE_SCROLL_SPY_V1 */
+(function () {
+  const nav = document.getElementById('portal-sidebar');
+  if (!nav) return;
+
+  const buttons = Array.from(nav.querySelectorAll('.portal-nav-btn[data-target]'));
+  if (!buttons.length) return;
+
+  const sections = buttons
+    .map(btn => ({ btn, el: document.getElementById(btn.dataset.target) }))
+    .filter(item => item.el);
+
+  if (!sections.length) return;
+
+  let ticking = false;
+
+  function setActiveButton(activeBtn, shouldCenter) {
+    buttons.forEach(b => b.classList.toggle('is-active', b === activeBtn));
+    if (shouldCenter && window.innerWidth <= 768 && activeBtn) {
+      const navRect = nav.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const delta = (btnRect.left + btnRect.width / 2) - (navRect.left + navRect.width / 2);
+      nav.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+  }
+
+  function updateMobileScrollSpy() {
+    ticking = false;
+    if (window.innerWidth > 768) return;
+
+    const header = document.querySelector('header, .topbar, .site-header, nav.navbar');
+    const headerH = header ? header.getBoundingClientRect().height : 0;
+    const navH = nav.getBoundingClientRect().height || 0;
+    const offset = headerH + navH + 24;
+
+    const nearBottom =
+      (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - 48);
+
+    if (nearBottom) {
+      setActiveButton(sections[sections.length - 1].btn, true);
+      return;
+    }
+
+    let current = sections[0];
+    for (const item of sections) {
+      const top = item.el.getBoundingClientRect().top;
+      if (top <= offset) {
+        current = item;
+      } else {
+        break;
+      }
+    }
+    setActiveButton(current.btn, true);
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateMobileScrollSpy);
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  document.addEventListener('DOMContentLoaded', () => setTimeout(updateMobileScrollSpy, 150));
+})();
+</script>
+
 </body>
 
 </html>
