@@ -779,6 +779,8 @@ header, .topbar, .site-header, nav.navbar {
   height: auto !important;
   max-height: none !important;
   overflow: visible !important;
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
 }
 @media (min-width: 821px) {
   #portal-sidebar.portal-sidebar {
@@ -3355,16 +3357,22 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
 
     const paneRect = pane.getBoundingClientRect();
     const elRect = el.getBoundingClientRect();
-    const top = Math.max(0, pane.scrollTop + (elRect.top - paneRect.top) - 16);
+    const maxTop = Math.max(0, pane.scrollHeight - pane.clientHeight);
+    const target = Math.min(maxTop, Math.max(0, pane.scrollTop + (elRect.top - paneRect.top) - 16));
 
-    const prevBehavior = pane.style.scrollBehavior;
-    pane.style.scrollBehavior = 'auto';
-    pane.scrollTop = top;
-    pane.style.scrollBehavior = prevBehavior;
+    pane.scrollTo({ top: target, behavior: 'instant' });
+    pane.scrollTop = target;
+
+    requestAnimationFrame(() => {
+      if (Math.abs(pane.scrollTop - target) > 2) {
+        pane.scrollTop = target;
+      }
+    });
 
     document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
     btn.classList.add('is-active');
 
+    window.__lastNavJump = { targetId, target, scrollHeight: pane.scrollHeight, clientHeight: pane.clientHeight, after: pane.scrollTop };
     window.__portalJumpTimer = setTimeout(() => { window.__portalJumping = false; }, 350);
   }, true);
 })();
