@@ -707,25 +707,6 @@ footer {
     }
 
   </style>
-<style id="farestir-remove-sidebar-nav">
-  #portal-sidebar,
-  .portal-sidebar,
-  .portal-nav-btn {
-    display: none !important;
-  }
-  .portal-layout,
-  .portal-shell,
-  #portal-layout,
-  .portal-main,
-  #portal-scroll-pane,
-  main {
-    grid-template-columns: 1fr !important;
-    margin-left: 0 !important;
-    padding-left: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-</style>
 </head>
 
 <body>
@@ -3298,6 +3279,51 @@ function syncPortalSidebar(){}
 </script>
 
 
+<style id="farestir-remove-sidebar-nav-end">
+  html body #portal-sidebar,
+  html body #portal-sidebar.portal-sidebar,
+  html body #portal-sidebar.portal-sidebar.collapsed,
+  html body .portal-sidebar,
+  html body .portal-sidebar-toggle,
+  html body .portal-nav-btn {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+  html body .portal-layout,
+  html body #portal-layout,
+  html body .portal-shell,
+  html body #portal-shell,
+  html body .portal-main,
+  html body #portal-main,
+  html body #portal-scroll-pane,
+  html body main {
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-left: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+</style>
+<script>
+(() => {
+  const hideNav = () => {
+    const sb = document.getElementById('portal-sidebar');
+    if (sb) sb.style.setProperty('display', 'none', 'important');
+  };
+  hideNav();
+  document.addEventListener('DOMContentLoaded', hideNav);
+  setTimeout(hideNav, 300);
+})();
+</script>
 </body>
 
 </html>
