@@ -3340,6 +3340,20 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
 (function () {
   if (window.__farestirNavPaneJumpBound) return;
   window.__farestirNavPaneJumpBound = true;
+
+  function distanceWithinPane(el, pane) {
+    let y = 0;
+    let cur = el;
+    while (cur && cur !== pane) {
+      y += cur.offsetTop || 0;
+      cur = cur.offsetParent;
+    }
+    if (cur === pane) return y;
+    const paneRect = pane.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    return pane.scrollTop + (elRect.top - paneRect.top);
+  }
+
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('.portal-nav-btn[data-target]');
     if (!btn) return;
@@ -3355,25 +3369,29 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     window.__portalJumping = true;
     clearTimeout(window.__portalJumpTimer);
 
-    const paneRect = pane.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    const maxTop = Math.max(0, pane.scrollHeight - pane.clientHeight);
-    const target = Math.min(maxTop, Math.max(0, pane.scrollTop + (elRect.top - paneRect.top) - 16));
+    const jump = () => {
+      const maxTop = Math.max(0, pane.scrollHeight - pane.clientHeight);
+      const rawTop = distanceWithinPane(el, pane) - 16;
+      const target = Math.min(maxTop, Math.max(0, rawTop));
+      pane.scrollTo({ top: target, behavior: 'auto' });
+      pane.scrollTop = target;
+      window.__lastNavJump = {
+        targetId,
+        rawTop,
+        target,
+        scrollTop: pane.scrollTop,
+        scrollHeight: pane.scrollHeight,
+        clientHeight: pane.clientHeight
+      };
+    };
 
-    pane.scrollTo({ top: target, behavior: 'instant' });
-    pane.scrollTop = target;
-
-    requestAnimationFrame(() => {
-      if (Math.abs(pane.scrollTop - target) > 2) {
-        pane.scrollTop = target;
-      }
-    });
+    jump();
+    requestAnimationFrame(jump);
 
     document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
     btn.classList.add('is-active');
 
-    window.__lastNavJump = { targetId, target, scrollHeight: pane.scrollHeight, clientHeight: pane.clientHeight, after: pane.scrollTop };
-    window.__portalJumpTimer = setTimeout(() => { window.__portalJumping = false; }, 350);
+    window.__portalJumpTimer = setTimeout(() => { window.__portalJumping = false; }, 400);
   }, true);
 })();
 </script>
