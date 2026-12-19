@@ -3382,13 +3382,28 @@ function syncPortalSidebar(){}
     if (!title) return;
     const card = title.parentElement;
     if (!card) return;
-    card.style.setProperty('max-width', '440px', 'important');
+    card.style.setProperty('max-width', '380px', 'important');
     card.style.setProperty('width', 'calc(100% - 32px)', 'important');
-    card.style.setProperty('margin', '12px auto 80px', 'important');
-    card.style.setProperty('padding', '20px 24px', 'important');
-    if (card.parentElement) card.parentElement.style.setProperty('padding-top', '8px', 'important');
+    card.style.setProperty('margin', '16px auto 64px', 'important');
+    card.style.setProperty('padding', '18px 20px 14px', 'important');
     card.style.setProperty('box-sizing', 'border-box', 'important');
     card.style.setProperty('border-radius', '12px', 'important');
+    if (card.parentElement) card.parentElement.style.setProperty('padding-top', '12px', 'important');
+
+    // Pull "Forgot password?" up and tighten inner vertical gaps
+    card.querySelectorAll('a, button').forEach(el => {
+      if (/forgot password/i.test(el.textContent || '')) {
+        el.style.setProperty('margin-top', '6px', 'important');
+        if (el.parentElement && el.parentElement !== card) {
+          el.parentElement.style.setProperty('margin-top', '8px', 'important');
+          el.parentElement.style.setProperty('margin-bottom', '0', 'important');
+          el.parentElement.style.setProperty('padding-top', '0', 'important');
+        }
+      }
+    });
+    title.style.setProperty('margin-bottom', '4px', 'important');
+    const sub = title.nextElementSibling;
+    if (sub && sub.tagName === 'P') sub.style.setProperty('margin-bottom', '12px', 'important');
   };
   fitAuth();
   document.addEventListener('DOMContentLoaded', fitAuth);
