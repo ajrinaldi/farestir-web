@@ -945,7 +945,8 @@ footer {
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
-/* FARESTIR_LOCKED_FOOTER_SHELL */
+
+/* FARESTIR_LOCKED_FOOTER_SHELL_V2 */
 @media (min-width: 821px) {
   html, body {
     height: 100vh !important;
@@ -954,7 +955,7 @@ footer {
   footer {
     position: fixed !important;
     bottom: 0 !important;
-    left: 230px !important;
+    left: 228px !important;
     right: 0 !important;
     margin-left: 0 !important;
     height: var(--portal-footer-h, 58px) !important;
@@ -970,23 +971,35 @@ footer {
   }
   #portal-sidebar.portal-sidebar,
   #portal-sidebar.portal-sidebar.collapsed {
+    position: fixed !important;
+    top: var(--portal-header-h, 76px) !important;
+    left: 0 !important;
+    width: 228px !important;
     height: calc(100vh - var(--portal-header-h, 76px)) !important;
-    bottom: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    z-index: 50 !important;
   }
   .portal-shell, .portal-layout {
+    display: block !important;
     height: 100vh !important;
     overflow: hidden !important;
     padding-top: var(--portal-header-h, 76px) !important;
     padding-bottom: var(--portal-footer-h, 58px) !important;
+    padding-left: 0 !important;
     box-sizing: border-box !important;
   }
-  #portal-scroll-pane, .portal-main {
-    margin-left: 230px !important;
+  #portal-scroll-pane, .portal-main, #dashboard-section {
+    margin-left: 252px !important;
+    margin-right: 1.25rem !important;
     height: calc(100vh - var(--portal-header-h, 76px) - var(--portal-footer-h, 58px)) !important;
+    max-height: none !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
-    padding-bottom: 1.5rem !important;
+    padding-top: 1rem !important;
+    padding-bottom: 2rem !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 }
 </style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
