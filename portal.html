@@ -3457,6 +3457,63 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     window.__portalJumpTimer = setTimeout(() => { window.__portalJumping = false; }, 450);
   }, true);
 })();
+
+/* FARESTIR_NAV_SCROLL_SPY_V1 */
+(function () {
+  if (window.__farestirNavScrollSpyBound) return;
+  window.__farestirNavScrollSpyBound = true;
+
+  let ticking = false;
+
+  function syncActiveNav() {
+    ticking = false;
+    if (window.__portalJumping) return;
+
+    const buttons = Array.from(document.querySelectorAll('.portal-nav-btn[data-target]'));
+    if (!buttons.length) return;
+
+    const header = document.querySelector('header, .topbar, .site-header, nav.navbar, .portal-header');
+    const headerH = header ? header.getBoundingClientRect().height : 64;
+    const threshold = headerH + 32;
+
+    const entries = buttons
+      .map((btn) => {
+        const id = btn.getAttribute('data-target');
+        const el = id ? document.getElementById(id) : null;
+        return el ? { btn, el, top: el.getBoundingClientRect().top } : null;
+      })
+      .filter(Boolean);
+
+    if (!entries.length) return;
+
+    const docEl = document.scrollingElement || document.documentElement;
+    const nearBottom = (window.scrollY + window.innerHeight) >= (docEl.scrollHeight - 24);
+
+    let active = entries[0];
+    if (nearBottom) {
+      active = entries[entries.length - 1];
+    } else {
+      const passed = entries.filter((item) => item.top <= threshold);
+      active = passed.length ? passed[passed.length - 1] : entries[0];
+    }
+
+    buttons.forEach((b) => b.classList.toggle('is-active', b === active.btn));
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(syncActiveNav);
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', onScroll, true);
+  window.addEventListener('resize', onScroll, { passive: true });
+  document.addEventListener('DOMContentLoaded', syncActiveNav);
+  requestAnimationFrame(syncActiveNav);
+})();
+
 </script>
 </body>
 
