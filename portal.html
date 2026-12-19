@@ -3177,51 +3177,8 @@ footer {
     }
 function syncPortalSidebar(){const d=document.getElementById('dashboard-section'),sb=document.getElementById('portal-sidebar');if(d&&sb)sb.style.display=d.classList.contains('hidden')?'none':'';}setInterval(syncPortalSidebar,300);document.addEventListener('DOMContentLoaded',syncPortalSidebar);
 
-    function syncActiveSidebarTab() {
-      if (window.__portalJumping) return;
-      const pane = document.getElementById('portal-scroll-pane');
-      const isPaneScroll = pane && pane.scrollHeight > pane.clientHeight + 5;
-      const paneRect = isPaneScroll ? pane.getBoundingClientRect() : { top: 0, height: window.innerHeight };
-      const paneTop = paneRect.top;
-      const viewHeight = paneRect.height;
-      const scrollTop = isPaneScroll ? pane.scrollTop : window.scrollY;
-      const scrollHeight = isPaneScroll ? pane.scrollHeight : document.documentElement.scrollHeight;
-
-      const btns = Array.from(document.querySelectorAll('.portal-nav-btn'));
-      const visibleBtns = btns.filter(b => {
-        const el = document.getElementById(b.dataset.target);
-        return el && el.offsetParent !== null;
-      });
-      if (!visibleBtns.length) return;
-
-      const threshold = paneTop + 110;
-      let current = visibleBtns[0];
-      let bestAbove = -Infinity;
-
-      for (const btn of visibleBtns) {
-        const el = document.getElementById(btn.dataset.target);
-        const top = el.getBoundingClientRect().top;
-        if (top <= threshold && top > bestAbove) {
-          bestAbove = top;
-          current = btn;
-        }
-      }
-
-      if (!window.__portalJumping && scrollTop + viewHeight >= scrollHeight - 16) {
-        current = visibleBtns[visibleBtns.length - 1];
-      }
-
-      btns.forEach(b => b.classList.toggle('is-active', b === current));
-    }
-    function bindPortalScrollSpy() {
-      const pane = document.getElementById('portal-scroll-pane');
-      const target = pane || window;
-      target.removeEventListener('scroll', syncActiveSidebarTab);
-      target.addEventListener('scroll', syncActiveSidebarTab, { passive: true });
-      window.addEventListener('scroll', syncActiveSidebarTab, { passive: true });
-      setTimeout(syncActiveSidebarTab, 350);
-    }
-    document.addEventListener('DOMContentLoaded', bindPortalScrollSpy);
+    function syncActiveSidebarTab() {}
+    function bindPortalScrollSpy() {}
 
     function syncMobileHeaderOffsets() {
       const header = document.querySelector('header, .topbar, .site-header, nav.navbar');
