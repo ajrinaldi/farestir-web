@@ -3346,14 +3346,26 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     const pane = document.getElementById('portal-scroll-pane');
     const el = targetId ? document.getElementById(targetId) : null;
     if (!pane || !el) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
     window.__portalJumping = true;
+    clearTimeout(window.__portalJumpTimer);
+
     const paneRect = pane.getBoundingClientRect();
     const elRect = el.getBoundingClientRect();
     const top = Math.max(0, pane.scrollTop + (elRect.top - paneRect.top) - 16);
-    pane.scrollTo({ top, behavior: 'smooth' });
+
+    const prevBehavior = pane.style.scrollBehavior;
+    pane.style.scrollBehavior = 'auto';
+    pane.scrollTop = top;
+    pane.style.scrollBehavior = prevBehavior;
+
     document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
     btn.classList.add('is-active');
-    setTimeout(() => { window.__portalJumping = false; }, 650);
+
+    window.__portalJumpTimer = setTimeout(() => { window.__portalJumping = false; }, 350);
   }, true);
 })();
 </script>
