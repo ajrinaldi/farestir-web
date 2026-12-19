@@ -624,6 +624,33 @@ footer {
       }
     }
 
+  
+    /* Restore scrolling inside #portal-scroll-pane and keep footer non-blocking */
+    @media (min-width: 769px) {
+      html, body {
+        height: 100% !important;
+        overflow: hidden !important;
+      }
+      .portal-shell, .portal-layout {
+        height: calc(100vh - var(--portal-header-h, 64px)) !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      #portal-scroll-pane {
+        flex: 1 1 0% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        pointer-events: auto !important;
+      }
+      footer {
+        pointer-events: none !important;
+      }
+      footer a, footer button {
+        pointer-events: auto !important;
+      }
+    }
+
   </style>
 </head>
 
