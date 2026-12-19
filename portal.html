@@ -752,33 +752,71 @@ footer {
     <div id="auth-section" class="card"
       style="max-width: 440px; margin: 0.25rem auto; padding: 1.15rem 1.55rem; background: linear-gradient(145deg, #182b49 0%, #101e36 100%); color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.28);">
       <style>#auth-section input { margin-bottom: 0.7rem; padding: 0.55rem 0.65rem; } #auth-section .cf-turnstile { margin: 0.25rem 0 0.6rem !important; }
-/* FARESTIR_SCROLL_CONTAINMENT_V2 */
+
+/* FARESTIR_SHELL_UNLOCK_V5 */
 html, body {
-  overflow-x: clip;
-  max-width: 100%;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  scroll-padding-top: 96px;
 }
-.portal-shell, .portal-main, #portal-scroll-pane {
-  min-width: 0;
-  max-width: 100%;
+header, .topbar, .site-header, nav.navbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+}
+.portal-shell, .portal-layout {
+  display: flex !important;
+  height: auto !important;
+  min-height: calc(100vh - var(--portal-header-h, 64px)) !important;
+  overflow: visible !important;
+  align-items: flex-start !important;
+}
+#portal-scroll-pane, .portal-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
 @media (min-width: 821px) {
-  .portal-sidebar {
-    height: auto;
-    min-height: calc(100vh - 76px);
-    max-height: calc(100vh - 76px);
+  #portal-sidebar.portal-sidebar {
+    position: sticky !important;
+    top: var(--portal-header-h, 64px) !important;
+    height: calc(100vh - var(--portal-header-h, 64px)) !important;
+    max-height: calc(100vh - var(--portal-header-h, 64px)) !important;
+    overflow-y: auto !important;
+    align-self: flex-start !important;
+    z-index: 45 !important;
   }
 }
 @media (max-width: 820px) {
-  .portal-sidebar, .portal-sidebar.collapsed {
+  .portal-shell, .portal-layout {
+    flex-direction: column !important;
+  }
+  #portal-sidebar.portal-sidebar,
+  #portal-sidebar.portal-sidebar.collapsed {
+    position: sticky !important;
+    top: var(--portal-mobile-header-h, 64px) !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
+    padding: 0.45rem 0.75rem !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch;
+    z-index: 50 !important;
   }
-  #portal-sidebar .portal-nav-btn {
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
+  footer {
+    position: static !important;
+    width: 100% !important;
+    white-space: normal !important;
+  }
+  [id$='-section'], #restaurant-workspace, #profile-section, #hours-editor, #add-special-section, #add-coupon-section {
+    scroll-margin-top: 136px !important;
   }
 }
 </style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
