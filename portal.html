@@ -542,6 +542,23 @@ footer {
         border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18) !important;
       }
+
+      /* Ensure mobile jump-to-section lands below frozen header + horizontal nav bar */
+      #portal-scroll-pane [id],
+      #diner-clicks-card,
+      #restaurant-workspace,
+      #hours-section,
+      #hours-editor,
+      #rest-dietary-options-chips,
+      #rest-service-seating-chips,
+      #rest-drinks-parking-chips,
+      #rest-amenities,
+      #add-special-section,
+      #add-coupon-section,
+      #published-specials-section,
+      #account-settings-section {
+        scroll-margin-top: calc(var(--portal-mobile-header-h, 108px) + var(--portal-mobile-nav-h, 52px) + 14px) !important;
+      }
       #portal-scroll-pane {
         padding-top: calc(var(--portal-mobile-nav-h, 52px) + 0.75rem) !important;
       }
