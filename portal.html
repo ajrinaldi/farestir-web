@@ -3341,46 +3341,8 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
   if (window.__farestirNavPaneJumpBound) return;
   window.__farestirNavPaneJumpBound = true;
 
-  function collectScrollers(el) {
-    const list = [];
-    const seen = new Set();
-    const add = (node) => {
-      if (!node || seen.has(node)) return;
-      seen.add(node);
-      list.push(node);
-    };
-    add(document.getElementById('portal-scroll-pane'));
-    document.querySelectorAll('.portal-main').forEach(add);
-    let cur = el ? el.parentElement : null;
-    while (cur && cur !== document.documentElement) {
-      const cs = getComputedStyle(cur);
-      if (/(auto|scroll|overlay)/.test(cs.overflowY) && cur.scrollHeight > cur.clientHeight + 2) {
-        add(cur);
-      }
-      cur = cur.parentElement;
-    }
-    add(document.scrollingElement || document.documentElement);
-    return list;
-  }
-
-  function metricsFor(node) {
-    const docEl = document.scrollingElement || document.documentElement;
-    const isDoc = node === docEl || node === document.documentElement || node === document.body;
-    const viewH = isDoc ? window.innerHeight : node.clientHeight;
-    const maxTop = Math.max(0, node.scrollHeight - viewH);
-    const curTop = isDoc ? window.scrollY : node.scrollTop;
-    return { isDoc, viewH, maxTop, curTop };
-  }
-
-  function setScrollTop(node, isDoc, value) {
-    if (isDoc) {
-      window.scrollTo({ top: value, behavior: 'auto' });
-      return;
-    }
-    const prev = node.style.scrollBehavior;
-    node.style.scrollBehavior = 'auto';
-    node.scrollTop = value;
-    node.style.scrollBehavior = prev;
+  function docScroller() {
+    return document.scrollingElement || document.documentElement;
   }
 
   document.addEventListener('click', function (e) {
@@ -3395,56 +3357,72 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     const csEl = getComputedStyle(el);
     const marginTop = Math.max(parseFloat(csEl.scrollMarginTop) || 0, headerH + 16);
 
-    const scrollers = collectScrollers(el);
-    const ranked = scrollers
-      .map(node => ({ node, ...metricsFor(node) }))
-      .sort((a, b) => b.maxTop - a.maxTop);
-
-    const primary = ranked[0] || { node: document.scrollingElement || document.documentElement, ...metricsFor(document.scrollingElement || document.documentElement) };
-    const pane = document.getElementById('portal-scroll-pane');
-
     e.preventDefault();
     e.stopImmediatePropagation();
 
     window.__portalJumping = true;
     clearTimeout(window.__portalJumpTimer);
 
-    const applyJump = () => {
-      // If #portal-scroll-pane is artificially short (e.g. maxTop < 200) while another scroller is tall,
-      // reset the short pane to 0 so it doesn't eat part of the offset, then scroll the tallest scroller.
-      if (pane && pane !== primary.node) {
-        const pm = metricsFor(pane);
-        if (pm.maxTop < 200 && primary.maxTop > pm.maxTop + 200) {
-          setScrollTop(pane, pm.isDoc, 0);
-        }
+    const pane = document.getElementById('portal-scroll-pane');
+    const d = docScroller();
+
+    const runJump = () => {
+      const paneMax = pane ? Math.max(0, pane.scrollHeight - pane.clientHeight) : 0;
+      const docMax = d ? Math.max(0, d.scrollHeight - window.innerHeight) : 0;
+
+      if (pane && paneMax < 250 && docMax > paneMax + 250) {
+        pane.scrollTop = 0;
+        const rect = el.getBoundingClientRect();
+        const curY = window.scrollY || d.scrollTop || 0;
+        const targetY = Math.min(docMax, Math.max(0, curY + rect.top - marginTop));
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        window.__lastNavJump = {
+          width: window.innerWidth,
+          targetId,
+          paneId: 'HTML_FALLBACK',
+          paneMax,
+          docMax,
+          targetY,
+          after: window.scrollY || d.scrollTop || 0,
+          elTopAfter: Math.round(el.getBoundingClientRect().top)
+        };
+        return;
       }
 
-      const m = metricsFor(primary.node);
-      const elRect = el.getBoundingClientRect();
-      const paneRect = m.isDoc ? { top: 0 } : primary.node.getBoundingClientRect();
-      const rawTop = m.curTop + (elRect.top - paneRect.top) - marginTop;
-      const nextTop = Math.min(m.maxTop, Math.max(0, rawTop));
+      const active = (pane && paneMax >= 250) ? pane : d;
+      const isDoc = active === d || active === document.documentElement || active === document.body;
+      const curTop = isDoc ? (window.scrollY || d.scrollTop || 0) : active.scrollTop;
+      const maxTop = isDoc ? docMax : paneMax;
+      const rect = el.getBoundingClientRect();
+      const paneTop = isDoc ? 0 : active.getBoundingClientRect().top;
+      const rawTop = curTop + (rect.top - paneTop) - marginTop;
+      const nextTop = Math.min(maxTop, Math.max(0, rawTop));
 
-      setScrollTop(primary.node, m.isDoc, nextTop);
+      if (isDoc) {
+        window.scrollTo({ top: nextTop, behavior: 'auto' });
+      } else {
+        const prev = active.style.scrollBehavior;
+        active.style.scrollBehavior = 'auto';
+        active.scrollTop = nextTop;
+        active.style.scrollBehavior = prev;
+      }
 
-      const afterM = metricsFor(primary.node);
       window.__lastNavJump = {
         width: window.innerWidth,
         targetId,
-        isDoc: m.isDoc,
-        paneId: primary.node.id || primary.node.className || primary.node.tagName,
-        scrollerCount: scrollers.length,
-        clientHeight: m.viewH,
-        scrollHeight: primary.node.scrollHeight,
+        paneId: active.id || active.className || active.tagName,
+        isDoc,
+        paneMax,
+        docMax,
         rawTop,
         nextTop,
-        maxTop: m.maxTop,
-        after: afterM.curTop
+        after: isDoc ? (window.scrollY || d.scrollTop || 0) : active.scrollTop,
+        elTopAfter: Math.round(el.getBoundingClientRect().top)
       };
     };
 
-    applyJump();
-    requestAnimationFrame(applyJump);
+    runJump();
+    requestAnimationFrame(runJump);
 
     document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
     btn.classList.add('is-active');
