@@ -587,7 +587,44 @@ footer {
         white-space: normal !important;
       }
     }
-</style>
+
+    /* Final desktop layout: full-width scroll pane + single-line bottom-right footer */
+    @media (min-width: 769px) {
+      .portal-shell, .portal-layout {
+        display: flex !important;
+        flex-direction: row !important;
+        width: 100% !important;
+      }
+      #portal-scroll-pane {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 100% !important;
+        overflow-y: auto !important;
+        padding: 1.25rem 1.5rem 5rem !important;
+        box-sizing: border-box !important;
+      }
+      footer {
+        position: fixed !important;
+        bottom: 0.75rem !important;
+        right: 1.25rem !important;
+        z-index: 30 !important;
+        width: auto !important;
+        max-width: none !important;
+        background: rgba(255, 255, 255, 0.9) !important;
+        backdrop-filter: blur(6px) !important;
+        border-radius: 10px !important;
+        padding: 0.45rem 0.9rem !important;
+        text-align: right !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1) !important;
+      }
+      footer, footer p, footer div, footer a, footer span {
+        white-space: nowrap !important;
+      }
+    }
+
+  </style>
 </head>
 
 <body>
@@ -2722,15 +2759,6 @@ footer {
       </div>
 
     </main>
-    <footer>
-    <div>
-      <a href="terms.html" style="color:#e69d35;">Terms of Use</a> ·
-      <a href="privacy.html" style="color:#e69d35;">Privacy Policy</a> ·
-      <a href="support.html" style="color:#e69d35;">Support</a>
-    </div>
-    <div style="margin-top: 0.5rem;">© 2026 Cape Fear Software Development, LLC</div>
-  </footer>
-
 <script>
 (function () {
   const box = document.getElementById('claimTermsCheckbox');
@@ -2832,6 +2860,15 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     window.addEventListener('load', () => setTimeout(syncMobileHeaderOffsets, 250));
 
 </script>
+
+<footer>
+    <div>
+      <a href="terms.html" style="color:#e69d35;">Terms of Use</a> ·
+      <a href="privacy.html" style="color:#e69d35;">Privacy Policy</a> ·
+      <a href="support.html" style="color:#e69d35;">Support</a>
+    </div>
+    <div style="margin-top: 0.5rem;">© 2026 Cape Fear Software Development, LLC</div>
+  </footer>
 </body>
 
 </html>
