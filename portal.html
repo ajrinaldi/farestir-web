@@ -2593,22 +2593,44 @@
 function syncPortalSidebar(){const d=document.getElementById('dashboard-section'),sb=document.getElementById('portal-sidebar');if(d&&sb)sb.style.display=d.classList.contains('hidden')?'none':'';}setInterval(syncPortalSidebar,300);document.addEventListener('DOMContentLoaded',syncPortalSidebar);
 
     function syncActiveSidebarTab() {
-      const pane = document.getElementById('portal-scroll-pane') || window;
-      const paneTop = pane === window ? 0 : pane.getBoundingClientRect().top;
+      const pane = document.getElementById('portal-scroll-pane');
+      const isPaneScroll = pane && pane.scrollHeight > pane.clientHeight + 5;
+      const paneTop = isPaneScroll ? pane.getBoundingClientRect().top : 0;
+      const viewHeight = isPaneScroll ? pane.clientHeight : window.innerHeight;
+      const scrollTop = isPaneScroll ? pane.scrollTop : window.scrollY;
+      const scrollHeight = isPaneScroll ? pane.scrollHeight : document.documentElement.scrollHeight;
+
       const btns = Array.from(document.querySelectorAll('.portal-nav-btn'));
       if (!btns.length) return;
-      let current = btns[0];
+
+      const visibleBtns = btns.filter(b => {
+        const el = document.getElementById(b.dataset.target);
+        return el && el.offsetParent !== null;
+      });
+      if (!visibleBtns.length) return;
+
+      let current = visibleBtns[0];
       let bestAbove = -Infinity;
-      for (const btn of btns) {
+      for (const btn of visibleBtns) {
         const el = document.getElementById(btn.dataset.target);
-        if (el && el.offsetParent !== null) {
-          const relTop = el.getBoundingClientRect().top - paneTop;
-          if (relTop <= 160 && relTop > bestAbove) {
-            bestAbove = relTop;
-            current = btn;
-          }
+        const relTop = el.getBoundingClientRect().top - paneTop;
+        if (relTop <= 160 && relTop > bestAbove) {
+          bestAbove = relTop;
+          current = btn;
         }
       }
+
+      // If near the bottom of the scroll container, always highlight the last item (Account Settings)
+      if (scrollTop + viewHeight >= scrollHeight - 60) {
+        current = visibleBtns[visibleBtns.length - 1];
+      } else {
+        const lastBtn = visibleBtns[visibleBtns.length - 1];
+        const lastEl = document.getElementById(lastBtn.dataset.target);
+        if (lastEl && (lastEl.getBoundingClientRect().top - paneTop) < viewHeight * 0.65) {
+          current = lastBtn;
+        }
+      }
+
       btns.forEach(b => b.classList.toggle('is-active', b === current));
     }
     function bindPortalScrollSpy() {
