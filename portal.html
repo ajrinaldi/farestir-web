@@ -3375,6 +3375,25 @@ function syncPortalSidebar(){}
     box-sizing: border-box !important;
   }
 </style>
+<script id="farestir-constrain-auth-card">
+(() => {
+  const fitAuth = () => {
+    const title = document.getElementById('auth-title');
+    if (!title) return;
+    const card = title.parentElement;
+    if (!card) return;
+    card.style.setProperty('max-width', '440px', 'important');
+    card.style.setProperty('width', 'calc(100% - 32px)', 'important');
+    card.style.setProperty('margin', '32px auto', 'important');
+    card.style.setProperty('box-sizing', 'border-box', 'important');
+    card.style.setProperty('border-radius', '12px', 'important');
+  };
+  fitAuth();
+  document.addEventListener('DOMContentLoaded', fitAuth);
+  setTimeout(fitAuth, 250);
+})();
+</script>
+
 <script>
 (() => {
   const hideNav = () => {
