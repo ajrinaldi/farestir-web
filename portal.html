@@ -346,7 +346,7 @@
       .portal-nav-btn { width: auto; white-space: nowrap; }
     }
 
-    [id$='-section'], #restaurant-workspace, #hours-editor, #rest-dietary-options-chips, #rest-service-seating-chips, #rest-drinks-parking-chips, #rest-amenities, #sp-desc { scroll-margin-top: 24px; }
+    [id$='-section'], #restaurant-workspace, #hours-editor, #rest-dietary-options-chips, #rest-service-seating-chips, #rest-drinks-parking-chips, #rest-amenities, #add-special-section, #add-coupon-section { scroll-margin-top: 24px; }
   </style>
 </head>
 
@@ -377,7 +377,8 @@
       <button type="button" class="portal-nav-btn" data-target="rest-service-seating-chips" onclick="selectPortalSection(this)"><span>🪑</span><span class="portal-nav-label">Seating &amp; Service</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-drinks-parking-chips" onclick="selectPortalSection(this)"><span>🍸</span><span class="portal-nav-label">Drinks &amp; Parking</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-amenities" onclick="selectPortalSection(this)"><span>✨</span><span class="portal-nav-label">Amenities</span></button>
-      <button type="button" class="portal-nav-btn" data-target="sp-desc" onclick="selectPortalSection(this)"><span>🎟️</span><span class="portal-nav-label">Specials &amp; Coupons</span></button>
+      <button type="button" class="portal-nav-btn" data-target="add-special-section" onclick="selectPortalSection(this)"><span>🍽️</span><span class="portal-nav-label">Add Special</span></button>
+      <button type="button" class="portal-nav-btn" data-target="add-coupon-section" onclick="selectPortalSection(this)"><span>🎟️</span><span class="portal-nav-label">Add Coupon</span></button>
       <button type="button" class="portal-nav-btn" data-target="published-specials-section" onclick="selectPortalSection(this)"><span>📋</span><span class="portal-nav-label">Published Specials &amp; Coupons</span></button>
       <button type="button" class="portal-nav-btn" data-target="account-settings-section" onclick="selectPortalSection(this)"><span>⚙️</span><span class="portal-nav-label">Account Settings</span></button>
     </aside>
@@ -740,7 +741,7 @@
 
         <!-- CREATE SPECIAL CARD -->
         <div class="card">
-          <h3>Add A New Special</h3>
+          <h3 id="add-special-section">Add A New Special</h3>
           <div class="row">
             <div>
               <label for="sp-title">Special Title *</label>
@@ -803,7 +804,7 @@
 
         <!-- CREATE COUPON CARD -->
         <div class="card">
-          <h3>Add A New Coupon</h3>
+          <h3 id="add-coupon-section">Add A New Coupon</h3>
           <label for="cp-image">Coupon Image (JPG, PNG, WebP up to 5MB) *</label>
           <input type="file" id="cp-image" accept="image/jpeg,image/png,image/webp" />
           <button type="button" id="publish-cp-btn" onclick="createCoupon()">Publish Coupon</button>
