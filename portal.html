@@ -2942,7 +2942,30 @@ header, .topbar, .site-header, nav.navbar {
       btn.classList.add('is-active');
       const id = btn.dataset.target;
       const el = id && document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!el) return;
+
+      const pane = document.getElementById('portal-scroll-pane');
+      const isPaneScroll = pane && pane.scrollHeight > pane.clientHeight + 5;
+      const header = document.querySelector('header, .topbar, .site-header, nav.navbar');
+      const sidebar = document.getElementById('portal-sidebar');
+      const isMobile = window.matchMedia('(max-width: 820px)').matches;
+      const headerH = header ? header.getBoundingClientRect().height : 64;
+      const barH = isMobile && sidebar ? sidebar.getBoundingClientRect().height : 0;
+      const offset = headerH + barH + 16;
+
+      window.__portalJumping = true;
+      clearTimeout(window.__portalJumpTimer);
+      window.__portalJumpTimer = setTimeout(() => { window.__portalJumping = false; }, 650);
+
+      if (isPaneScroll) {
+        const elRect = el.getBoundingClientRect();
+        const paneRect = pane.getBoundingClientRect();
+        const target = Math.max(0, pane.scrollTop + (elRect.top - paneRect.top) - offset);
+        pane.scrollTo({ top: target, behavior: 'smooth' });
+      } else {
+        const target = Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset);
+        window.scrollTo({ top: target, behavior: 'smooth' });
+      }
     }
 function syncPortalSidebar(){const d=document.getElementById('dashboard-section'),sb=document.getElementById('portal-sidebar');if(d&&sb)sb.style.display=d.classList.contains('hidden')?'none':'';}setInterval(syncPortalSidebar,300);document.addEventListener('DOMContentLoaded',syncPortalSidebar);
 
@@ -2975,7 +2998,7 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
         }
       }
 
-      if (scrollTop + viewHeight >= scrollHeight - 60) {
+      if (!window.__portalJumping && scrollTop + viewHeight >= scrollHeight - 16) {
         current = visibleBtns[visibleBtns.length - 1];
       }
 
