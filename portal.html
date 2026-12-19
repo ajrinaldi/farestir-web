@@ -504,12 +504,13 @@
     @media (max-width: 768px) {
       html, body {
         height: auto !important;
-        overflow-x: hidden !important;
-        overflow-y: auto !important;
+        overflow-x: clip !important;
+        overflow-y: visible !important;
       }
       header, .topbar, .site-header, nav.navbar {
         position: sticky !important;
         top: 0 !important;
+        z-index: 50 !important;
         padding: 0.5rem 0.75rem !important;
         flex-wrap: wrap !important;
         gap: 0.4rem !important;
@@ -525,8 +526,8 @@
       }
       #portal-sidebar.portal-sidebar {
         position: sticky !important;
-        top: 56px !important;
-        z-index: 30 !important;
+        top: 96px !important;
+        z-index: 40 !important;
         width: 100% !important;
         height: auto !important;
         max-height: none !important;
