@@ -3333,6 +3333,29 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
   window.addEventListener('resize', syncVar, { passive: true });
   setTimeout(syncVar, 200);
 })();
+
+/* FARESTIR_NAV_PANE_JUMP_V1 */
+(function () {
+  if (window.__farestirNavPaneJumpBound) return;
+  window.__farestirNavPaneJumpBound = true;
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.portal-nav-btn[data-target]');
+    if (!btn) return;
+    if (!window.matchMedia('(min-width: 821px)').matches) return;
+    const targetId = btn.getAttribute('data-target');
+    const pane = document.getElementById('portal-scroll-pane');
+    const el = targetId ? document.getElementById(targetId) : null;
+    if (!pane || !el) return;
+    window.__portalJumping = true;
+    const paneRect = pane.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const top = Math.max(0, pane.scrollTop + (elRect.top - paneRect.top) - 16);
+    pane.scrollTo({ top, behavior: 'smooth' });
+    document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    setTimeout(() => { window.__portalJumping = false; }, 650);
+  }, true);
+})();
 </script>
 </body>
 
