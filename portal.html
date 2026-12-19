@@ -499,6 +499,77 @@
       text-align: right !important;
     }
 
+
+    /* Mobile layout: unfreeze app-shell and stack header -> horizontal nav -> content */
+    @media (max-width: 768px) {
+      html, body {
+        height: auto !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+      }
+      header, .topbar, .site-header, nav.navbar {
+        position: sticky !important;
+        top: 0 !important;
+        padding: 0.5rem 0.75rem !important;
+        flex-wrap: wrap !important;
+        gap: 0.4rem !important;
+      }
+      header *, .topbar * {
+        max-width: 100%;
+      }
+      .portal-shell, .portal-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      #portal-sidebar.portal-sidebar {
+        position: sticky !important;
+        top: 56px !important;
+        z-index: 30 !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 0.45rem 0.5rem !important;
+        gap: 0.35rem !important;
+        border-right: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+      }
+      #portal-sidebar .portal-sidebar-toggle {
+        display: none !important;
+      }
+      #portal-sidebar .portal-nav-btn {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        white-space: nowrap !important;
+        padding: 0.38rem 0.6rem !important;
+        font-size: 0.8rem !important;
+      }
+      #portal-sidebar .portal-nav-label {
+        display: inline !important;
+      }
+      #portal-scroll-pane {
+        height: auto !important;
+        overflow-y: visible !important;
+        padding: 0.75rem !important;
+      }
+      footer {
+        width: 100% !important;
+        max-width: 100% !important;
+        text-align: center !important;
+        white-space: normal !important;
+        padding: 1rem 0.75rem !important;
+      }
+      footer a, footer span, footer div, footer p {
+        white-space: normal !important;
+      }
+    }
+
   </style>
 </head>
 
