@@ -420,6 +420,70 @@
       }
     }
 
+
+    /* Sticky bottom Save Changes bar for profile edits */
+    #portal-sticky-save-bar {
+      position: sticky;
+      bottom: 0.85rem;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1rem auto 0;
+      padding: 0.7rem 1rem;
+      background: #182b49;
+      color: #ffffff;
+      border: 1px solid rgba(230, 157, 53, 0.55);
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+    }
+    #portal-sticky-save-bar.is-visible {
+      display: flex;
+    }
+    #portal-sticky-save-bar .sticky-save-status {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    #portal-sticky-save-bar .sticky-save-status::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 0.5rem;
+      border-radius: 999px;
+      background: #e69d35;
+      vertical-align: middle;
+    }
+    #portal-sticky-save-bar .sticky-save-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    #portal-sticky-save-bar .sticky-save-btn {
+      background: #ea580c;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.48rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #portal-sticky-save-bar .sticky-save-btn:hover {
+      background: #c2410c;
+    }
+    #portal-sticky-save-bar .sticky-dismiss-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid rgba(203, 213, 225, 0.35);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
   </style>
 </head>
 
@@ -2545,6 +2609,15 @@
   </div>
 
   
+    
+      <div id="portal-sticky-save-bar" role="region" aria-label="Unsaved restaurant changes">
+        <span id="portal-sticky-save-status" class="sticky-save-status">Unsaved restaurant changes</span>
+        <div class="sticky-save-actions">
+          <button type="button" class="sticky-dismiss-btn" onclick="dismissPortalStickySave()">Dismiss</button>
+          <button type="button" id="portal-sticky-save-btn" class="sticky-save-btn" onclick="triggerPortalProfileSave()">Save Changes</button>
+        </div>
+      </div>
+
     </main>
     <footer>
     <div>
