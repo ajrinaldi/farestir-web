@@ -3341,30 +3341,39 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
   if (window.__farestirNavPaneJumpBound) return;
   window.__farestirNavPaneJumpBound = true;
 
-  function findScrollableAncestors(el) {
+  function findScrollTargets(el) {
     const out = [];
     const seen = new Set();
-    const candidates = [
+    const explicit = [
       document.getElementById('portal-scroll-pane'),
       ...Array.from(document.querySelectorAll('.portal-main'))
     ].filter(Boolean);
-    for (const c of candidates) {
-      if (!seen.has(c)) { seen.add(c); out.push(c); }
+
+    for (const node of explicit) {
+      const cs = getComputedStyle(node);
+      const scrollable = (cs.overflowY === 'auto' || cs.overflowY === 'scroll' || cs.overflowY === 'overlay')
+        && node.scrollHeight > node.clientHeight + 2;
+      if (scrollable && !seen.has(node)) {
+        seen.add(node);
+        out.push(node);
+      }
     }
+
     let cur = el ? el.parentElement : null;
     while (cur && cur !== document.documentElement) {
       const cs = getComputedStyle(cur);
-      const canScrollY = (cs.overflowY === 'auto' || cs.overflowY === 'scroll' || cs.overflowY === 'overlay')
+      const scrollable = (cs.overflowY === 'auto' || cs.overflowY === 'scroll' || cs.overflowY === 'overlay')
         && cur.scrollHeight > cur.clientHeight + 2;
-      if (canScrollY && !seen.has(cur)) {
+      if (scrollable && !seen.has(cur)) {
         seen.add(cur);
         out.push(cur);
       }
       cur = cur.parentElement;
     }
-    const docEl = document.scrollingElement || document.documentElement;
-    if (docEl && docEl.scrollHeight > docEl.clientHeight + 2 && !seen.has(docEl)) {
-      out.push(docEl);
+
+    const docScroller = document.scrollingElement || document.documentElement;
+    if (docScroller && docScroller.scrollHeight > docScroller.clientHeight + 2 && !seen.has(docScroller)) {
+      out.push(docScroller);
     }
     return out;
   }
@@ -3372,14 +3381,18 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('.portal-nav-btn[data-target]');
     if (!btn) return;
-    if (!window.matchMedia('(min-width: 821px)').matches) return;
     const targetId = btn.getAttribute('data-target');
     const el = targetId ? document.getElementById(targetId) : null;
     if (!el) return;
 
-    const panes = findScrollableAncestors(el);
-    const pane = panes.find(node => node.scrollHeight > node.clientHeight + 2) || panes[0];
-    if (!pane) return;
+    const header = document.querySelector('header, .topbar, .site-header, nav.navbar');
+    const headerH = header ? header.getBoundingClientRect().height : 64;
+    const csEl = getComputedStyle(el);
+    const marginTop = Math.max(parseFloat(csEl.scrollMarginTop) || 0, headerH + 16);
+
+    const targets = findScrollTargets(el);
+    const pane = targets[0] || document.scrollingElement || document.documentElement;
+    const isDoc = pane === document.scrollingElement || pane === document.documentElement || pane === document.body;
 
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -3387,28 +3400,34 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     window.__portalJumping = true;
     clearTimeout(window.__portalJumpTimer);
 
-    const cs = getComputedStyle(el);
-    const marginTop = parseFloat(cs.scrollMarginTop) || 16;
-
     const applyJump = () => {
-      const paneRect = pane.getBoundingClientRect();
       const elRect = el.getBoundingClientRect();
-      const maxTop = Math.max(0, pane.scrollHeight - pane.clientHeight);
-      const rawTop = pane.scrollTop + (elRect.top - paneRect.top) - marginTop;
-      const target = Math.min(maxTop, Math.max(0, rawTop));
-      const prev = pane.style.scrollBehavior;
-      pane.style.scrollBehavior = 'auto';
-      pane.scrollTop = target;
-      pane.style.scrollBehavior = prev;
+      const paneRect = isDoc
+        ? { top: 0, height: window.innerHeight }
+        : pane.getBoundingClientRect();
+      const currentTop = isDoc ? window.scrollY : pane.scrollTop;
+      const maxTop = Math.max(0, pane.scrollHeight - (isDoc ? window.innerHeight : pane.clientHeight));
+      const rawTop = currentTop + (elRect.top - paneRect.top) - marginTop;
+      const nextTop = Math.min(maxTop, Math.max(0, rawTop));
+
+      if (isDoc) {
+        window.scrollTo({ top: nextTop, behavior: 'auto' });
+      } else {
+        const prev = pane.style.scrollBehavior;
+        pane.style.scrollBehavior = 'auto';
+        pane.scrollTop = nextTop;
+        pane.style.scrollBehavior = prev;
+      }
+
       window.__lastNavJump = {
+        width: window.innerWidth,
         targetId,
-        paneTag: pane.tagName,
-        paneId: pane.id || pane.className,
-        paneCount: panes.length,
+        isDoc,
+        paneId: pane.id || pane.className || pane.tagName,
         rawTop,
-        target,
+        nextTop,
         maxTop,
-        scrollTop: pane.scrollTop
+        after: isDoc ? window.scrollY : pane.scrollTop
       };
     };
 
