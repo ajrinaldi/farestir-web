@@ -322,7 +322,7 @@
     .portal-sidebar {
       width: 228px; flex: 0 0 228px; background: #182b49;
       border-right: 1px solid rgba(230, 157, 53, 0.25);
-      padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;
+      padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.35rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; align-self: flex-start;
       transition: width 0.18s ease, flex-basis 0.18s ease;
     }
     .portal-sidebar.collapsed { width: 64px; flex-basis: 64px; }
@@ -346,6 +346,7 @@
       .portal-nav-btn { width: auto; white-space: nowrap; }
     }
 
+    [id$='-section'], #restaurant-workspace, #hours-editor, #rest-dietary-options-chips, #rest-service-seating-chips, #rest-drinks-parking-chips, #rest-amenities, #sp-desc { scroll-margin-top: 24px; }
   </style>
 </head>
 
@@ -367,11 +368,18 @@
   </header>
 
   <div class="portal-shell">
-    <aside id="portal-sidebar" class="portal-sidebar" aria-label="Merchant sections">
+        <aside id="portal-sidebar" class="portal-sidebar" aria-label="Merchant sections">
       <button type="button" class="portal-sidebar-toggle" onclick="togglePortalSidebar()" aria-label="Toggle sidebar" style="color:#e69d35;border-color:rgba(230,157,53,0.4);">☰</button>
       <button type="button" class="portal-nav-btn is-active" data-target="dashboard-section" onclick="selectPortalSection(this)"><span>📊</span><span class="portal-nav-label">Dashboard</span></button>
-      <button type="button" class="portal-nav-btn" data-target="restaurant-workspace" onclick="selectPortalSection(this)"><span>🍽️</span><span class="portal-nav-label">Workspace</span></button>
-      <button type="button" class="portal-nav-btn" data-target="claim-card" onclick="selectPortalSection(this)"><span>⚙️</span><span class="portal-nav-label">Claim</span></button>
+      <button type="button" class="portal-nav-btn" data-target="restaurant-workspace" onclick="selectPortalSection(this)"><span>🏪</span><span class="portal-nav-label">Restaurant Profile</span></button>
+      <button type="button" class="portal-nav-btn" data-target="hours-editor" onclick="selectPortalSection(this)"><span>🕒</span><span class="portal-nav-label">Business Hours</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-dietary-options-chips" onclick="selectPortalSection(this)"><span>🥗</span><span class="portal-nav-label">Dietary Options</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-service-seating-chips" onclick="selectPortalSection(this)"><span>🪑</span><span class="portal-nav-label">Seating &amp; Service</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-drinks-parking-chips" onclick="selectPortalSection(this)"><span>🍸</span><span class="portal-nav-label">Drinks &amp; Parking</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-amenities" onclick="selectPortalSection(this)"><span>✨</span><span class="portal-nav-label">Amenities</span></button>
+      <button type="button" class="portal-nav-btn" data-target="sp-desc" onclick="selectPortalSection(this)"><span>🎟️</span><span class="portal-nav-label">Specials &amp; Coupons</span></button>
+      <button type="button" class="portal-nav-btn" data-target="published-specials-section" onclick="selectPortalSection(this)"><span>📋</span><span class="portal-nav-label">Published Specials &amp; Coupons</span></button>
+      <button type="button" class="portal-nav-btn" data-target="account-settings-section" onclick="selectPortalSection(this)"><span>⚙️</span><span class="portal-nav-label">Account Settings</span></button>
     </aside>
     <div class="portal-main">
 
@@ -804,13 +812,13 @@
 
         <!-- EXISTING SPECIALS LIST -->
         <div class="card">
-          <h3>Your Published Specials & Coupons</h3>
+          <h3 id="published-specials-section">Your Published Specials & Coupons</h3>
           <div id="specials-list"></div>
         </div>
 
         <!-- ACCOUNT MAINTENANCE CARD -->
         <div class="card">
-          <h3>Account Settings</h3>
+          <h3 id="account-settings-section">Account Settings</h3>
           <div class="row">
             <div>
               <label for="new-password">New Password</label>
@@ -2514,7 +2522,7 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
       const scrollY = window.scrollY + 140;
       for (const btn of btns) {
         const el = document.getElementById(btn.dataset.target);
-        if (el && !el.classList.contains('hidden') && el.offsetTop <= scrollY) {
+        if (el && el.offsetParent !== null && el.getBoundingClientRect().top <= 160) {
           current = btn;
         }
       }
