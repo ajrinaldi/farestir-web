@@ -3341,18 +3341,32 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
   if (window.__farestirNavPaneJumpBound) return;
   window.__farestirNavPaneJumpBound = true;
 
-  function resolvePane(el) {
-    const explicit = document.getElementById('portal-scroll-pane') || document.querySelector('.portal-main');
-    if (explicit && explicit.scrollHeight > explicit.clientHeight + 2) return explicit;
-    let cur = el && el.parentElement;
-    while (cur && cur !== document.body && cur !== document.documentElement) {
+  function findScrollableAncestors(el) {
+    const out = [];
+    const seen = new Set();
+    const candidates = [
+      document.getElementById('portal-scroll-pane'),
+      ...Array.from(document.querySelectorAll('.portal-main'))
+    ].filter(Boolean);
+    for (const c of candidates) {
+      if (!seen.has(c)) { seen.add(c); out.push(c); }
+    }
+    let cur = el ? el.parentElement : null;
+    while (cur && cur !== document.documentElement) {
       const cs = getComputedStyle(cur);
-      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && cur.scrollHeight > cur.clientHeight + 2) {
-        return cur;
+      const canScrollY = (cs.overflowY === 'auto' || cs.overflowY === 'scroll' || cs.overflowY === 'overlay')
+        && cur.scrollHeight > cur.clientHeight + 2;
+      if (canScrollY && !seen.has(cur)) {
+        seen.add(cur);
+        out.push(cur);
       }
       cur = cur.parentElement;
     }
-    return explicit || document.scrollingElement || document.documentElement;
+    const docEl = document.scrollingElement || document.documentElement;
+    if (docEl && docEl.scrollHeight > docEl.clientHeight + 2 && !seen.has(docEl)) {
+      out.push(docEl);
+    }
+    return out;
   }
 
   document.addEventListener('click', function (e) {
@@ -3363,7 +3377,8 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     const el = targetId ? document.getElementById(targetId) : null;
     if (!el) return;
 
-    const pane = resolvePane(el);
+    const panes = findScrollableAncestors(el);
+    const pane = panes.find(node => node.scrollHeight > node.clientHeight + 2) || panes[0];
     if (!pane) return;
 
     e.preventDefault();
@@ -3374,30 +3389,31 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
 
     const cs = getComputedStyle(el);
     const marginTop = parseFloat(cs.scrollMarginTop) || 16;
-    const paneRect = pane.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    const maxTop = Math.max(0, pane.scrollHeight - pane.clientHeight);
-    const desired = pane.scrollTop + (elRect.top - paneRect.top) - marginTop;
-    const target = Math.min(maxTop, Math.max(0, desired));
 
-    const prevBehavior = pane.style.scrollBehavior;
-    pane.style.scrollBehavior = 'auto';
-    pane.scrollTop = target;
-    pane.style.scrollBehavior = prevBehavior;
-
-    requestAnimationFrame(() => {
+    const applyJump = () => {
+      const paneRect = pane.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      const maxTop = Math.max(0, pane.scrollHeight - pane.clientHeight);
+      const rawTop = pane.scrollTop + (elRect.top - paneRect.top) - marginTop;
+      const target = Math.min(maxTop, Math.max(0, rawTop));
+      const prev = pane.style.scrollBehavior;
       pane.style.scrollBehavior = 'auto';
       pane.scrollTop = target;
-      pane.style.scrollBehavior = prevBehavior;
+      pane.style.scrollBehavior = prev;
       window.__lastNavJump = {
         targetId,
+        paneTag: pane.tagName,
         paneId: pane.id || pane.className,
-        desired,
+        paneCount: panes.length,
+        rawTop,
         target,
         maxTop,
-        afterRaf: pane.scrollTop
+        scrollTop: pane.scrollTop
       };
-    });
+    };
+
+    applyJump();
+    requestAnimationFrame(applyJump);
 
     document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
     btn.classList.add('is-active');
