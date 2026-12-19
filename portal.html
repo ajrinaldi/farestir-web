@@ -847,13 +847,15 @@ footer a {
   color: #f59e0b !important;
 }
 
+
 /* FARESTIR_SIDEBAR_STICKY_V9 */
+.portal-shell, .portal-layout {
+  display: flex !important;
+  align-items: flex-start !important;
+  overflow: visible !important;
+  transform: none !important;
+}
 @media (min-width: 821px) {
-  .portal-shell, .portal-layout {
-    display: flex !important;
-    align-items: flex-start !important;
-    overflow: visible !important;
-  }
   #portal-sidebar.portal-sidebar,
   #portal-sidebar.portal-sidebar.collapsed {
     position: sticky !important;
@@ -862,6 +864,7 @@ footer a {
     height: calc(100vh - var(--portal-header-h, 76px)) !important;
     max-height: calc(100vh - var(--portal-header-h, 76px)) !important;
     overflow-y: auto !important;
+    transform: none !important;
     z-index: 45 !important;
   }
 }
