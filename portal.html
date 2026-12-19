@@ -484,6 +484,7 @@
       cursor: pointer;
     }
 
+    #portal-scroll-pane [id], #diner-clicks-card, #restaurant-workspace, #hours-section, #hours-editor, #rest-dietary-options-chips, #rest-service-seating-chips, #rest-drinks-parking-chips, #rest-amenities, #add-special-section, #add-coupon-section, #published-specials-section, #account-settings-section { scroll-margin-top: 16px; }
   </style>
 </head>
 
@@ -509,7 +510,7 @@
       <button type="button" class="portal-sidebar-toggle" onclick="togglePortalSidebar()" aria-label="Toggle sidebar" style="color:#e69d35;border-color:rgba(230,157,53,0.4);">☰</button>
       <button type="button" class="portal-nav-btn is-active" data-target="diner-clicks-card" onclick="selectPortalSection(this)"><span>📊</span><span class="portal-nav-label">Diner Clicks</span></button>
       <button type="button" class="portal-nav-btn" data-target="restaurant-workspace" onclick="selectPortalSection(this)"><span>🏪</span><span class="portal-nav-label">Restaurant Profile</span></button>
-      <button type="button" class="portal-nav-btn" data-target="hours-editor" onclick="selectPortalSection(this)"><span>🕒</span><span class="portal-nav-label">Business Hours</span></button>
+      <button type="button" class="portal-nav-btn" data-target="hours-section" onclick="selectPortalSection(this)"><span>🕒</span><span class="portal-nav-label">Business Hours</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-dietary-options-chips" onclick="selectPortalSection(this)"><span>🥗</span><span class="portal-nav-label">Dietary Options</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-service-seating-chips" onclick="selectPortalSection(this)"><span>🪑</span><span class="portal-nav-label">Seating &amp; Service</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-drinks-parking-chips" onclick="selectPortalSection(this)"><span>🍸</span><span class="portal-nav-label">Drinks &amp; Parking</span></button>
@@ -755,7 +756,7 @@
           </div>
 
           <div style="margin-top: 0.75rem; margin-bottom: 0.9rem; padding: 0.85rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;" id="hours-section">
               <label style="margin:0; font-weight:700;">Business Hours (Optional)</label>
               <button type="button" onclick="copyMondayHours()" style="width:auto; padding:0.3rem 0.65rem; font-size:0.78rem; background:#d8572a; color:#ffffff; border-radius:6px; margin:0;">Copy Monday to Tue–Fri</button>
             </div>
@@ -2668,40 +2669,34 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     function syncActiveSidebarTab() {
       const pane = document.getElementById('portal-scroll-pane');
       const isPaneScroll = pane && pane.scrollHeight > pane.clientHeight + 5;
-      const paneTop = isPaneScroll ? pane.getBoundingClientRect().top : 0;
-      const viewHeight = isPaneScroll ? pane.clientHeight : window.innerHeight;
+      const paneRect = isPaneScroll ? pane.getBoundingClientRect() : { top: 0, height: window.innerHeight };
+      const paneTop = paneRect.top;
+      const viewHeight = paneRect.height;
       const scrollTop = isPaneScroll ? pane.scrollTop : window.scrollY;
       const scrollHeight = isPaneScroll ? pane.scrollHeight : document.documentElement.scrollHeight;
 
       const btns = Array.from(document.querySelectorAll('.portal-nav-btn'));
-      if (!btns.length) return;
-
       const visibleBtns = btns.filter(b => {
         const el = document.getElementById(b.dataset.target);
         return el && el.offsetParent !== null;
       });
       if (!visibleBtns.length) return;
 
+      const threshold = paneTop + 110;
       let current = visibleBtns[0];
       let bestAbove = -Infinity;
+
       for (const btn of visibleBtns) {
         const el = document.getElementById(btn.dataset.target);
-        const relTop = el.getBoundingClientRect().top - paneTop;
-        if (relTop <= 160 && relTop > bestAbove) {
-          bestAbove = relTop;
+        const top = el.getBoundingClientRect().top;
+        if (top <= threshold && top > bestAbove) {
+          bestAbove = top;
           current = btn;
         }
       }
 
-      // If near the bottom of the scroll container, always highlight the last item (Account Settings)
       if (scrollTop + viewHeight >= scrollHeight - 60) {
         current = visibleBtns[visibleBtns.length - 1];
-      } else {
-        const lastBtn = visibleBtns[visibleBtns.length - 1];
-        const lastEl = document.getElementById(lastBtn.dataset.target);
-        if (lastEl && (lastEl.getBoundingClientRect().top - paneTop) < viewHeight * 0.65) {
-          current = lastBtn;
-        }
       }
 
       btns.forEach(b => b.classList.toggle('is-active', b === current));
