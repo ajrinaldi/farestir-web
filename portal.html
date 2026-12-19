@@ -846,6 +846,25 @@ footer, footer.portal-footer, .site-footer {
 footer a {
   color: #f59e0b !important;
 }
+
+/* FARESTIR_SIDEBAR_STICKY_V9 */
+@media (min-width: 821px) {
+  .portal-shell, .portal-layout {
+    display: flex !important;
+    align-items: flex-start !important;
+    overflow: visible !important;
+  }
+  #portal-sidebar.portal-sidebar,
+  #portal-sidebar.portal-sidebar.collapsed {
+    position: sticky !important;
+    top: var(--portal-header-h, 76px) !important;
+    align-self: flex-start !important;
+    height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    max-height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    overflow-y: auto !important;
+    z-index: 45 !important;
+  }
+}
 </style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
       <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your
         restaurant and publish daily specials.</p>
@@ -3140,6 +3159,21 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
 })();
 </script>
 
+
+<script>
+/* FARESTIR_HEADER_VAR_SYNC */
+(() => {
+  const syncVar = () => {
+    const hdr = document.querySelector('header, .topbar, .site-header, nav.navbar');
+    if (!hdr) return;
+    const h = Math.round(hdr.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--portal-header-h', h + 'px');
+  };
+  window.addEventListener('DOMContentLoaded', syncVar);
+  window.addEventListener('resize', syncVar, { passive: true });
+  setTimeout(syncVar, 200);
+})();
+</script>
 </body>
 
 </html>
