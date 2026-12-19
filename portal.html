@@ -388,6 +388,38 @@
       padding-bottom: 3rem;
     }
 
+
+    /* Fit all sidebar items comfortably within the frozen sidebar height */
+    #portal-sidebar.portal-sidebar {
+      padding: 0.65rem 0.6rem !important;
+      gap: 0.2rem !important;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    #portal-sidebar .portal-sidebar-toggle {
+      padding: 0.3rem 0.55rem !important;
+      margin-bottom: 0.25rem !important;
+      font-size: 1rem !important;
+      flex-shrink: 0;
+    }
+    #portal-sidebar .portal-nav-btn {
+      padding: 0.42rem 0.65rem !important;
+      font-size: 0.84rem !important;
+      line-height: 1.2 !important;
+      gap: 0.5rem !important;
+      min-height: 0 !important;
+      flex: 0 1 auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-height: 760px) {
+      #portal-sidebar .portal-nav-btn {
+        padding: 0.3rem 0.6rem !important;
+        font-size: 0.8rem !important;
+      }
+    }
+
   </style>
 </head>
 
@@ -420,7 +452,7 @@
       <button type="button" class="portal-nav-btn" data-target="rest-amenities" onclick="selectPortalSection(this)"><span>✨</span><span class="portal-nav-label">Amenities</span></button>
       <button type="button" class="portal-nav-btn" data-target="add-special-section" onclick="selectPortalSection(this)"><span>🍽️</span><span class="portal-nav-label">Add Special</span></button>
       <button type="button" class="portal-nav-btn" data-target="add-coupon-section" onclick="selectPortalSection(this)"><span>🎟️</span><span class="portal-nav-label">Add Coupon</span></button>
-      <button type="button" class="portal-nav-btn" data-target="published-specials-section" onclick="selectPortalSection(this)"><span>📋</span><span class="portal-nav-label">Published Specials &amp; Coupons</span></button>
+      <button type="button" class="portal-nav-btn" data-target="published-specials-section" onclick="selectPortalSection(this)"><span>📋</span><span class="portal-nav-label">Published Specials</span></button>
       <button type="button" class="portal-nav-btn" data-target="account-settings-section" onclick="selectPortalSection(this)"><span>⚙️</span><span class="portal-nav-label">Account Settings</span></button>
     </aside>
     <main id="portal-scroll-pane" tabindex="0">
