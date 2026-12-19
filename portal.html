@@ -3442,7 +3442,7 @@ function syncPortalSidebar(){}
     const headerH = header ? header.getBoundingClientRect().height : 72;
     const card = title.parentElement;
     if (card && card.parentElement) {
-      card.parentElement.style.setProperty('padding-top', (headerH + 16) + 'px', 'important');
+      card.parentElement.style.setProperty('padding-top', '16px', 'important');
       card.parentElement.style.setProperty('scroll-margin-top', (headerH + 16) + 'px', 'important');
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
