@@ -3363,6 +3363,26 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     return list;
   }
 
+  function metricsFor(node) {
+    const docEl = document.scrollingElement || document.documentElement;
+    const isDoc = node === docEl || node === document.documentElement || node === document.body;
+    const viewH = isDoc ? window.innerHeight : node.clientHeight;
+    const maxTop = Math.max(0, node.scrollHeight - viewH);
+    const curTop = isDoc ? window.scrollY : node.scrollTop;
+    return { isDoc, viewH, maxTop, curTop };
+  }
+
+  function setScrollTop(node, isDoc, value) {
+    if (isDoc) {
+      window.scrollTo({ top: value, behavior: 'auto' });
+      return;
+    }
+    const prev = node.style.scrollBehavior;
+    node.style.scrollBehavior = 'auto';
+    node.scrollTop = value;
+    node.style.scrollBehavior = prev;
+  }
+
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('.portal-nav-btn[data-target]');
     if (!btn) return;
@@ -3375,9 +3395,13 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     const csEl = getComputedStyle(el);
     const marginTop = Math.max(parseFloat(csEl.scrollMarginTop) || 0, headerH + 16);
 
-    const scrollers = collectScrollers(el).filter(n => n.scrollHeight > n.clientHeight + 2);
-    const pane = scrollers[0] || document.scrollingElement || document.documentElement;
-    const isDoc = pane === document.scrollingElement || pane === document.documentElement || pane === document.body;
+    const scrollers = collectScrollers(el);
+    const ranked = scrollers
+      .map(node => ({ node, ...metricsFor(node) }))
+      .sort((a, b) => b.maxTop - a.maxTop);
+
+    const primary = ranked[0] || { node: document.scrollingElement || document.documentElement, ...metricsFor(document.scrollingElement || document.documentElement) };
+    const pane = document.getElementById('portal-scroll-pane');
 
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -3386,48 +3410,36 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     clearTimeout(window.__portalJumpTimer);
 
     const applyJump = () => {
+      // If #portal-scroll-pane is artificially short (e.g. maxTop < 200) while another scroller is tall,
+      // reset the short pane to 0 so it doesn't eat part of the offset, then scroll the tallest scroller.
+      if (pane && pane !== primary.node) {
+        const pm = metricsFor(pane);
+        if (pm.maxTop < 200 && primary.maxTop > pm.maxTop + 200) {
+          setScrollTop(pane, pm.isDoc, 0);
+        }
+      }
+
+      const m = metricsFor(primary.node);
       const elRect = el.getBoundingClientRect();
-      const paneRect = isDoc ? { top: 0, height: window.innerHeight } : pane.getBoundingClientRect();
-      const currentTop = isDoc ? window.scrollY : pane.scrollTop;
-      const viewH = isDoc ? window.innerHeight : pane.clientHeight;
-      const maxTop = Math.max(0, pane.scrollHeight - viewH);
-      const rawTop = currentTop + (elRect.top - paneRect.top) - marginTop;
-      const nextTop = Math.min(maxTop, Math.max(0, rawTop));
+      const paneRect = m.isDoc ? { top: 0 } : primary.node.getBoundingClientRect();
+      const rawTop = m.curTop + (elRect.top - paneRect.top) - marginTop;
+      const nextTop = Math.min(m.maxTop, Math.max(0, rawTop));
 
-      if (isDoc) {
-        window.scrollTo({ top: nextTop, behavior: 'auto' });
-      } else {
-        const prev = pane.style.scrollBehavior;
-        pane.style.scrollBehavior = 'auto';
-        pane.scrollTop = nextTop;
-        pane.style.scrollBehavior = prev;
-      }
+      setScrollTop(primary.node, m.isDoc, nextTop);
 
-      const after = isDoc ? window.scrollY : pane.scrollTop;
-      if (Math.abs(after - nextTop) > 40 && scrollers.length > 1) {
-        const alt = scrollers[1];
-        const altIsDoc = alt === document.scrollingElement || alt === document.documentElement || alt === document.body;
-        const altRect = el.getBoundingClientRect();
-        const altPaneRect = altIsDoc ? { top: 0 } : alt.getBoundingClientRect();
-        const altCur = altIsDoc ? window.scrollY : alt.scrollTop;
-        const altMax = Math.max(0, alt.scrollHeight - (altIsDoc ? window.innerHeight : alt.clientHeight));
-        const altTarget = Math.min(altMax, Math.max(0, altCur + (altRect.top - altPaneRect.top) - marginTop));
-        if (altIsDoc) window.scrollTo({ top: altTarget, behavior: 'auto' });
-        else alt.scrollTop = altTarget;
-      }
-
+      const afterM = metricsFor(primary.node);
       window.__lastNavJump = {
         width: window.innerWidth,
         targetId,
-        isDoc,
-        paneId: pane.id || pane.className || pane.tagName,
+        isDoc: m.isDoc,
+        paneId: primary.node.id || primary.node.className || primary.node.tagName,
         scrollerCount: scrollers.length,
-        clientHeight: viewH,
-        scrollHeight: pane.scrollHeight,
+        clientHeight: m.viewH,
+        scrollHeight: primary.node.scrollHeight,
         rawTop,
         nextTop,
-        maxTop,
-        after: isDoc ? window.scrollY : pane.scrollTop
+        maxTop: m.maxTop,
+        after: afterM.curTop
       };
     };
 
