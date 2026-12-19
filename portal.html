@@ -3280,6 +3280,123 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
 
 
 <script>
+/* FARESTIR_NAV_PANE_JUMP_V1 */
+(function () {
+  if (window.__farestirNavPaneJumpBound) return;
+  window.__farestirNavPaneJumpBound = true;
+
+  function docScroller() {
+    return document.scrollingElement || document.documentElement;
+  }
+
+  function isDoc(n) {
+    const d = docScroller();
+    return !n || n === window || n === document || n === d || n === document.documentElement || n === document.body;
+  }
+
+  function getHeaderOffset(el) {
+    const header = document.querySelector('header, .topbar, .site-header, nav.navbar, .portal-header');
+    const h = header ? header.getBoundingClientRect().height : 64;
+    const sm = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    return Math.max(h + 16, sm);
+  }
+
+  function scrollNodeTo(n, top) {
+    if (isDoc(n)) {
+      window.scrollTo({ top, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = top;
+      document.body.scrollTop = top;
+      return;
+    }
+    const prev = n.style.scrollBehavior;
+    n.style.scrollBehavior = 'auto';
+    n.scrollTop = top;
+    n.style.scrollBehavior = prev;
+  }
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.portal-nav-btn[data-target]');
+    if (!btn) return;
+    const targetId = btn.getAttribute('data-target');
+    const el = targetId ? document.getElementById(targetId) : null;
+    if (!el) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    window.__portalJumping = true;
+    clearTimeout(window.__portalJumpTimer);
+
+    const offset = getHeaderOffset(el);
+    const d = docScroller();
+    const pane = document.getElementById('portal-scroll-pane');
+
+    const ancestors = [];
+    let cur = el.parentElement;
+    while (cur && cur !== document.documentElement) {
+      const cs = getComputedStyle(cur);
+      const maxY = cur.scrollHeight - cur.clientHeight;
+      if (maxY > 4 && /(auto|scroll|overlay)/.test(cs.overflowY)) {
+        ancestors.push({ node: cur, maxY, id: cur.id || cur.className || cur.tagName });
+      }
+      cur = cur.parentElement;
+    }
+
+    const docMaxY = d ? Math.max(0, d.scrollHeight - window.innerHeight) : 0;
+
+    const perform = () => {
+      if (pane) {
+        const pMax = pane.scrollHeight - pane.clientHeight;
+        if (pMax < 250 && (docMaxY > 250 || ancestors.some(a => a.maxY > 250))) {
+          scrollNodeTo(pane, 0);
+        }
+      }
+
+      let movedBy = 'none';
+      const bestAncestor = ancestors.sort((a, b) => b.maxY - a.maxY)[0];
+
+      if (bestAncestor && bestAncestor.maxY >= docMaxY * 0.6) {
+        const aRect = bestAncestor.node.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        const nextTop = Math.min(bestAncestor.maxY, Math.max(0, bestAncestor.node.scrollTop + (eRect.top - aRect.top) - offset));
+        scrollNodeTo(bestAncestor.node, nextTop);
+        movedBy = 'ancestor:' + bestAncestor.id;
+      }
+
+      const afterAncRect = el.getBoundingClientRect();
+      if (docMaxY > 4 && (movedBy === 'none' || afterAncRect.top > offset + 24)) {
+        const curY = window.scrollY || (d ? d.scrollTop : 0) || 0;
+        const nextY = Math.min(docMaxY, Math.max(0, curY + afterAncRect.top - offset));
+        scrollNodeTo(d, nextY);
+        movedBy = movedBy === 'none' ? 'HTML_FALLBACK' : movedBy + '+HTML_FALLBACK';
+      }
+
+      if (el.getBoundingClientRect().top > offset + 120) {
+        el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        movedBy += '+scrollIntoView';
+      }
+
+      window.__lastNavJump = {
+        width: window.innerWidth,
+        targetId,
+        movedBy,
+        docMaxY,
+        paneMaxY: pane ? (pane.scrollHeight - pane.clientHeight) : null,
+        scrollY: window.scrollY,
+        elTopAfter: Math.round(el.getBoundingClientRect().top)
+      };
+    };
+
+    perform();
+    requestAnimationFrame(perform);
+
+    document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+
+    window.__portalJumpTimer = setTimeout(() => { window.__portalJumping = false; }, 450);
+  }, true);
+})();
+
 /* FARESTIR_NAV_SCROLL_SPY_V1 */
 (function () {
   if (window.__farestirNavScrollSpyV3) return;
