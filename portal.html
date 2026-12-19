@@ -3458,6 +3458,35 @@ function syncPortalSidebar(){}
   });
   window.addEventListener('pageshow', clearHeaderAndResetScroll);
   setTimeout(clearHeaderAndResetScroll, 100);
+
+  // Vertically center the auth card in the space between header and footer
+  const centerAuthVertically = () => {
+    const title = document.getElementById('auth-title');
+    if (!title || title.offsetParent === null) return;
+    const card = title.parentElement;
+    const wrap = card && card.parentElement;
+    if (!card || !wrap || wrap === document.body) return;
+
+    const header = document.querySelector('header');
+    const footer = document.querySelector('footer');
+    const headerH = header ? header.getBoundingClientRect().height : 0;
+    const footerH = footer ? footer.getBoundingClientRect().height : 0;
+    const availH = Math.max(0, window.innerHeight - headerH - footerH);
+
+    wrap.style.setProperty('display', 'flex', 'important');
+    wrap.style.setProperty('align-items', 'center', 'important');
+    wrap.style.setProperty('justify-content', 'center', 'important');
+    wrap.style.setProperty('min-height', availH + 'px', 'important');
+    wrap.style.setProperty('padding-top', '12px', 'important');
+    wrap.style.setProperty('padding-bottom', '12px', 'important');
+    wrap.style.setProperty('box-sizing', 'border-box', 'important');
+
+    card.style.setProperty('margin', '0 auto', 'important');
+    card.style.setProperty('transform', 'none', 'important');
+  };
+  window.addEventListener('resize', centerAuthVertically);
+  setTimeout(centerAuthVertically, 120);
+  setTimeout(centerAuthVertically, 500);
 </script>
 
 <script>
