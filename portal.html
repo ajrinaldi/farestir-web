@@ -3384,7 +3384,9 @@ function syncPortalSidebar(){}
     if (!card) return;
     card.style.setProperty('max-width', '440px', 'important');
     card.style.setProperty('width', 'calc(100% - 32px)', 'important');
-    card.style.setProperty('margin', '32px auto', 'important');
+    card.style.setProperty('margin', '12px auto 80px', 'important');
+    card.style.setProperty('padding', '20px 24px', 'important');
+    if (card.parentElement) card.parentElement.style.setProperty('padding-top', '8px', 'important');
     card.style.setProperty('box-sizing', 'border-box', 'important');
     card.style.setProperty('border-radius', '12px', 'important');
   };
