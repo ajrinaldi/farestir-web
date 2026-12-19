@@ -3345,6 +3345,31 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     return document.scrollingElement || document.documentElement;
   }
 
+  function isDoc(n) {
+    const d = docScroller();
+    return !n || n === window || n === document || n === d || n === document.documentElement || n === document.body;
+  }
+
+  function getHeaderOffset(el) {
+    const header = document.querySelector('header, .topbar, .site-header, nav.navbar, .portal-header');
+    const h = header ? header.getBoundingClientRect().height : 64;
+    const sm = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    return Math.max(h + 16, sm);
+  }
+
+  function scrollNodeTo(n, top) {
+    if (isDoc(n)) {
+      window.scrollTo({ top, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = top;
+      document.body.scrollTop = top;
+      return;
+    }
+    const prevBehavior = n.style.scrollBehavior;
+    n.style.scrollBehavior = 'auto';
+    n.scrollTop = top;
+    n.style.scrollBehavior = prevBehavior;
+  }
+
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('.portal-nav-btn[data-target]');
     if (!btn) return;
@@ -3352,77 +3377,79 @@ function syncPortalSidebar(){const d=document.getElementById('dashboard-section'
     const el = targetId ? document.getElementById(targetId) : null;
     if (!el) return;
 
-    const header = document.querySelector('header, .topbar, .site-header, nav.navbar');
-    const headerH = header ? header.getBoundingClientRect().height : 64;
-    const csEl = getComputedStyle(el);
-    const marginTop = Math.max(parseFloat(csEl.scrollMarginTop) || 0, headerH + 16);
-
     e.preventDefault();
     e.stopImmediatePropagation();
 
     window.__portalJumping = true;
     clearTimeout(window.__portalJumpTimer);
 
-    const pane = document.getElementById('portal-scroll-pane');
+    const offset = getHeaderOffset(el);
     const d = docScroller();
+    const pane = document.getElementById('portal-scroll-pane');
 
-    const runJump = () => {
-      const paneMax = pane ? Math.max(0, pane.scrollHeight - pane.clientHeight) : 0;
-      const docMax = d ? Math.max(0, d.scrollHeight - window.innerHeight) : 0;
+    // Collect ancestors that can actually scroll vertically
+    const ancestors = [];
+    let cur = el.parentElement;
+    while (cur && cur !== document.documentElement) {
+      const cs = getComputedStyle(cur);
+      const maxY = cur.scrollHeight - cur.clientHeight;
+      if (maxY > 4 && /(auto|scroll|overlay)/.test(cs.overflowY)) {
+        ancestors.push({ node: cur, maxY, id: cur.id || cur.className || cur.tagName });
+      }
+      cur = cur.parentElement;
+    }
 
-      if (pane && paneMax < 250 && docMax > paneMax + 250) {
-        pane.scrollTop = 0;
-        const rect = el.getBoundingClientRect();
-        const curY = window.scrollY || d.scrollTop || 0;
-        const targetY = Math.min(docMax, Math.max(0, curY + rect.top - marginTop));
-        window.scrollTo({ top: targetY, behavior: 'auto' });
-        window.__lastNavJump = {
-          width: window.innerWidth,
-          targetId,
-          paneId: 'HTML_FALLBACK',
-          paneMax,
-          docMax,
-          targetY,
-          after: window.scrollY || d.scrollTop || 0,
-          elTopAfter: Math.round(el.getBoundingClientRect().top)
-        };
-        return;
+    const docMaxY = d ? Math.max(0, d.scrollHeight - window.innerHeight) : 0;
+
+    const perform = () => {
+      // Reset tiny clamped pane if a taller scroller exists
+      if (pane) {
+        const pMax = pane.scrollHeight - pane.clientHeight;
+        if (pMax < 250 && (docMaxY > 250 || ancestors.some(a => a.maxY > 250))) {
+          scrollNodeTo(pane, 0);
+        }
       }
 
-      const active = (pane && paneMax >= 250) ? pane : d;
-      const isDoc = active === d || active === document.documentElement || active === document.body;
-      const curTop = isDoc ? (window.scrollY || d.scrollTop || 0) : active.scrollTop;
-      const maxTop = isDoc ? docMax : paneMax;
-      const rect = el.getBoundingClientRect();
-      const paneTop = isDoc ? 0 : active.getBoundingClientRect().top;
-      const rawTop = curTop + (rect.top - paneTop) - marginTop;
-      const nextTop = Math.min(maxTop, Math.max(0, rawTop));
+      let movedBy = 'none';
+      const bestAncestor = ancestors.sort((a, b) => b.maxY - a.maxY)[0];
 
-      if (isDoc) {
-        window.scrollTo({ top: nextTop, behavior: 'auto' });
-      } else {
-        const prev = active.style.scrollBehavior;
-        active.style.scrollBehavior = 'auto';
-        active.scrollTop = nextTop;
-        active.style.scrollBehavior = prev;
+      if (bestAncestor && bestAncestor.maxY >= docMaxY * 0.6) {
+        const aRect = bestAncestor.node.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        const nextTop = Math.min(bestAncestor.maxY, Math.max(0, bestAncestor.node.scrollTop + (eRect.top - aRect.top) - offset));
+        scrollNodeTo(bestAncestor.node, nextTop);
+        movedBy = 'ancestor:' + bestAncestor.id;
+      }
+
+      // Also scroll document if target is still below the header
+      const afterAncRect = el.getBoundingClientRect();
+      if (docMaxY > 4 && (movedBy === 'none' || afterAncRect.top > offset + 24)) {
+        const curY = window.scrollY || (d ? d.scrollTop : 0) || 0;
+        const nextY = Math.min(docMaxY, Math.max(0, curY + afterAncRect.top - offset));
+        scrollNodeTo(d, nextY);
+        movedBy = movedBy === 'none' ? 'HTML_FALLBACK' : movedBy + '+HTML_FALLBACK';
+      }
+
+      // Last-resort native jump if still stuck
+      if (el.getBoundingClientRect().top > offset + 120) {
+        el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        movedBy += '+scrollIntoView';
       }
 
       window.__lastNavJump = {
         width: window.innerWidth,
         targetId,
-        paneId: active.id || active.className || active.tagName,
-        isDoc,
-        paneMax,
-        docMax,
-        rawTop,
-        nextTop,
-        after: isDoc ? (window.scrollY || d.scrollTop || 0) : active.scrollTop,
+        movedBy,
+        docMaxY,
+        paneMaxY: pane ? (pane.scrollHeight - pane.clientHeight) : null,
+        ancestors: ancestors.map(a => ({ id: a.id, maxY: a.maxY })),
+        scrollY: window.scrollY,
         elTopAfter: Math.round(el.getBoundingClientRect().top)
       };
     };
 
-    runJump();
-    requestAnimationFrame(runJump);
+    perform();
+    requestAnimationFrame(perform);
 
     document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
     btn.classList.add('is-active');
