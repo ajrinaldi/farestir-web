@@ -3433,6 +3433,31 @@ function syncPortalSidebar(){}
   document.addEventListener('DOMContentLoaded', fitAuth);
   setTimeout(fitAuth, 250);
 })();
+
+  // Keep Sign In card clear of the sticky header after logout
+  const clearHeaderAndResetScroll = () => {
+    const title = document.getElementById('auth-title');
+    if (!title || title.offsetParent === null) return;
+    const header = document.querySelector('header');
+    const headerH = header ? header.getBoundingClientRect().height : 72;
+    const card = title.parentElement;
+    if (card && card.parentElement) {
+      card.parentElement.style.setProperty('padding-top', (headerH + 16) + 'px', 'important');
+      card.parentElement.style.setProperty('scroll-margin-top', (headerH + 16) + 'px', 'important');
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+  document.addEventListener('click', (e) => {
+    if (e.target && /sign out/i.test(e.target.textContent || '')) {
+      setTimeout(clearHeaderAndResetScroll, 50);
+      setTimeout(clearHeaderAndResetScroll, 250);
+      setTimeout(clearHeaderAndResetScroll, 600);
+    }
+  });
+  window.addEventListener('pageshow', clearHeaderAndResetScroll);
+  setTimeout(clearHeaderAndResetScroll, 100);
 </script>
 
 <script>
