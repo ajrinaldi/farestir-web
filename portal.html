@@ -819,6 +819,22 @@ header, .topbar, .site-header, nav.navbar {
     scroll-margin-top: 136px !important;
   }
 }
+
+/* FARESTIR_CENTER_BOTTOM_SETTLE_V7 */
+html, body, .portal-shell, .portal-layout, #portal-scroll-pane, .portal-main, #account-section {
+  overflow-anchor: none !important;
+}
+#portal-scroll-pane, .portal-main {
+  padding-bottom: 6.5rem !important;
+}
+@media (min-width: 769px) {
+  footer {
+    position: static !important;
+    clear: both !important;
+    width: 100% !important;
+    margin-top: 2rem !important;
+  }
+}
 </style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
       <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your
         restaurant and publish daily specials.</p>
@@ -2970,6 +2986,7 @@ header, .topbar, .site-header, nav.navbar {
 function syncPortalSidebar(){const d=document.getElementById('dashboard-section'),sb=document.getElementById('portal-sidebar');if(d&&sb)sb.style.display=d.classList.contains('hidden')?'none':'';}setInterval(syncPortalSidebar,300);document.addEventListener('DOMContentLoaded',syncPortalSidebar);
 
     function syncActiveSidebarTab() {
+      if (window.__portalJumping) return;
       const pane = document.getElementById('portal-scroll-pane');
       const isPaneScroll = pane && pane.scrollHeight > pane.clientHeight + 5;
       const paneRect = isPaneScroll ? pane.getBoundingClientRect() : { top: 0, height: window.innerHeight };
