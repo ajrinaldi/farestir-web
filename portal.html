@@ -946,7 +946,8 @@ footer {
 }
 
 
-/* FARESTIR_LOCKED_FOOTER_SHELL_V2 */
+
+/* FARESTIR_LOCKED_FOOTER_SHELL_V3 */
 @media (min-width: 821px) {
   html, body {
     height: 100vh !important;
@@ -989,17 +990,27 @@ footer {
     padding-left: 0 !important;
     box-sizing: border-box !important;
   }
-  #portal-scroll-pane, .portal-main, #dashboard-section {
-    margin-left: 252px !important;
-    margin-right: 1.25rem !important;
+  #portal-scroll-pane, .portal-main {
+    margin-left: 228px !important;
+    width: calc(100% - 228px) !important;
+    max-width: none !important;
     height: calc(100vh - var(--portal-header-h, 76px) - var(--portal-footer-h, 58px)) !important;
     max-height: none !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
-    padding-top: 1rem !important;
-    padding-bottom: 2rem !important;
+    padding: 1.25rem 1.75rem 2.25rem !important;
     -webkit-overflow-scrolling: touch !important;
+  }
+  #portal-scroll-pane #dashboard-section,
+  .portal-main #dashboard-section {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
   }
 }
 </style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
