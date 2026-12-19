@@ -354,6 +354,40 @@
       border: 1px solid #e2e8f0;
       box-shadow: 0 2px 6px rgba(24, 43, 73, 0.06);
     }
+
+    /* App shell: frozen header + frozen sidebar + independently scrolling main pane */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+    header, .topbar, .site-header, nav.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+    .portal-shell, .portal-layout {
+      display: flex;
+      height: calc(100vh - var(--portal-header-h, 64px));
+      min-height: 0;
+      overflow: hidden;
+    }
+    #portal-sidebar.portal-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100%;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    #portal-scroll-pane {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 3rem;
+    }
+
   </style>
 </head>
 
@@ -389,7 +423,8 @@
       <button type="button" class="portal-nav-btn" data-target="published-specials-section" onclick="selectPortalSection(this)"><span>📋</span><span class="portal-nav-label">Published Specials &amp; Coupons</span></button>
       <button type="button" class="portal-nav-btn" data-target="account-settings-section" onclick="selectPortalSection(this)"><span>⚙️</span><span class="portal-nav-label">Account Settings</span></button>
     </aside>
-    <div class="portal-main">
+    <main id="portal-scroll-pane" tabindex="0">
+<div class="portal-main">
 
 
   <div class="container">
@@ -2477,7 +2512,9 @@
     </div>
   </div>
 
-  <footer>
+  
+    </main>
+    <footer>
     <div>
       <a href="terms.html" style="color:#e69d35;">Terms of Use</a> ·
       <a href="privacy.html" style="color:#e69d35;">Privacy Policy</a> ·
@@ -2524,21 +2561,29 @@
 function syncPortalSidebar(){const d=document.getElementById('dashboard-section'),sb=document.getElementById('portal-sidebar');if(d&&sb)sb.style.display=d.classList.contains('hidden')?'none':'';}setInterval(syncPortalSidebar,300);document.addEventListener('DOMContentLoaded',syncPortalSidebar);
 
     function syncActiveSidebarTab() {
+      const pane = document.getElementById('portal-scroll-pane') || window;
+      const paneTop = pane === window ? 0 : pane.getBoundingClientRect().top;
       const btns = Array.from(document.querySelectorAll('.portal-nav-btn'));
       if (!btns.length) return;
       let current = btns[0];
-      const scrollY = window.scrollY + 140;
       for (const btn of btns) {
         const el = document.getElementById(btn.dataset.target);
-        if (el && el.offsetParent !== null && el.getBoundingClientRect().top <= 160) {
-          current = btn;
+        if (el && el.offsetParent !== null) {
+          const relTop = el.getBoundingClientRect().top - paneTop;
+          if (relTop <= 140) current = btn;
         }
       }
       btns.forEach(b => b.classList.toggle('is-active', b === current));
     }
-    window.addEventListener('scroll', syncActiveSidebarTab, { passive: true });
-    document.addEventListener('DOMContentLoaded', () => setTimeout(syncActiveSidebarTab, 350));
-
+    function bindPortalScrollSpy() {
+      const pane = document.getElementById('portal-scroll-pane');
+      const target = pane || window;
+      target.removeEventListener('scroll', syncActiveSidebarTab);
+      target.addEventListener('scroll', syncActiveSidebarTab, { passive: true });
+      window.addEventListener('scroll', syncActiveSidebarTab, { passive: true });
+      setTimeout(syncActiveSidebarTab, 350);
+    }
+    document.addEventListener('DOMContentLoaded', bindPortalScrollSpy);
 </script>
 </body>
 
