@@ -3474,14 +3474,14 @@ function syncPortalSidebar(){}
     const availH = Math.max(0, window.innerHeight - headerH - footerH);
 
     wrap.style.setProperty('display', 'flex', 'important');
-    wrap.style.setProperty('align-items', 'center', 'important');
+    wrap.style.setProperty('align-items', 'flex-start', 'important');
     wrap.style.setProperty('justify-content', 'center', 'important');
     wrap.style.setProperty('min-height', availH + 'px', 'important');
-    wrap.style.setProperty('padding-top', '4px', 'important');
-    wrap.style.setProperty('padding-bottom', '20px', 'important');
+    wrap.style.setProperty('padding-top', '24px', 'important');
+    wrap.style.setProperty('padding-bottom', '36px', 'important');
     wrap.style.setProperty('box-sizing', 'border-box', 'important');
 
-    card.style.setProperty('margin', '0 auto 18px', 'important');
+    card.style.setProperty('margin', '0 auto', 'important');
     card.style.setProperty('transform', 'none', 'important');
   };
   window.addEventListener('resize', centerAuthVertically);
