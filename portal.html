@@ -1671,7 +1671,10 @@ footer {
 
     async function handleAuth(mode) {
       const pwHint = document.getElementById('pwHint');
-      if (pwHint) pwHint.style.display = mode === 'signup' ? 'block' : 'none';
+      if (pwHint) {
+        pwHint.style.display = mode === 'signup' ? 'block' : 'none';
+        pwHint.style.color = 'rgba(226,232,240,0.85)';
+      }
       const authStatus = document.getElementById('auth-status');
       const setAuthStatus = (msg, type = 'error') => {
         if (authStatus) {
@@ -1752,10 +1755,14 @@ footer {
           }
         }
         const rawMsg = res.error.message || 'Authentication failed.';
-        const friendlyMsg = /weak password|at least one character of each|should be at least 8/i.test(rawMsg)
-          ? 'Passwords must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a symbol.'
-          : rawMsg;
-        return setAuthStatus(friendlyMsg, 'error');
+        if (/weak password|at least one character of each|should be at least 8/i.test(rawMsg)) {
+          if (pwHint) {
+            pwHint.style.display = 'block';
+            pwHint.style.color = '#f87171';
+          }
+          return setAuthStatus('', 'error');
+        }
+        return setAuthStatus(rawMsg, 'error');
       }
 
       if (mode === 'signin') {
