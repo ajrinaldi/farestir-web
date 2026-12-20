@@ -1751,7 +1751,11 @@ footer {
             console.warn('login-guard record_failure skipped:', e);
           }
         }
-        return setAuthStatus(res.error.message, 'error');
+        const rawMsg = res.error.message || 'Authentication failed.';
+        const friendlyMsg = /weak password|at least one character of each|should be at least 8/i.test(rawMsg)
+          ? 'Please use at least 8 characters with uppercase, lowercase, a number, and a symbol.'
+          : rawMsg;
+        return setAuthStatus(friendlyMsg, 'error');
       }
 
       if (mode === 'signin') {
