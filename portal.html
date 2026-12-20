@@ -1623,7 +1623,7 @@ footer {
         captchaToken
       });
       if (window.turnstile) turnstile.reset();
-      if (error) return setSpStatus(error.message, true);
+      if (error) return showAlert(error.message, 'error');
       showAlert(`Password reset link sent to ${email}! Check your inbox (and spam folder).`);
     }
 
@@ -1695,6 +1695,25 @@ footer {
         return showAlert('Please complete the human verification check first.', 'warning');
       }
 
+      const guardUrl = `${SUPABASE_URL}/functions/v1/login-guard`;
+      if (mode === 'signin') {
+        try {
+          const checkRes = await fetch(guardUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY },
+            body: JSON.stringify({ action: 'check', email })
+          });
+          if (checkRes.status === 429) {
+            const guardData = await checkRes.json().catch(() => ({}));
+            if (window.turnstile) turnstile.reset();
+            const waitSec = guardData.retryAfterSec || 900;
+            return setAuthStatus(`Too many failed sign-in attempts. Try again in ${waitSec}s.`, 'warning');
+          }
+        } catch (e) {
+          console.warn('login-guard check skipped:', e);
+        }
+      }
+
       const res = mode === 'signup'
         ? await sb.auth.signUp({
           email,
@@ -1712,7 +1731,33 @@ footer {
         });
 
       if (window.turnstile) turnstile.reset();
-      if (res.error) return setAuthStatus(res.error.message, 'error');
+      if (res.error) {
+        if (mode === 'signin') {
+          try {
+            const failRes = await fetch(guardUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY },
+              body: JSON.stringify({ action: 'record_failure', email })
+            });
+            const failData = await failRes.json().catch(() => ({}));
+            if (failData.locked) {
+              const waitSec = failData.retryAfterSec || 900;
+              return setAuthStatus(`Too many failed sign-in attempts. Try again in ${waitSec}s.`, 'warning');
+            }
+          } catch (e) {
+            console.warn('login-guard record_failure skipped:', e);
+          }
+        }
+        return setAuthStatus(res.error.message, 'error');
+      }
+
+      if (mode === 'signin') {
+        fetch(guardUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY },
+          body: JSON.stringify({ action: 'record_success', email })
+        }).catch(() => {});
+      }
       if (mode === 'signup' && !res.data.session) {
         if (res.data?.user?.identities?.length === 0) {
           return setAuthStatus('An account with this email already exists. Please click Sign In or Forgot password.', 'warning');
