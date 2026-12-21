@@ -1137,7 +1137,7 @@ footer {
           <span style="font-size:0.88rem; color:#475569;">Don't see your restaurant listed?</span>
           <button type="button" id="openAddRestaurantBtn"
             style="background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:0.55rem 0.95rem; font-weight:600; cursor:pointer; font-size:0.88rem;">
-            + Request to Add Restaurant
+            + Create Restaurant
           </button>
         </div>
       </div>
@@ -3588,6 +3588,12 @@ function syncPortalSidebar(){}
 
   if (openClaimBtn) {
     openClaimBtn.textContent = '+ Create Restaurant';
+    const obs = new MutationObserver(() => {
+      if (openClaimBtn.textContent.trim() === '+ Request to Add Restaurant') {
+        openClaimBtn.textContent = '+ Create Restaurant';
+      }
+    });
+    obs.observe(openClaimBtn, { childList: true, characterData: true, subtree: true });
   }
 
   const openModal = () => {
