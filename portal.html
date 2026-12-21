@@ -3765,13 +3765,35 @@ function syncPortalSidebar(){}
     }) || null;
   };
 
+  let syncing = false;
+  let rafId = 0;
+
   const syncCreateButton = () => {
-    const chk = findClaimCheckbox();
-    const allowed = chk ? Boolean(chk.checked) : false;
-    createBtn.disabled = !allowed;
-    createBtn.setAttribute('aria-disabled', String(!allowed));
-    createBtn.style.opacity = allowed ? '1' : '0.45';
-    createBtn.style.cursor = allowed ? 'pointer' : 'not-allowed';
+    if (syncing) return;
+    syncing = true;
+    try {
+      const chk = findClaimCheckbox();
+      const allowed = chk ? Boolean(chk.checked) : false;
+      const nextDisabled = !allowed;
+      const nextOpacity = allowed ? '1' : '0.45';
+      const nextCursor = allowed ? 'pointer' : 'not-allowed';
+      if (createBtn.disabled !== nextDisabled) createBtn.disabled = nextDisabled;
+      if (createBtn.getAttribute('aria-disabled') !== String(nextDisabled)) {
+        createBtn.setAttribute('aria-disabled', String(nextDisabled));
+      }
+      if (createBtn.style.opacity !== nextOpacity) createBtn.style.opacity = nextOpacity;
+      if (createBtn.style.cursor !== nextCursor) createBtn.style.cursor = nextCursor;
+    } finally {
+      syncing = false;
+    }
+  };
+
+  const scheduleSync = () => {
+    if (syncing || rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      syncCreateButton();
+    });
   };
 
   createBtn.addEventListener('click', (e) => {
@@ -3782,13 +3804,14 @@ function syncPortalSidebar(){}
   }, true);
 
   document.addEventListener('change', (e) => {
-    if (e.target && e.target.matches('input[type="checkbox"]')) {
-      syncCreateButton();
+    if (e.target && e.target.matches && e.target.matches('input[type="checkbox"]')) {
+      scheduleSync();
     }
   }, true);
 
-  const obs = new MutationObserver(() => syncCreateButton());
-  obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['checked', 'disabled'] });
+  const claimContainer = createBtn.closest('#claim-card, section, div') || document.body;
+  const obs = new MutationObserver(() => scheduleSync());
+  obs.observe(claimContainer, { childList: true, subtree: true });
 
   syncCreateButton();
 })();
