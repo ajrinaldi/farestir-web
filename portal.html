@@ -3911,19 +3911,37 @@ function syncPortalSidebar(){}
     }) || null;
   };
 
-  const ensureClearButton = () => {
-    const createBtn = getCreateBtn();
-    if (!createBtn || document.getElementById('clearRestaurantSelectionBtn')) return;
-    const parent = createBtn.parentElement;
-    if (!parent) return;
+  const findSelectionWindowAnchor = () => {
+    const radio = document.querySelector('input[type="radio"]');
+    const listBox = radio?.closest('[role="listbox"], [role="radiogroup"], ul, table, .restaurant-list') || radio?.parentElement;
+    if (listBox && listBox.parentElement) {
+      return { parent: listBox.parentElement, before: listBox.nextElementSibling };
+    }
+    const counter = Array.from(document.querySelectorAll('div, p, span')).find((el) =>
+      /showing \d+ of \d+ available restaurants/i.test((el.textContent || '').trim())
+    );
+    if (counter && counter.parentElement) {
+      return { parent: counter.parentElement, before: counter.nextElementSibling };
+    }
+    return null;
+  };
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'clearRestaurantSelectionBtn';
-    btn.textContent = 'Clear Selection';
-    btn.style.cssText = 'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.55rem 0.85rem;font-weight:600;cursor:pointer;font-size:0.88rem;display:none;';
-    parent.insertBefore(btn, createBtn);
-    btn.addEventListener('click', () => deselectRestaurant());
+  const ensureClearButton = () => {
+    const anchor = findSelectionWindowAnchor();
+    if (!anchor) return;
+
+    let btn = document.getElementById('clearRestaurantSelectionBtn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'clearRestaurantSelectionBtn';
+      btn.textContent = 'Clear Selection';
+      btn.style.cssText = 'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.4rem 0.75rem;font-weight:600;cursor:pointer;font-size:0.84rem;margin:0.4rem 0 0.65rem;display:none;';
+      btn.addEventListener('click', () => deselectRestaurant());
+    }
+    if (btn.parentElement !== anchor.parent || btn.nextElementSibling !== anchor.before) {
+      anchor.parent.insertBefore(btn, anchor.before);
+    }
   };
 
   const getCheckedRadio = () => document.querySelector('input[type="radio"]:checked');
