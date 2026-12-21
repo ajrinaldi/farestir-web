@@ -64,6 +64,7 @@
       <div class="stat-card"><div class="label">Specials</div><div class="val" id="statSpecials">—</div></div>
       <div class="stat-card"><div class="label">Pending Photos</div><div class="val" id="statPhotos" style="color:var(--accent);">—</div></div>
       <div class="stat-card"><div class="label">Claim Requests</div><div class="val" id="statClaims">—</div></div>
+      <div class="stat-card"><div class="label">Pending Restaurants</div><div class="val" id="statPendingRest" style="color:var(--accent);">—</div></div>
       <div class="stat-card"><div class="label">Portal Accounts</div><div class="val" id="statUsers">—</div></div>
     </div>
     <div class="toolbar">
@@ -72,6 +73,7 @@
         <button class="tab" onclick="switchTab('specials',this)">Specials</button>
         <button class="tab" onclick="switchTab('photos',this)">Pending Photos</button>
         <button class="tab" onclick="switchTab('claims',this)">Claims</button>
+        <button class="tab" onclick="switchTab('pending_restaurants',this)">Pending Restaurants</button>
         <button class="tab" onclick="switchTab('users',this)">Account Owners</button>
       </div>
       <input id="searchInput" class="search" type="search" placeholder="Filter table..." oninput="renderTable()" />
@@ -121,11 +123,13 @@
     const rMap = Object.fromEntries((r1.data || []).map(r => [r.id, r.name]));
     const enrichedClaims = (r3.data || []).map(c => ({ restaurant_name: rMap[c.restaurant_id] || "", ...c }));
     const pendingPhotos = (r2.data || []).filter(s => s.image_status === "pending" && s.pending_image_url);
-    store = { restaurants: r1.data || [], specials: r2.data || [], photos: pendingPhotos, claims: enrichedClaims, users: r4.data || [] };
+    const pendingRestaurants = (r1.data || []).filter(r => !r.is_verified || (r.verification_status || "").toLowerCase() === "pending");
+    store = { restaurants: r1.data || [], pending_restaurants: pendingRestaurants, specials: r2.data || [], photos: pendingPhotos, claims: enrichedClaims, users: r4.data || [] };
     document.getElementById("statRestaurants").textContent = store.restaurants.length;
     document.getElementById("statSpecials").textContent = store.specials.length;
     document.getElementById("statPhotos").textContent = store.photos.length;
     document.getElementById("statClaims").textContent = store.claims.length;
+    document.getElementById("statPendingRest").textContent = store.pending_restaurants.length;
     document.getElementById("statUsers").textContent = store.users.length;
     renderTable();
   }
@@ -206,6 +210,21 @@
     }
     await loadAllData();
   }
+
+  async function approveRestaurant(restaurantId, ownerId) {
+    if (!restaurantId) return;
+    const payload = { is_verified: true, verification_status: "verified" };
+    if (ownerId) { payload.owner_id = ownerId; payload.owner_user_id = ownerId; }
+    const { error } = await sb.from("restaurants").update(payload).eq("id", restaurantId);
+    if (error) { document.getElementById("statusMsg").textContent = "Approve restaurant failed: " + error.message; return; }
+    await loadAllData();
+  }
+  async function rejectRestaurant(restaurantId) {
+    if (!restaurantId) return;
+    const { error } = await sb.from("restaurants").update({ is_verified: false, verification_status: "rejected" }).eq("id", restaurantId);
+    if (error) { document.getElementById("statusMsg").textContent = "Reject restaurant failed: " + error.message; return; }
+    await loadAllData();
+  }
   function switchTab(tab, btn) { currentTab = tab; document.getElementById("searchInput").value = ""; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
   function renderTable() {
@@ -247,6 +266,23 @@
                 ? `<button class="approve" onclick="unlockAccount('${esc(claimUserId)}')">Unlock Account</button>`
                 : `<span style="color:var(--muted);font-size:.8rem;">${esc(r.status)}</span>`
             }
+          </td>
+        </tr>`;
+      }).join("");
+      return;
+    }
+    if (currentTab === "pending_restaurants") {
+      thead.innerHTML = "<tr><th>Restaurant</th><th>Location</th><th>Status</th><th>Owner ID</th><th>Actions</th></tr>";
+      tbody.innerHTML = rows.map(r => {
+        const ownerId = r.owner_user_id || r.owner_id || "";
+        return `<tr>
+          <td><strong>${esc(r.name || "")}</strong><div style="color:var(--muted);font-size:.8rem;">${esc(r.phone || "")}</div></td>
+          <td>${esc([r.address, r.city, r.state].filter(Boolean).join(", "))}</td>
+          <td>${esc(r.verification_status || (r.is_verified ? "verified" : "pending"))}</td>
+          <td style="color:var(--muted);font-size:.8rem;">${esc(ownerId || "—")}</td>
+          <td style="white-space:nowrap;">
+            <button class="approve" onclick="approveRestaurant('${esc(r.id)}', '${esc(ownerId)}')">Approve</button>
+            <button class="reject" style="margin-left:6px;" onclick="rejectRestaurant('${esc(r.id)}')">Reject</button>
           </td>
         </tr>`;
       }).join("");

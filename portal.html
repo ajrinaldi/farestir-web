@@ -3567,93 +3567,147 @@ function syncPortalSidebar(){}
 })();
 </script>
 
-<!-- REQUEST TO ADD RESTAURANT MODAL -->
-<div id="addRestaurantModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#fff;border-radius:12px;max-width:460px;width:100%;padding:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
-    <h3 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Request to Add a Restaurant</h3>
-    <p style="margin:0 0 16px;font-size:13px;color:#475569;">
-      Submit the basics below. Once approved, this restaurant will automatically appear in your portal so you can add hours, amenities, and specials.
-    </p>
-    <form id="addRestaurantForm" style="display:grid;gap:10px;">
-      <input id="reqName" type="text" placeholder="Restaurant Name *" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-      <input id="reqAddress" type="text" placeholder="Street Address *" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
-        <input id="reqCity" type="text" placeholder="City *" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-        <input id="reqState" type="text" placeholder="State (NC) *" maxlength="2" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;text-transform:uppercase;">
-      </div>
-      <input id="reqPhone" type="tel" placeholder="Phone Number *" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-      <input id="reqWebsite" type="url" placeholder="Website URL (optional)" style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-      <p id="reqFeedback" style="margin:0;font-size:13px;display:none;"></p>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">
-        <button type="button" id="cancelAddRestaurantBtn" style="background:#f1f5f9;color:#334155;border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;">Cancel</button>
-        <button type="submit" id="submitAddRestaurantBtn" style="background:#1d4ed8;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;">Submit for Approval</button>
-      </div>
-    </form>
-  </div>
-</div>
 
 <script>
 (() => {
-  const reqModal = document.getElementById('addRestaurantModal');
-  const reqForm = document.getElementById('addRestaurantForm');
-  const reqFeedback = document.getElementById('reqFeedback');
-  const openBtn = document.getElementById('openAddRestaurantBtn');
-  const cancelBtn = document.getElementById('cancelAddRestaurantBtn');
-  if (!reqModal || !reqForm || !openBtn) return;
+  const authCard = document.getElementById('auth-section');
+  const authForm = document.getElementById('auth-form');
+  const claimCard = document.getElementById('claim-card');
+  const modal = document.getElementById('addRestaurantModal');
+  const form = document.getElementById('addRestaurantForm');
+  const feedback = document.getElementById('reqFeedback');
+  const openClaimBtn = document.getElementById('openAddRestaurantBtn');
+  if (!modal || !form || !feedback) return;
 
-  openBtn.addEventListener('click', () => {
-    reqFeedback.style.display = 'none';
-    reqModal.style.display = 'flex';
-  });
-  cancelBtn.addEventListener('click', () => {
-    reqModal.style.display = 'none';
+  if (authForm && !document.getElementById('openAddRestaurantAuthBtn')) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid rgba(230,157,53,0.35);display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;';
+    wrap.innerHTML = '<span style="font-size:0.82rem;color:#e2e8f0;">New restaurant?</span><button type="button" id="openAddRestaurantAuthBtn" style="background:#1d4ed8;color:#fff;padding:0.45rem 0.75rem;font-size:0.82rem;">Create Restaurant</button>';
+    authForm.appendChild(wrap);
+  }
+
+  if (openClaimBtn) {
+    openClaimBtn.textContent = '+ Create Restaurant';
+  }
+
+  const openModal = () => {
+    feedback.style.display = 'none';
+    modal.style.display = 'flex';
+  };
+
+  document.getElementById('openAddRestaurantAuthBtn')?.addEventListener('click', openModal);
+  openClaimBtn?.addEventListener('click', openModal);
+
+  const freshForm = form.cloneNode(true);
+  form.parentNode.replaceChild(freshForm, form);
+
+  document.getElementById('cancelAddRestaurantBtn')?.addEventListener('click', () => {
+    modal.style.display = 'none';
   });
 
-  reqForm.addEventListener('submit', async (e) => {
+  freshForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const fb = document.getElementById('reqFeedback');
     const btn = document.getElementById('submitAddRestaurantBtn');
     btn.disabled = true;
     btn.textContent = 'Submitting...';
 
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) {
-      reqFeedback.style.display = 'block';
-      reqFeedback.style.color = '#dc2626';
-      reqFeedback.textContent = 'Please sign in first to submit a restaurant.';
+    const name = document.getElementById('reqName').value.trim();
+    const address = document.getElementById('reqAddress').value.trim();
+    const city = document.getElementById('reqCity').value.trim();
+    const state = document.getElementById('reqState').value.trim().toUpperCase();
+    const phone = document.getElementById('reqPhone').value.trim();
+    const website = document.getElementById('reqWebsite').value.trim() || null;
+
+    const { data: { session } } = await sb.auth.getSession();
+    const user = session?.user || (await sb.auth.getUser()).data?.user || null;
+
+    const { data: created, error: restErr } = await sb
+      .from('restaurants')
+      .insert([{
+        name,
+        address,
+        city,
+        state,
+        phone,
+        website,
+        website_url: website,
+        owner_id: user ? user.id : null,
+        owner_user_id: user ? user.id : null,
+        is_verified: false,
+        verification_status: 'pending',
+        subscription_status: 'inactive',
+        image_status: 'none'
+      }])
+      .select('id, name')
+      .single();
+
+    if (restErr || !created) {
+      fb.style.display = 'block';
+      fb.style.color = '#dc2626';
+      fb.textContent = restErr?.message || 'Unable to create restaurant.';
       btn.disabled = false;
       btn.textContent = 'Submit for Approval';
       return;
     }
 
-    const { error } = await sb.from('restaurant_requests').insert([{
-      requester_user_id: user.id,
-      requester_email: user.email,
-      name: document.getElementById('reqName').value.trim(),
-      street_address: document.getElementById('reqAddress').value.trim(),
-      city: document.getElementById('reqCity').value.trim(),
-      state: document.getElementById('reqState').value.trim().toUpperCase(),
-      phone: document.getElementById('reqPhone').value.trim(),
-      website_url: document.getElementById('reqWebsite').value.trim() || null,
-      status: 'pending'
-    }]);
+    if (session?.access_token) {
+      const fnRes = await fetch(`${SUPABASE_URL}/functions/v1/approve-claim`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+          restaurant_id: created.id,
+          request_type: 'create_restaurant',
+          terms_accepted: true,
+          terms_accepted_at: new Date().toISOString()
+        })
+      });
+      if (!fnRes.ok) {
+        await sb.from('restaurant_requests').insert([{
+          requester_user_id: user.id,
+          requester_email: user.email,
+          restaurant_id: created.id,
+          name,
+          street_address: address,
+          city,
+          state,
+          phone,
+          website_url: website,
+          status: 'pending'
+        }]);
+      }
+    } else {
+      await sb.from('restaurant_requests').insert([{
+        requester_user_id: null,
+        requester_email: null,
+        restaurant_id: created.id,
+        name,
+        street_address: address,
+        city,
+        state,
+        phone,
+        website_url: website,
+        status: 'pending'
+      }]);
+    }
 
     btn.disabled = false;
     btn.textContent = 'Submit for Approval';
+    freshForm.reset();
+    modal.style.display = 'none';
 
-    if (error) {
-      reqFeedback.style.display = 'block';
-      reqFeedback.style.color = '#dc2626';
-      reqFeedback.textContent = error.message;
-      return;
+    if (user && typeof renderDashboard === 'function') {
+      sessionStorage.setItem('farestir_pending_claim', '1');
+      await renderDashboard();
     }
-
-    reqForm.reset();
-    reqFeedback.style.display = 'block';
-    reqFeedback.style.color = '#15803d';
-    reqFeedback.textContent = 'Submitted! Your restaurant will appear in your portal once approved.';
+    showAlert('Claim submitted! Your restaurant is awaiting admin approval.', 'success');
   });
 })();
 </script>
+
 </body>
 
 </html>
