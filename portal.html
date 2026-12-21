@@ -3568,6 +3568,30 @@ function syncPortalSidebar(){}
 </script>
 
 
+
+<!-- REQUEST TO ADD RESTAURANT MODAL -->
+<div id="addRestaurantModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:9999;align-items:center;justify-content:center;padding:1rem;">
+  <div style="background:#fff;color:#0f172a;border-radius:12px;max-width:460px;width:100%;padding:1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+    <h3 style="margin:0 0 0.35rem;font-size:1.25rem;">Create a Restaurant</h3>
+    <p style="margin:0 0 1rem;font-size:0.86rem;color:#475569;">Submit the basics below. Once approved, this restaurant will automatically appear in your portal so you can add hours, amenities, and specials.</p>
+    <form id="addRestaurantForm" style="display:flex;flex-direction:column;gap:0.65rem;">
+      <input type="text" id="reqName" placeholder="Restaurant Name" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <input type="text" id="reqAddress" placeholder="Street Address" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <div style="display:flex;gap:0.6rem;">
+        <input type="text" id="reqCity" placeholder="City" required style="flex:2;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+        <input type="text" id="reqState" placeholder="ST" maxlength="2" required style="flex:1;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;text-transform:uppercase;" />
+      </div>
+      <input type="tel" id="reqPhone" placeholder="Phone Number" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <input type="url" id="reqWebsite" placeholder="Website URL (optional)" style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <div id="reqFeedback" style="display:none;font-size:0.85rem;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:0.5rem;">
+        <button type="button" id="cancelAddRestaurantBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.55rem 0.95rem;font-weight:600;cursor:pointer;">Cancel</button>
+        <button type="submit" id="submitAddRestaurantBtn" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:0.55rem 1rem;font-weight:600;cursor:pointer;">Submit for Approval</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 (() => {
   const authCard = document.getElementById('auth-section');
