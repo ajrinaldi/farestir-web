@@ -3891,8 +3891,8 @@ function syncPortalSidebar(){}
 </script>
 <script>
 (() => {
-  if (window.__farestirDeselectWired) return;
-  window.__farestirDeselectWired = true;
+  if (window.__farestirDeselectV2) return;
+  window.__farestirDeselectV2 = true;
 
   const getCreateBtn = () => document.getElementById('openAddRestaurantBtn');
   const getClaimCheckbox = () => {
@@ -3905,82 +3905,123 @@ function syncPortalSidebar(){}
   };
   const getClaimSubmitBtn = () => {
     return Array.from(document.querySelectorAll('button')).find((b) => {
-      if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn') return false;
+      if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn' || b.id === 'clearRestaurantSelectionBtn') return false;
       const t = (b.textContent || '').trim().toLowerCase();
       return t.includes('claim selected restaurant') || t.includes('select a restaurant to continue');
     }) || null;
   };
 
-  let activeRow = null;
+  const ensureClearButton = () => {
+    const createBtn = getCreateBtn();
+    if (!createBtn || document.getElementById('clearRestaurantSelectionBtn')) return;
+    const parent = createBtn.parentElement;
+    if (!parent) return;
 
-  const clearSelectionStyles = (row) => {
-    if (!row) return;
-    row.classList.remove('selected', 'active', 'active-row');
-    row.removeAttribute('aria-selected');
-    row.removeAttribute('data-selected');
-    row.style.backgroundColor = '';
-    row.style.borderColor = '';
-    const radio = row.querySelector('input[type="radio"]');
-    if (radio) radio.checked = false;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'clearRestaurantSelectionBtn';
+    btn.textContent = 'Clear Selection';
+    btn.style.cssText = 'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.55rem 0.85rem;font-weight:600;cursor:pointer;font-size:0.88rem;display:none;';
+    parent.insertBefore(btn, createBtn);
+    btn.addEventListener('click', () => deselectRestaurant());
   };
 
-  const syncButtonsAfterDeselect = () => {
-    const chk = getClaimCheckbox();
-    const createBtn = getCreateBtn();
-    const claimBtn = getClaimSubmitBtn();
-    const checked = Boolean(chk && chk.checked);
+  const getCheckedRadio = () => document.querySelector('input[type="radio"]:checked');
 
+  const syncUi = () => {
+    ensureClearButton();
+    const radio = getCheckedRadio();
+    const clearBtn = document.getElementById('clearRestaurantSelectionBtn');
+    const chk = getClaimCheckbox();
+    const claimBtn = getClaimSubmitBtn();
+    const createBtn = getCreateBtn();
+
+    if (clearBtn) {
+      clearBtn.style.display = radio ? 'inline-flex' : 'none';
+    }
+
+    const checked = Boolean(chk && chk.checked);
     if (claimBtn) {
-      claimBtn.disabled = true;
-      claimBtn.setAttribute('aria-disabled', 'true');
-      claimBtn.style.opacity = '0.45';
-      claimBtn.style.cursor = 'not-allowed';
-      claimBtn.textContent = 'Select a Restaurant to Continue';
+      const canClaim = Boolean(radio && checked);
+      claimBtn.disabled = !canClaim;
+      claimBtn.setAttribute('aria-disabled', String(!canClaim));
+      claimBtn.style.opacity = canClaim ? '1' : '0.45';
+      claimBtn.style.cursor = canClaim ? 'pointer' : 'not-allowed';
+      claimBtn.textContent = radio ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue';
     }
     if (createBtn) {
-      createBtn.disabled = !checked;
-      createBtn.setAttribute('aria-disabled', String(!checked));
-      createBtn.style.opacity = checked ? '1' : '0.45';
-      createBtn.style.cursor = checked ? 'pointer' : 'not-allowed';
+      const canCreate = Boolean(!radio && checked);
+      createBtn.disabled = !canCreate;
+      createBtn.setAttribute('aria-disabled', String(!canCreate));
+      createBtn.style.opacity = canCreate ? '1' : '0.45';
+      createBtn.style.cursor = canCreate ? 'pointer' : 'not-allowed';
     }
   };
 
-  document.addEventListener('pointerdown', (e) => {
-    const t = e.target;
-    if (!t || t.closest('#addRestaurantModal, #auth-section')) return;
-
-    const row = t.closest('[data-restaurant-id], .restaurant-row, .restaurant-item, tr, li');
-    if (!row) return;
-
-    const radio = row.querySelector('input[type="radio"]');
-    const wasSelected =
-      row === activeRow ||
-      Boolean(radio && radio.checked) ||
-      row.getAttribute('aria-selected') === 'true' ||
-      row.dataset.selected === 'true' ||
-      row.classList.contains('selected');
-
-    if (wasSelected) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      clearSelectionStyles(row);
-      activeRow = null;
-
-      const chk = getClaimCheckbox();
-      if (chk && chk.checked) {
-        chk.checked = false;
-        chk.dispatchEvent(new Event('change', { bubbles: true }));
+  const deselectRestaurant = () => {
+    const radio = getCheckedRadio();
+    if (radio) {
+      const row = radio.closest('[data-restaurant-id], .restaurant-row, .restaurant-item, tr, li, label, div');
+      radio.checked = false;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+      if (row) {
+        row.classList.remove('selected', 'active', 'active-row');
+        row.removeAttribute('aria-selected');
+        row.removeAttribute('data-selected');
+        row.style.backgroundColor = '';
+        row.style.borderColor = '';
       }
-      if (typeof window.selectedRestaurantId !== 'undefined') {
-        window.selectedRestaurantId = null;
-      }
-      document.dispatchEvent(new CustomEvent('farestir:restaurant-deselected'));
-      setTimeout(syncButtonsAfterDeselect, 0);
-      return;
+    }
+    document.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = false; });
+
+    const chk = getClaimCheckbox();
+    if (chk && chk.checked) {
+      chk.checked = false;
+      chk.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    activeRow = row;
+    if (typeof window.selectedRestaurantId !== 'undefined') {
+      window.selectedRestaurantId = null;
+    }
+    setTimeout(syncUi, 0);
+  };
+
+  let lastRadio = null;
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || t.closest('#addRestaurantModal, #auth-section')) return;
+    const radio = t.closest('label, [data-restaurant-id], .restaurant-row, .restaurant-item, li')?.querySelector('input[type="radio"]')
+      || (t.matches('input[type="radio"]') ? t : null);
+
+    if (radio && radio === lastRadio && radio.checked) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      lastRadio = null;
+      deselectRestaurant();
+      return;
+    }
+    if (radio) {
+      setTimeout(() => {
+        lastRadio = getCheckedRadio();
+        const chk = getClaimCheckbox();
+        if (chk && chk.checked) {
+          chk.checked = false;
+          chk.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        syncUi();
+      }, 0);
+    }
   }, true);
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#addRestaurantModal')) return;
+    if (e.target && e.target.matches && e.target.matches('input[type="radio"]')) {
+      lastRadio = e.target.checked ? e.target : null;
+    }
+    setTimeout(syncUi, 0);
+  }, true);
+
+  [0, 250, 800, 2000].forEach((ms) => setTimeout(syncUi, ms));
 })();
 </script>
 </body>
