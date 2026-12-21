@@ -123,7 +123,8 @@
     const rMap = Object.fromEntries((r1.data || []).map(r => [r.id, r.name]));
     const enrichedClaims = (r3.data || []).map(c => ({ restaurant_name: rMap[c.restaurant_id] || "", ...c }));
     const pendingPhotos = (r2.data || []).filter(s => s.image_status === "pending" && s.pending_image_url);
-    const pendingRestaurants = (r1.data || []).filter(r => !r.is_verified || (r.verification_status || "").toLowerCase() === "pending");
+    const pendingClaimRestIds = new Set((r3.data || []).filter(c => (c.status || "").toLowerCase() === "pending").map(c => c.restaurant_id));
+    const pendingRestaurants = (r1.data || []).filter(r => (r.verification_status || "").toLowerCase() === "pending" || pendingClaimRestIds.has(r.id));
     store = { restaurants: r1.data || [], pending_restaurants: pendingRestaurants, specials: r2.data || [], photos: pendingPhotos, claims: enrichedClaims, users: r4.data || [] };
     document.getElementById("statRestaurants").textContent = store.restaurants.length;
     document.getElementById("statSpecials").textContent = store.specials.length;
