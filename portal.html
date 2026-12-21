@@ -707,6 +707,50 @@ footer {
     }
 
   </style>
+
+<style id="farestir-modal-layout-fix">
+  #addRestaurantModal {
+    box-sizing: border-box !important;
+  }
+  #addRestaurantModal > div,
+  #addRestaurantModal form,
+  #addRestaurantModal .modal-card,
+  #addRestaurantModal .modal-content {
+    box-sizing: border-box !important;
+    max-width: 540px !important;
+    width: calc(100% - 2rem) !important;
+    overflow-x: hidden !important;
+  }
+  #addRestaurantModal input[type="text"],
+  #addRestaurantModal input[type="tel"],
+  #addRestaurantModal input[type="url"],
+  #addRestaurantModal input[type="email"],
+  #addRestaurantModal select,
+  #addRestaurantModal textarea {
+    box-sizing: border-box !important;
+    width: 100% !important;
+  }
+  #addRestaurantModal #reqAuthCheck {
+    width: 16px !important;
+    height: 16px !important;
+    margin: 2px 0 0 0 !important;
+    flex: 0 0 auto !important;
+  }
+  #addRestaurantModal label:has(#reqAuthCheck),
+  #addRestaurantModal div:has(> #reqAuthCheck) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    text-align: left !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    box-sizing: border-box !important;
+  }
+</style>
+
 </head>
 
 <body>
