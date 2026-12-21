@@ -3929,10 +3929,23 @@ function syncPortalSidebar(){}
       btn.addEventListener('click', () => deselectRestaurant());
     }
 
+    btn.textContent = '× Clear Selection';
     btn.style.cssText =
-      'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;' +
-      'padding:0.35rem 0.75rem;font-weight:600;cursor:pointer;font-size:0.82rem;' +
+      'background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;' +
+      'padding:0.34rem 0.85rem;font-weight:700;cursor:pointer;font-size:0.82rem;letter-spacing:0.01em;' +
+      'box-shadow:0 1px 2px rgba(29,78,216,0.12);transition:background-color 0.15s ease,border-color 0.15s ease;' +
       'margin:0 0 0.65rem 0;display:none;width:fit-content;align-self:flex-start;';
+    if (!btn.dataset.hoverWired) {
+      btn.dataset.hoverWired = '1';
+      btn.addEventListener('mouseenter', () => {
+        btn.style.backgroundColor = '#dbeafe';
+        btn.style.borderColor = '#1d4ed8';
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.backgroundColor = '#eff6ff';
+        btn.style.borderColor = '#93c5fd';
+      });
+    }
 
     if (authRow.parentElement.previousElementSibling !== btn && authRow.previousElementSibling !== btn) {
       authRow.parentElement.insertBefore(btn, authRow);
