@@ -3911,25 +3911,17 @@ function syncPortalSidebar(){}
     }) || null;
   };
 
-  const findSelectionWindowAnchor = () => {
+  const findCounterBar = () => {
     const counter = Array.from(document.querySelectorAll('div, p, span')).find((el) =>
       /^showing \d+ of \d+ available restaurants/i.test((el.textContent || '').trim())
     );
-    const bar = counter?.closest('div[style*="flex"], div[style*="justify-content"]') || counter?.parentElement;
-    if (bar && bar.parentElement) {
-      return { parent: bar.parentElement, before: bar.nextElementSibling };
-    }
-    const radio = document.querySelector('input[type="radio"]');
-    const scrollBox = radio?.closest('[style*="overflow"]') || radio?.parentElement?.parentElement;
-    if (scrollBox && scrollBox.parentElement) {
-      return { parent: scrollBox.parentElement, before: scrollBox.nextElementSibling };
-    }
-    return null;
+    if (!counter) return null;
+    return counter.closest('div[style*="flex"], div[style*="justify-content"]') || counter.parentElement || null;
   };
 
   const ensureClearButton = () => {
-    const anchor = findSelectionWindowAnchor();
-    if (!anchor) return;
+    const bar = findCounterBar();
+    if (!bar) return;
 
     let btn = document.getElementById('clearRestaurantSelectionBtn');
     if (!btn) {
@@ -3937,11 +3929,11 @@ function syncPortalSidebar(){}
       btn.type = 'button';
       btn.id = 'clearRestaurantSelectionBtn';
       btn.textContent = 'Clear Selection';
-      btn.style.cssText = 'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.4rem 0.75rem;font-weight:600;cursor:pointer;font-size:0.84rem;margin:0.4rem 0 0.65rem;display:none;';
+      btn.style.cssText = 'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.35rem 0.75rem;font-weight:600;cursor:pointer;font-size:0.82rem;margin:0.45rem 0 0.55rem;display:none;width:fit-content;';
       btn.addEventListener('click', () => deselectRestaurant());
     }
-    if (btn.parentElement !== anchor.parent || btn.nextElementSibling !== anchor.before) {
-      anchor.parent.insertBefore(btn, anchor.before);
+    if (bar.nextElementSibling !== btn) {
+      bar.insertAdjacentElement('afterend', btn);
     }
   };
 
