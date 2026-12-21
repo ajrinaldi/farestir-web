@@ -3750,50 +3750,28 @@ function syncPortalSidebar(){}
 </script>
 
 
+
 <script>
 (() => {
   const createBtn = document.getElementById('openAddRestaurantBtn');
   if (!createBtn) return;
 
   const findClaimCheckbox = () => {
-    const candidates = Array.from(document.querySelectorAll('input[type="checkbox"]'));
-    return candidates.find((el) => {
+    const boxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+    return boxes.find((el) => {
       if (el.id === 'reqAuthCheck') return false;
-      const box = el.closest('label, div') || el.parentElement;
-      const txt = (box?.innerText || '').toLowerCase();
+      const txt = ((el.closest('label, div') || el.parentElement)?.innerText || '').toLowerCase();
       return txt.includes('authorized to manage') || txt.includes('responsibility for reviewing');
     }) || null;
   };
 
-  let syncing = false;
-  let rafId = 0;
-
   const syncCreateButton = () => {
-    if (syncing) return;
-    syncing = true;
-    try {
-      const chk = findClaimCheckbox();
-      const allowed = chk ? Boolean(chk.checked) : false;
-      const nextDisabled = !allowed;
-      const nextOpacity = allowed ? '1' : '0.45';
-      const nextCursor = allowed ? 'pointer' : 'not-allowed';
-      if (createBtn.disabled !== nextDisabled) createBtn.disabled = nextDisabled;
-      if (createBtn.getAttribute('aria-disabled') !== String(nextDisabled)) {
-        createBtn.setAttribute('aria-disabled', String(nextDisabled));
-      }
-      if (createBtn.style.opacity !== nextOpacity) createBtn.style.opacity = nextOpacity;
-      if (createBtn.style.cursor !== nextCursor) createBtn.style.cursor = nextCursor;
-    } finally {
-      syncing = false;
-    }
-  };
-
-  const scheduleSync = () => {
-    if (syncing || rafId) return;
-    rafId = requestAnimationFrame(() => {
-      rafId = 0;
-      syncCreateButton();
-    });
+    const chk = findClaimCheckbox();
+    const allowed = chk ? Boolean(chk.checked) : false;
+    createBtn.disabled = !allowed;
+    createBtn.setAttribute('aria-disabled', String(!allowed));
+    createBtn.style.opacity = allowed ? '1' : '0.45';
+    createBtn.style.cursor = allowed ? 'pointer' : 'not-allowed';
   };
 
   createBtn.addEventListener('click', (e) => {
@@ -3805,15 +3783,13 @@ function syncPortalSidebar(){}
 
   document.addEventListener('change', (e) => {
     if (e.target && e.target.matches && e.target.matches('input[type="checkbox"]')) {
-      scheduleSync();
+      syncCreateButton();
     }
   }, true);
 
-  const claimContainer = createBtn.closest('#claim-card, section, div') || document.body;
-  const obs = new MutationObserver(() => scheduleSync());
-  obs.observe(claimContainer, { childList: true, subtree: true });
-
   syncCreateButton();
+  setTimeout(syncCreateButton, 400);
+  setTimeout(syncCreateButton, 1500);
 })();
 </script>
 
