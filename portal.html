@@ -3891,10 +3891,11 @@ function syncPortalSidebar(){}
 </script>
 <script>
 (() => {
-  if (window.__farestirDeselectV2) return;
-  window.__farestirDeselectV2 = true;
+  if (window.__farestirDeselectV3) return;
+  window.__farestirDeselectV3 = true;
 
   const getCreateBtn = () => document.getElementById('openAddRestaurantBtn');
+
   const getClaimCheckbox = () => {
     const boxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
     return boxes.find((el) => {
@@ -3903,6 +3904,7 @@ function syncPortalSidebar(){}
       return txt.includes('authorized to manage') || txt.includes('responsibility for reviewing');
     }) || null;
   };
+
   const getClaimSubmitBtn = () => {
     return Array.from(document.querySelectorAll('button')).find((b) => {
       if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn' || b.id === 'clearRestaurantSelectionBtn') return false;
@@ -3911,18 +3913,12 @@ function syncPortalSidebar(){}
     }) || null;
   };
 
-  const findCounterBar = () => {
-    const counter = Array.from(document.querySelectorAll('div, p, span')).find((el) =>
-      /^showing \d+ of \d+ available restaurants/i.test((el.textContent || '').trim())
-    );
-    if (!counter) return null;
-    return counter.closest('div[style*="flex"], div[style*="justify-content"]') || counter.parentElement || null;
-  };
+  const getCheckedRadio = () => document.querySelector('input[type="radio"]:checked');
 
   const ensureClearButton = () => {
     const chk = getClaimCheckbox();
-    const authBlock = chk?.closest('label, div[style*="border"], div[style*="margin"], div') || null;
-    const card = chk?.closest('section, form, div[class*="card"], div[style*="background"]') || authBlock?.parentElement || null;
+    const authRow = chk ? (chk.closest('label') || chk.parentElement) : null;
+    if (!authRow || !authRow.parentElement) return null;
 
     let btn = document.getElementById('clearRestaurantSelectionBtn');
     if (!btn) {
@@ -3935,33 +3931,24 @@ function syncPortalSidebar(){}
 
     btn.style.cssText =
       'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;' +
-      'padding:0.38rem 0.78rem;font-weight:600;cursor:pointer;font-size:0.82rem;' +
-      'margin:0.35rem 0 0.65rem;display:none;width:fit-content;position:relative;z-index:2;';
+      'padding:0.35rem 0.75rem;font-weight:600;cursor:pointer;font-size:0.82rem;' +
+      'margin:0 0 0.65rem 0;display:none;width:fit-content;align-self:flex-start;';
 
-    if (authBlock && authBlock.parentElement) {
-      if (authBlock.previousElementSibling !== btn) {
-        authBlock.parentElement.insertBefore(btn, authBlock);
-      }
-    } else if (card) {
-      const createBtn = getCreateBtn();
-      const row = createBtn?.closest('div[style*="flex"], div[style*="justify-content"]');
-      if (row && row.parentElement && row.previousElementSibling !== btn) {
-        row.parentElement.insertBefore(btn, row);
-      }
+    if (authRow.parentElement.previousElementSibling !== btn && authRow.previousElementSibling !== btn) {
+      authRow.parentElement.insertBefore(btn, authRow);
     }
+    return btn;
   };
-  const getCheckedRadio = () => document.querySelector('input[type="radio"]:checked');
 
   const syncUi = () => {
-    ensureClearButton();
+    const btn = ensureClearButton();
     const radio = getCheckedRadio();
-    const clearBtn = document.getElementById('clearRestaurantSelectionBtn');
     const chk = getClaimCheckbox();
     const claimBtn = getClaimSubmitBtn();
     const createBtn = getCreateBtn();
 
-    if (clearBtn) {
-      clearBtn.style.display = radio ? 'inline-flex' : 'none';
+    if (btn) {
+      btn.style.display = radio ? 'inline-flex' : 'none';
     }
 
     const checked = Boolean(chk && chk.checked);
