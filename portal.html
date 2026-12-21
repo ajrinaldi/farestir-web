@@ -3765,31 +3765,119 @@ function syncPortalSidebar(){}
     }) || null;
   };
 
-  const syncCreateButton = () => {
+  const findClaimSubmitBtn = () => {
+    const btns = Array.from(document.querySelectorAll('button'));
+    return btns.find((b) => {
+      if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn') return false;
+      const t = (b.textContent || '').trim().toLowerCase();
+      return t.includes('claim selected restaurant') || t.includes('select a restaurant to continue');
+    }) || null;
+  };
+
+  const findSelectedRow = () => {
+    const checkedRadio = document.querySelector('input[type="radio"]:checked');
+    if (checkedRadio) return checkedRadio.closest('li, tr, div, label') || checkedRadio;
+    return document.querySelector('[aria-selected="true"], .selected, .active-row, [data-selected="true"]') || null;
+  };
+
+  let lastSelectedRow = null;
+  let mode = null; // 'claim' | 'create' | null
+
+  const setBtnState = (btn, enabled, labelText = null) => {
+    if (!btn) return;
+    btn.disabled = !enabled;
+    btn.setAttribute('aria-disabled', String(!enabled));
+    btn.style.opacity = enabled ? '1' : '0.45';
+    btn.style.cursor = enabled ? 'pointer' : 'not-allowed';
+    if (labelText && btn.id !== 'openAddRestaurantBtn') btn.textContent = labelText;
+  };
+
+  const syncExclusiveFlow = (rowChanged = false) => {
     const chk = findClaimCheckbox();
-    const allowed = chk ? Boolean(chk.checked) : false;
-    createBtn.disabled = !allowed;
-    createBtn.setAttribute('aria-disabled', String(!allowed));
-    createBtn.style.opacity = allowed ? '1' : '0.45';
-    createBtn.style.cursor = allowed ? 'pointer' : 'not-allowed';
+    const claimBtn = findClaimSubmitBtn();
+    const selectedRow = findSelectedRow();
+
+    if (rowChanged) {
+      lastSelectedRow = selectedRow;
+      mode = null;
+      if (chk && chk.checked) {
+        chk.checked = false;
+        chk.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      setBtnState(claimBtn, false, 'Select a Restaurant to Continue');
+      setBtnState(createBtn, false);
+      return;
+    }
+
+    lastSelectedRow = selectedRow;
+    const checked = Boolean(chk && chk.checked);
+
+    if (!checked) {
+      mode = null;
+      setBtnState(claimBtn, false, selectedRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
+      setBtnState(createBtn, false);
+      return;
+    }
+
+    if (mode === 'create') {
+      setBtnState(createBtn, true);
+      setBtnState(claimBtn, false, selectedRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
+      return;
+    }
+
+    if (selectedRow) {
+      mode = 'claim';
+      setBtnState(claimBtn, true, 'Claim Selected Restaurant');
+      setBtnState(createBtn, false);
+    } else {
+      mode = 'create';
+      setBtnState(createBtn, true);
+      setBtnState(claimBtn, false, 'Select a Restaurant to Continue');
+    }
   };
 
   createBtn.addEventListener('click', (e) => {
     if (createBtn.disabled) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      return;
+    }
+    mode = 'create';
+    syncExclusiveFlow(false);
+  }, true);
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!target) return;
+
+    const claimBtn = findClaimSubmitBtn();
+    if (claimBtn && (target === claimBtn || claimBtn.contains(target))) {
+      if (claimBtn.disabled) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      return;
+    }
+
+    const rowCandidate = target.closest('input[type="radio"], [role="radio"], [data-restaurant-id], .restaurant-row, .restaurant-item');
+    if (rowCandidate && !rowCandidate.closest('#addRestaurantModal')) {
+      setTimeout(() => syncExclusiveFlow(true), 0);
     }
   }, true);
 
   document.addEventListener('change', (e) => {
-    if (e.target && e.target.matches && e.target.matches('input[type="checkbox"]')) {
-      syncCreateButton();
+    const t = e.target;
+    if (!t || t.closest('#addRestaurantModal')) return;
+    if (t.matches('input[type="radio"]')) {
+      syncExclusiveFlow(true);
+    } else if (t.matches('input[type="checkbox"]')) {
+      syncExclusiveFlow(false);
     }
   }, true);
 
-  syncCreateButton();
-  setTimeout(syncCreateButton, 400);
-  setTimeout(syncCreateButton, 1500);
+  syncExclusiveFlow(false);
+  setTimeout(() => syncExclusiveFlow(false), 400);
+  setTimeout(() => syncExclusiveFlow(false), 1500);
 })();
 </script>
 
