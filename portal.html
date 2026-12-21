@@ -1133,6 +1133,13 @@ footer {
 
         <button id="checkout-btn" onclick="startCheckout()" disabled style="padding:0.65rem 1rem;">Select a Restaurant
           to Continue</button>
+        <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid #cbd5e1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+          <span style="font-size:0.88rem; color:#475569;">Don't see your restaurant listed?</span>
+          <button type="button" id="openAddRestaurantBtn"
+            style="background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:0.55rem 0.95rem; font-weight:600; cursor:pointer; font-size:0.88rem;">
+            + Request to Add Restaurant
+          </button>
+        </div>
       </div>
 
       <!-- RESTAURANT MANAGEMENT (Shown ONLY once claimed & subscribed) -->
@@ -3557,6 +3564,94 @@ function syncPortalSidebar(){}
   hideNav();
   document.addEventListener('DOMContentLoaded', hideNav);
   setTimeout(hideNav, 300);
+})();
+</script>
+
+<!-- REQUEST TO ADD RESTAURANT MODAL -->
+<div id="addRestaurantModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:12px;max-width:460px;width:100%;padding:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Request to Add a Restaurant</h3>
+    <p style="margin:0 0 16px;font-size:13px;color:#475569;">
+      Submit the basics below. Once approved, this restaurant will automatically appear in your portal so you can add hours, amenities, and specials.
+    </p>
+    <form id="addRestaurantForm" style="display:grid;gap:10px;">
+      <input id="reqName" type="text" placeholder="Restaurant Name *" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+      <input id="reqAddress" type="text" placeholder="Street Address *" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+        <input id="reqCity" type="text" placeholder="City *" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="reqState" type="text" placeholder="State (NC) *" maxlength="2" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;text-transform:uppercase;">
+      </div>
+      <input id="reqPhone" type="tel" placeholder="Phone Number *" required style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+      <input id="reqWebsite" type="url" placeholder="Website URL (optional)" style="margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+      <p id="reqFeedback" style="margin:0;font-size:13px;display:none;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">
+        <button type="button" id="cancelAddRestaurantBtn" style="background:#f1f5f9;color:#334155;border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;">Cancel</button>
+        <button type="submit" id="submitAddRestaurantBtn" style="background:#1d4ed8;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;">Submit for Approval</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  const reqModal = document.getElementById('addRestaurantModal');
+  const reqForm = document.getElementById('addRestaurantForm');
+  const reqFeedback = document.getElementById('reqFeedback');
+  const openBtn = document.getElementById('openAddRestaurantBtn');
+  const cancelBtn = document.getElementById('cancelAddRestaurantBtn');
+  if (!reqModal || !reqForm || !openBtn) return;
+
+  openBtn.addEventListener('click', () => {
+    reqFeedback.style.display = 'none';
+    reqModal.style.display = 'flex';
+  });
+  cancelBtn.addEventListener('click', () => {
+    reqModal.style.display = 'none';
+  });
+
+  reqForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitAddRestaurantBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) {
+      reqFeedback.style.display = 'block';
+      reqFeedback.style.color = '#dc2626';
+      reqFeedback.textContent = 'Please sign in first to submit a restaurant.';
+      btn.disabled = false;
+      btn.textContent = 'Submit for Approval';
+      return;
+    }
+
+    const { error } = await sb.from('restaurant_requests').insert([{
+      requester_user_id: user.id,
+      requester_email: user.email,
+      name: document.getElementById('reqName').value.trim(),
+      street_address: document.getElementById('reqAddress').value.trim(),
+      city: document.getElementById('reqCity').value.trim(),
+      state: document.getElementById('reqState').value.trim().toUpperCase(),
+      phone: document.getElementById('reqPhone').value.trim(),
+      website_url: document.getElementById('reqWebsite').value.trim() || null,
+      status: 'pending'
+    }]);
+
+    btn.disabled = false;
+    btn.textContent = 'Submit for Approval';
+
+    if (error) {
+      reqFeedback.style.display = 'block';
+      reqFeedback.style.color = '#dc2626';
+      reqFeedback.textContent = error.message;
+      return;
+    }
+
+    reqForm.reset();
+    reqFeedback.style.display = 'block';
+    reqFeedback.style.color = '#15803d';
+    reqFeedback.textContent = 'Submitted! Your restaurant will appear in your portal once approved.';
+  });
 })();
 </script>
 </body>
