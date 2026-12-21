@@ -3583,10 +3583,14 @@ function syncPortalSidebar(){}
       </div>
       <input type="tel" id="reqPhone" placeholder="Phone Number" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
       <input type="url" id="reqWebsite" placeholder="Website URL (optional)" style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <label style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;color:#334155;cursor:pointer;margin-top:0.2rem;">
+        <input type="checkbox" id="reqAuthCheck" style="margin-top:0.2rem;flex-shrink:0;" />
+        <span>I confirm that I am authorized to manage this restaurant and take full responsibility for the accuracy, legality, and appropriateness of all listing details, specials, hours, and updates posted on FareStir.</span>
+      </label>
       <div id="reqFeedback" style="display:none;font-size:0.85rem;"></div>
       <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:0.5rem;">
         <button type="button" id="cancelAddRestaurantBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.55rem 0.95rem;font-weight:600;cursor:pointer;">Cancel</button>
-        <button type="submit" id="submitAddRestaurantBtn" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:0.55rem 1rem;font-weight:600;cursor:pointer;">Submit for Approval</button>
+        <button type="submit" id="submitAddRestaurantBtn" disabled style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:0.55rem 1rem;font-weight:600;cursor:not-allowed;opacity:0.5;">Submit for Approval</button>
       </div>
     </form>
   </div>
@@ -3620,8 +3624,21 @@ function syncPortalSidebar(){}
     obs.observe(openClaimBtn, { childList: true, characterData: true, subtree: true });
   }
 
+  const syncAuthCheck = () => {
+    const chk = document.getElementById('reqAuthCheck');
+    const sBtn = document.getElementById('submitAddRestaurantBtn');
+    if (!sBtn) return;
+    const ok = Boolean(chk && chk.checked);
+    sBtn.disabled = !ok;
+    sBtn.style.opacity = ok ? '1' : '0.5';
+    sBtn.style.cursor = ok ? 'pointer' : 'not-allowed';
+  };
+
   const openModal = () => {
     feedback.style.display = 'none';
+    const chk = document.getElementById('reqAuthCheck');
+    if (chk) chk.checked = false;
+    syncAuthCheck();
     modal.style.display = 'flex';
   };
 
@@ -3630,6 +3647,8 @@ function syncPortalSidebar(){}
 
   const freshForm = form.cloneNode(true);
   form.parentNode.replaceChild(freshForm, form);
+  document.getElementById('reqAuthCheck')?.addEventListener('change', syncAuthCheck);
+  syncAuthCheck();
 
   document.getElementById('cancelAddRestaurantBtn')?.addEventListener('click', () => {
     modal.style.display = 'none';
