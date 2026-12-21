@@ -3920,8 +3920,9 @@ function syncPortalSidebar(){}
   };
 
   const ensureClearButton = () => {
-    const bar = findCounterBar();
-    if (!bar) return;
+    const chk = getClaimCheckbox();
+    const authBlock = chk?.closest('label, div[style*="border"], div[style*="margin"], div') || null;
+    const card = chk?.closest('section, form, div[class*="card"], div[style*="background"]') || authBlock?.parentElement || null;
 
     let btn = document.getElementById('clearRestaurantSelectionBtn');
     if (!btn) {
@@ -3929,14 +3930,26 @@ function syncPortalSidebar(){}
       btn.type = 'button';
       btn.id = 'clearRestaurantSelectionBtn';
       btn.textContent = 'Clear Selection';
-      btn.style.cssText = 'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.35rem 0.75rem;font-weight:600;cursor:pointer;font-size:0.82rem;margin:0.45rem 0 0.55rem;display:none;width:fit-content;';
       btn.addEventListener('click', () => deselectRestaurant());
     }
-    if (bar.nextElementSibling !== btn) {
-      bar.insertAdjacentElement('afterend', btn);
+
+    btn.style.cssText =
+      'background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;' +
+      'padding:0.38rem 0.78rem;font-weight:600;cursor:pointer;font-size:0.82rem;' +
+      'margin:0.35rem 0 0.65rem;display:none;width:fit-content;position:relative;z-index:2;';
+
+    if (authBlock && authBlock.parentElement) {
+      if (authBlock.previousElementSibling !== btn) {
+        authBlock.parentElement.insertBefore(btn, authBlock);
+      }
+    } else if (card) {
+      const createBtn = getCreateBtn();
+      const row = createBtn?.closest('div[style*="flex"], div[style*="justify-content"]');
+      if (row && row.parentElement && row.previousElementSibling !== btn) {
+        row.parentElement.insertBefore(btn, row);
+      }
     }
   };
-
   const getCheckedRadio = () => document.querySelector('input[type="radio"]:checked');
 
   const syncUi = () => {
