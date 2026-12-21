@@ -3749,6 +3749,51 @@ function syncPortalSidebar(){}
 })();
 </script>
 
+
+<script>
+(() => {
+  const createBtn = document.getElementById('openAddRestaurantBtn');
+  if (!createBtn) return;
+
+  const findClaimCheckbox = () => {
+    const candidates = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+    return candidates.find((el) => {
+      if (el.id === 'reqAuthCheck') return false;
+      const box = el.closest('label, div') || el.parentElement;
+      const txt = (box?.innerText || '').toLowerCase();
+      return txt.includes('authorized to manage') || txt.includes('responsibility for reviewing');
+    }) || null;
+  };
+
+  const syncCreateButton = () => {
+    const chk = findClaimCheckbox();
+    const allowed = chk ? Boolean(chk.checked) : false;
+    createBtn.disabled = !allowed;
+    createBtn.setAttribute('aria-disabled', String(!allowed));
+    createBtn.style.opacity = allowed ? '1' : '0.45';
+    createBtn.style.cursor = allowed ? 'pointer' : 'not-allowed';
+  };
+
+  createBtn.addEventListener('click', (e) => {
+    if (createBtn.disabled) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.matches('input[type="checkbox"]')) {
+      syncCreateButton();
+    }
+  }, true);
+
+  const obs = new MutationObserver(() => syncCreateButton());
+  obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['checked', 'disabled'] });
+
+  syncCreateButton();
+})();
+</script>
+
 </body>
 
 </html>
