@@ -3912,16 +3912,17 @@ function syncPortalSidebar(){}
   };
 
   const findSelectionWindowAnchor = () => {
-    const radio = document.querySelector('input[type="radio"]');
-    const listBox = radio?.closest('[role="listbox"], [role="radiogroup"], ul, table, .restaurant-list') || radio?.parentElement;
-    if (listBox && listBox.parentElement) {
-      return { parent: listBox.parentElement, before: listBox.nextElementSibling };
-    }
     const counter = Array.from(document.querySelectorAll('div, p, span')).find((el) =>
-      /showing \d+ of \d+ available restaurants/i.test((el.textContent || '').trim())
+      /^showing \d+ of \d+ available restaurants/i.test((el.textContent || '').trim())
     );
-    if (counter && counter.parentElement) {
-      return { parent: counter.parentElement, before: counter.nextElementSibling };
+    const bar = counter?.closest('div[style*="flex"], div[style*="justify-content"]') || counter?.parentElement;
+    if (bar && bar.parentElement) {
+      return { parent: bar.parentElement, before: bar.nextElementSibling };
+    }
+    const radio = document.querySelector('input[type="radio"]');
+    const scrollBox = radio?.closest('[style*="overflow"]') || radio?.parentElement?.parentElement;
+    if (scrollBox && scrollBox.parentElement) {
+      return { parent: scrollBox.parentElement, before: scrollBox.nextElementSibling };
     }
     return null;
   };
