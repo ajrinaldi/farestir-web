@@ -3753,10 +3753,9 @@ function syncPortalSidebar(){}
 
 <script>
 (() => {
-  const createBtn = document.getElementById('openAddRestaurantBtn');
-  if (!createBtn) return;
+  const getCreateBtn = () => document.getElementById('openAddRestaurantBtn');
 
-  const findClaimCheckbox = () => {
+  const getClaimCheckbox = () => {
     const boxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
     return boxes.find((el) => {
       if (el.id === 'reqAuthCheck') return false;
@@ -3765,93 +3764,105 @@ function syncPortalSidebar(){}
     }) || null;
   };
 
-  const findClaimSubmitBtn = () => {
-    const btns = Array.from(document.querySelectorAll('button'));
-    return btns.find((b) => {
+  const getClaimSubmitBtn = () => {
+    return Array.from(document.querySelectorAll('button')).find((b) => {
       if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn') return false;
       const t = (b.textContent || '').trim().toLowerCase();
       return t.includes('claim selected restaurant') || t.includes('select a restaurant to continue');
     }) || null;
   };
 
-  const findSelectedRow = () => {
-    const checkedRadio = document.querySelector('input[type="radio"]:checked');
-    if (checkedRadio) return checkedRadio.closest('li, tr, div, label') || checkedRadio;
-    return document.querySelector('[aria-selected="true"], .selected, .active-row, [data-selected="true"]') || null;
+  const getSelectedRow = () => {
+    const radio = document.querySelector('input[type="radio"]:checked');
+    if (radio) return radio.closest('li, tr, label, div') || radio;
+    const marked = document.querySelector('[aria-checked="true"], [aria-selected="true"], [data-selected="true"], .selected');
+    if (marked && !marked.closest('#addRestaurantModal')) return marked;
+    const claimBtn = getClaimSubmitBtn();
+    if (claimBtn && (claimBtn.textContent || '').toLowerCase().includes('claim selected restaurant')) {
+      return claimBtn;
+    }
+    return null;
   };
 
-  let lastSelectedRow = null;
-  let mode = null; // 'claim' | 'create' | null
-
-  const setBtnState = (btn, enabled, labelText = null) => {
+  const setBtn = (btn, enabled, label = null) => {
     if (!btn) return;
     btn.disabled = !enabled;
     btn.setAttribute('aria-disabled', String(!enabled));
     btn.style.opacity = enabled ? '1' : '0.45';
     btn.style.cursor = enabled ? 'pointer' : 'not-allowed';
-    if (labelText && btn.id !== 'openAddRestaurantBtn') btn.textContent = labelText;
+    if (label && btn.id !== 'openAddRestaurantBtn') btn.textContent = label;
   };
 
-  const syncExclusiveFlow = (rowChanged = false) => {
-    const chk = findClaimCheckbox();
-    const claimBtn = findClaimSubmitBtn();
-    const selectedRow = findSelectedRow();
+  let mode = null; // 'claim' | 'create' | null
+  let lastRowKey = '';
 
-    if (rowChanged) {
-      lastSelectedRow = selectedRow;
+  const rowKey = (el) => {
+    if (!el) return '';
+    return (el.dataset?.restaurantId || el.innerText || '').trim().slice(0, 80);
+  };
+
+  const sync = (forceReset = false) => {
+    const createBtn = getCreateBtn();
+    const chk = getClaimCheckbox();
+    const claimBtn = getClaimSubmitBtn();
+    if (!createBtn) return;
+
+    const row = getSelectedRow();
+    const key = rowKey(row);
+    const hasRow = Boolean(row && row !== claimBtn);
+
+    if (forceReset || (key && lastRowKey && key !== lastRowKey)) {
       mode = null;
       if (chk && chk.checked) {
         chk.checked = false;
         chk.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      setBtnState(claimBtn, false, 'Select a Restaurant to Continue');
-      setBtnState(createBtn, false);
-      return;
     }
+    if (key) lastRowKey = key;
 
-    lastSelectedRow = selectedRow;
     const checked = Boolean(chk && chk.checked);
-
     if (!checked) {
       mode = null;
-      setBtnState(claimBtn, false, selectedRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
-      setBtnState(createBtn, false);
+      setBtn(claimBtn, false, hasRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
+      setBtn(createBtn, false);
       return;
     }
 
     if (mode === 'create') {
-      setBtnState(createBtn, true);
-      setBtnState(claimBtn, false, selectedRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
+      setBtn(createBtn, true);
+      setBtn(claimBtn, false, hasRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
       return;
     }
 
-    if (selectedRow) {
+    if (hasRow) {
       mode = 'claim';
-      setBtnState(claimBtn, true, 'Claim Selected Restaurant');
-      setBtnState(createBtn, false);
+      setBtn(claimBtn, true, 'Claim Selected Restaurant');
+      setBtn(createBtn, false);
     } else {
       mode = 'create';
-      setBtnState(createBtn, true);
-      setBtnState(claimBtn, false, 'Select a Restaurant to Continue');
+      setBtn(createBtn, true);
+      setBtn(claimBtn, false, 'Select a Restaurant to Continue');
     }
   };
 
-  createBtn.addEventListener('click', (e) => {
-    if (createBtn.disabled) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || t.closest('#addRestaurantModal')) return;
+
+    const createBtn = getCreateBtn();
+    if (createBtn && (t === createBtn || createBtn.contains(t))) {
+      if (createBtn.disabled) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else {
+        mode = 'create';
+        sync(false);
+      }
       return;
     }
-    mode = 'create';
-    syncExclusiveFlow(false);
-  }, true);
 
-  document.addEventListener('click', (e) => {
-    const target = e.target;
-    if (!target) return;
-
-    const claimBtn = findClaimSubmitBtn();
-    if (claimBtn && (target === claimBtn || claimBtn.contains(target))) {
+    const claimBtn = getClaimSubmitBtn();
+    if (claimBtn && (t === claimBtn || claimBtn.contains(t))) {
       if (claimBtn.disabled) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -3859,9 +3870,9 @@ function syncPortalSidebar(){}
       return;
     }
 
-    const rowCandidate = target.closest('input[type="radio"], [role="radio"], [data-restaurant-id], .restaurant-row, .restaurant-item');
-    if (rowCandidate && !rowCandidate.closest('#addRestaurantModal')) {
-      setTimeout(() => syncExclusiveFlow(true), 0);
+    const row = t.closest('[data-restaurant-id], .restaurant-row, .restaurant-item, tr, li');
+    if (row && !row.closest('form, #auth-section')) {
+      setTimeout(() => sync(true), 0);
     }
   }, true);
 
@@ -3869,18 +3880,15 @@ function syncPortalSidebar(){}
     const t = e.target;
     if (!t || t.closest('#addRestaurantModal')) return;
     if (t.matches('input[type="radio"]')) {
-      syncExclusiveFlow(true);
+      setTimeout(() => sync(true), 0);
     } else if (t.matches('input[type="checkbox"]')) {
-      syncExclusiveFlow(false);
+      setTimeout(() => sync(false), 0);
     }
   }, true);
 
-  syncExclusiveFlow(false);
-  setTimeout(() => syncExclusiveFlow(false), 400);
-  setTimeout(() => syncExclusiveFlow(false), 1500);
+  [0, 250, 800, 2000].forEach((ms) => setTimeout(() => sync(false), ms));
 })();
 </script>
-
 </body>
 
 </html>
