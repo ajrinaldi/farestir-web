@@ -226,6 +226,28 @@
     if (error) { document.getElementById("statusMsg").textContent = "Reject restaurant failed: " + error.message; return; }
     await loadAllData();
   }
+  async function deleteRestaurant(restaurantId, restaurantName) {
+    if (!restaurantId) return;
+    const label = restaurantName || restaurantId;
+    const ok = confirm(
+      `Permanently delete "${label}"?\n\nThis also deletes linked claim_requests and specials.`
+    );
+    if (!ok) return;
+
+    const statusEl = document.getElementById("statusMsg");
+    statusEl.textContent = "";
+
+    const { error: claimErr } = await sb.from("claim_requests").delete().eq("restaurant_id", restaurantId);
+    if (claimErr) { statusEl.textContent = "Delete claims failed: " + claimErr.message; return; }
+
+    const { error: specialErr } = await sb.from("specials").delete().eq("restaurant_id", restaurantId);
+    if (specialErr) { statusEl.textContent = "Delete specials failed: " + specialErr.message; return; }
+
+    const { error: restErr } = await sb.from("restaurants").delete().eq("id", restaurantId);
+    if (restErr) { statusEl.textContent = "Delete restaurant failed: " + restErr.message; return; }
+
+    await loadAllData();
+  }
   function switchTab(tab, btn) { currentTab = tab; document.getElementById("searchInput").value = ""; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
   function renderTable() {
@@ -284,6 +306,7 @@
           <td style="white-space:nowrap;">
             <button class="approve" onclick="approveRestaurant('${esc(r.id)}', '${esc(ownerId)}')">Approve</button>
             <button class="reject" style="margin-left:6px;" onclick="rejectRestaurant('${esc(r.id)}')">Reject</button>
+            <button class="reject" style="margin-left:6px;" onclick="deleteRestaurant('${esc(r.id)}', '${esc(r.name || "")}')">Delete</button>
           </td>
         </tr>`;
       }).join("");
