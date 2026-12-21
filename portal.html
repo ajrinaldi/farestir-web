@@ -3607,13 +3607,6 @@ function syncPortalSidebar(){}
   const openClaimBtn = document.getElementById('openAddRestaurantBtn');
   if (!modal || !form || !feedback) return;
 
-  if (authForm && !document.getElementById('openAddRestaurantAuthBtn')) {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid rgba(230,157,53,0.35);display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;';
-    wrap.innerHTML = '<span style="font-size:0.82rem;color:#e2e8f0;">New restaurant?</span><button type="button" id="openAddRestaurantAuthBtn" style="background:#1d4ed8;color:#fff;padding:0.45rem 0.75rem;font-size:0.82rem;">Create Restaurant</button>';
-    authForm.appendChild(wrap);
-  }
-
   if (openClaimBtn) {
     openClaimBtn.textContent = '+ Create Restaurant';
     const obs = new MutationObserver(() => {
@@ -3642,7 +3635,6 @@ function syncPortalSidebar(){}
     modal.style.display = 'flex';
   };
 
-  document.getElementById('openAddRestaurantAuthBtn')?.addEventListener('click', openModal);
   openClaimBtn?.addEventListener('click', openModal);
 
   const freshForm = form.cloneNode(true);
