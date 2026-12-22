@@ -248,6 +248,25 @@
 
     await loadAllData();
   }
+  async function deleteUser(userId, label) {
+    if (!userId) return;
+    const ok = confirm(
+      `Permanently delete user "${label || userId}"?\n\nNote: If this user owns any restaurants, remove or reassign them first.`
+    );
+    if (!ok) return;
+
+    const statusEl = document.getElementById("statusMsg");
+    statusEl.textContent = "";
+
+    // Try deleting from portal_accounts / profiles (matches whichever table r4 queries)
+    const { error } = await sb.from("portal_accounts").delete().eq("id", userId);
+    if (error) {
+      statusEl.textContent = "Delete user failed: " + error.message;
+      return;
+    }
+
+    await loadAllData();
+  }
   function switchTab(tab, btn) { currentTab = tab; document.getElementById("searchInput").value = ""; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
   function renderTable() {
@@ -318,14 +337,23 @@
           .filter(c => (c.status || "").toLowerCase() === "rejected" && (c.user_id || c.requester_id))
           .map(c => c.user_id || c.requester_id)
       );
+      if (currentTab === "restaurants") {
       const cols = Object.keys(rows[0]);
+      thead.innerHTML = "<tr><th>Actions</th>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
+      tbody.innerHTML = rows.map(r => "<tr>" +
+        `<td style="white-space:nowrap;"><button class="reject" onclick="deleteRestaurant('${esc(r.id)}', '${esc(r.name || "")}')">Delete</button></td>` +
+        cols.map(c => "<td>" + esc(typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : r[c]) + "</td>").join("") +
+      "</tr>").join("");
+      return;
+    }
+    const cols = Object.keys(rows[0]);
       thead.innerHTML = "<tr>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "<th>Actions</th></tr>";
       tbody.innerHTML = rows.map(r => {
         const uid = r.id || r.user_id || "";
         const isBlocked = blockedIds.has(uid);
         return "<tr>" +
           cols.map(c => "<td>" + esc(typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : r[c]) + "</td>").join("") +
-          `<td style="white-space:nowrap;">${isBlocked ? `<button class="approve" onclick="unlockAccount('${esc(uid)}')">Unlock Account</button>` : `<span style="color:var(--muted);font-size:.8rem;">Active</span>`}</td>` +
+          `<td style="white-space:nowrap;">${isBlocked ? `<button class="approve" style="margin-right:6px;" onclick="unlockAccount('${esc(uid)}')">Unlock Account</button>` : ``}<button class="reject" onclick="deleteUser('${esc(uid)}', '${esc(r.email || r.name || uid)}')">Delete</button></td>` +
         "</tr>";
       }).join("");
       return;
