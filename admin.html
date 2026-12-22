@@ -331,13 +331,7 @@
       }).join("");
       return;
     }
-    if (currentTab === "users") {
-      const blockedIds = new Set(
-        (store.claims || [])
-          .filter(c => (c.status || "").toLowerCase() === "rejected" && (c.user_id || c.requester_id))
-          .map(c => c.user_id || c.requester_id)
-      );
-      if (currentTab === "restaurants") {
+    if (currentTab === "restaurants") {
       const cols = Object.keys(rows[0]);
       thead.innerHTML = "<tr><th>Actions</th>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
       tbody.innerHTML = rows.map(r => "<tr>" +
@@ -346,6 +340,12 @@
       "</tr>").join("");
       return;
     }
+    if (currentTab === "users") {
+      const blockedIds = new Set(
+        (store.claims || [])
+          .filter(c => (c.status || "").toLowerCase() === "rejected" && (c.user_id || c.requester_id))
+          .map(c => c.user_id || c.requester_id)
+      );
     const cols = Object.keys(rows[0]);
       thead.innerHTML = "<tr>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "<th>Actions</th></tr>";
       tbody.innerHTML = rows.map(r => {
