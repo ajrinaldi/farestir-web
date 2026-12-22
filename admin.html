@@ -347,13 +347,13 @@
           .map(c => c.user_id || c.requester_id)
       );
     const cols = Object.keys(rows[0]);
-      thead.innerHTML = "<tr>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "<th>Actions</th></tr>";
+      thead.innerHTML = "<tr><th>Actions</th>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
       tbody.innerHTML = rows.map(r => {
         const uid = r.id || r.user_id || "";
         const isBlocked = blockedIds.has(uid);
         return "<tr>" +
-          cols.map(c => "<td>" + esc(typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : r[c]) + "</td>").join("") +
           `<td style="white-space:nowrap;">${isBlocked ? `<button class="approve" style="margin-right:6px;" onclick="unlockAccount('${esc(uid)}')">Unlock Account</button>` : ``}<button class="reject" onclick="deleteUser('${esc(uid)}', '${esc(r.email || r.name || uid)}')">Delete</button></td>` +
+          cols.map(c => "<td>" + esc(typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : r[c]) + "</td>").join("") +
         "</tr>";
       }).join("");
       return;
