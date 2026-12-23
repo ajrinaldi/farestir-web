@@ -258,10 +258,11 @@
     const statusEl = document.getElementById("statusMsg");
     statusEl.textContent = "";
 
-    // Try deleting from portal_accounts / profiles (matches whichever table r4 queries)
-    const { error } = await sb.from("portal_accounts").delete().eq("id", userId);
-    if (error) {
-      statusEl.textContent = "Delete user failed: " + error.message;
+    const { data, error } = await sb.functions.invoke("admin-delete-user", {
+      body: { userId },
+    });
+    if (error || data?.error) {
+      statusEl.textContent = "Delete user failed: " + (error?.message || data?.error);
       return;
     }
 
