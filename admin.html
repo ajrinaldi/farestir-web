@@ -99,7 +99,7 @@
     document.getElementById("loginView").classList.add("hidden");
     document.getElementById("appView").classList.remove("hidden");
     document.getElementById("adminUserLabel").textContent = session.user.email;
-    await loadAllData();
+    location.reload();
   }
   function showLogin(msg = "") { document.getElementById("appView").classList.add("hidden"); document.getElementById("loginView").classList.remove("hidden"); document.getElementById("loginError").textContent = msg; }
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -142,7 +142,7 @@
       is_active: true
     }).eq("id", id);
     if (error) { document.getElementById("statusMsg").textContent = "Approve failed: " + error.message; return; }
-    await loadAllData();
+    location.reload();
   }
   async function rejectPhoto(id, pendingUrl) {
     const marker = "/object/public/specials-flyers/";
