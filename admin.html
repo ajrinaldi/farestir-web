@@ -326,7 +326,7 @@
           <td style="white-space:nowrap;">
             <button class="approve" onclick="approveRestaurant('${esc(r.id)}', '${esc(ownerId)}')">Approve</button>
             <button class="reject" style="margin-left:6px;" onclick="rejectRestaurant('${esc(r.id)}')">Reject</button>
-            <button class="reject" style="margin-left:6px;" onclick="deleteRestaurant('${esc(r.id)}', '${esc(r.name || "")}')">Delete</button>
+            <button class="reject" style="margin-left:6px;" data-id="${esc(r.id)}" data-name="${esc(r.name || "")}" onclick="deleteRestaurant(this.dataset.id, this.dataset.name)">Delete</button>
           </td>
         </tr>`;
       }).join("");
@@ -336,7 +336,7 @@
       const cols = Object.keys(rows[0]);
       thead.innerHTML = "<tr><th>Actions</th>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
       tbody.innerHTML = rows.map(r => "<tr>" +
-        `<td style="white-space:nowrap;"><button class="reject" onclick="deleteRestaurant('${esc(r.id)}', '${esc(r.name || "")}')">Delete</button></td>` +
+        `<td style="white-space:nowrap;"><button class="reject" data-id="${esc(r.id)}" data-name="${esc(r.name || "")}" onclick="deleteRestaurant(this.dataset.id, this.dataset.name)">Delete</button></td>` +
         cols.map(c => "<td>" + esc(typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : r[c]) + "</td>").join("") +
       "</tr>").join("");
       return;
