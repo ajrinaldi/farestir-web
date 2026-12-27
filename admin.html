@@ -246,7 +246,7 @@
     const { error: restErr } = await sb.from("restaurants").delete().eq("id", restaurantId);
     if (restErr) { statusEl.textContent = "Delete restaurant failed: " + restErr.message; return; }
 
-    await loadAllData();
+    location.reload();
   }
   async function deleteUser(userId, label) {
     if (!userId) return;
@@ -266,7 +266,7 @@
       return;
     }
 
-    await loadAllData();
+    location.reload();
   }
   function switchTab(tab, btn) { currentTab = tab; document.getElementById("searchInput").value = ""; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderTable(); }
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
