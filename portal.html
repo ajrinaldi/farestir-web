@@ -3699,10 +3699,36 @@ function syncPortalSidebar(){}
 
     const name = document.getElementById('reqName').value.trim();
     const address = document.getElementById('reqAddress').value.trim();
-    const city = document.getElementById('reqCity').value.trim();
+    const rawCity = document.getElementById('reqCity').value.trim();
+    const city = rawCity
+      .toLowerCase()
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
     const state = document.getElementById('reqState').value.trim().toUpperCase();
     const phone = document.getElementById('reqPhone').value.trim();
     const website = document.getElementById('reqWebsite').value.trim() || null;
+
+    let latitude = null;
+    let longitude = null;
+    try {
+      const geoQuery = encodeURIComponent(`${address}, ${city}, ${state}`);
+      const geoRes = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${geoQuery}`,
+        { headers: { 'Accept': 'application/json' } }
+      );
+      if (geoRes.ok) {
+        const geoData = await geoRes.json();
+        if (Array.isArray(geoData) && geoData.length > 0) {
+          const lat = parseFloat(geoData[0].lat);
+          const lon = parseFloat(geoData[0].lon);
+          if (Number.isFinite(lat) && Number.isFinite(lon)) {
+            latitude = lat;
+            longitude = lon;
+          }
+        }
+      }
+    } catch (geoErr) {
+      console.warn('Geocoding failed; saving restaurant without coordinates:', geoErr);
+    }
 
     const { data: { session } } = await sb.auth.getSession();
     const user = session?.user || (await sb.auth.getUser()).data?.user || null;
@@ -3717,6 +3743,8 @@ function syncPortalSidebar(){}
         phone,
         website,
         website_url: website,
+        latitude,
+        longitude,
         owner_id: user ? user.id : null,
         owner_user_id: user ? user.id : null,
         is_verified: false,
