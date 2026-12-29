@@ -54,7 +54,7 @@
     <div><strong>FareStir</strong><span class="badge">ADMIN ONLY</span></div>
     <div style="display:flex;align-items:center;gap:12px;">
       <span id="adminUserLabel" style="color:var(--muted);font-size:.85rem;"></span>
-      <button class="secondary" onclick="loadAllData()">Refresh</button>
+      <button id="refreshBtn" class="secondary" onclick="handleRefresh()">Refresh</button>
       <button class="secondary" onclick="signOut()">Sign Out</button>
     </div>
   </header>
@@ -113,6 +113,16 @@
     await checkSession();
   });
   async function signOut() { await sb.auth.signOut(); showLogin(); }
+  async function handleRefresh() {
+    const btn = document.getElementById("refreshBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Refreshing..."; }
+    await loadAllData();
+    if (btn) {
+      btn.textContent = "Updated ✓";
+      setTimeout(() => { btn.textContent = "Refresh"; btn.disabled = false; }, 1200);
+    }
+  }
+
   async function loadAllData() {
     const [r1, r2, r3, r4, r5, r6] = await Promise.all([
       sb.from("restaurants").select("*").order("name"),
