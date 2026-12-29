@@ -75,6 +75,8 @@
         <button class="tab" onclick="switchTab('claims',this)">Claims</button>
         <button class="tab" onclick="switchTab('pending_restaurants',this)">Pending Restaurants</button>
         <button class="tab" onclick="switchTab('users',this)">Account Owners</button>
+        <button class="tab" onclick="switchTab('clicks',this)">Merchant Clicks</button>
+        <button class="tab" onclick="switchTab('edits',this)">Merchant Edits</button>
       </div>
       <input id="searchInput" class="search" type="search" placeholder="Filter table..." oninput="renderTable()" />
     </div>
@@ -91,7 +93,7 @@
   const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { storageKey: "farestir-admin-auth", persistSession: true } });
   let captchaToken = "";
   function onTurnstileSuccess(token) { captchaToken = token; }
-  let currentTab = "restaurants", store = { restaurants: [], specials: [], photos: [], claims: [], users: [] };
+  let currentTab = "restaurants", store = { restaurants: [], specials: [], photos: [], claims: [], users: [] , clicks: [], edits: []};
   async function checkSession() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return showLogin();
@@ -112,20 +114,44 @@
   });
   async function signOut() { await sb.auth.signOut(); showLogin(); }
   async function loadAllData() {
-    const [r1, r2, r3, r4] = await Promise.all([
+    const [r1, r2, r3, r4, r5, r6] = await Promise.all([
       sb.from("restaurants").select("*").order("name"),
       sb.from("specials").select("*").order("created_at", { ascending: false }),
       sb.from("claim_requests").select("*").order("created_at", { ascending: false }),
-      sb.rpc("admin_get_users")
+      sb.rpc("admin_get_users"),
+sb.from("analytics_events").select("restaurant_id, event_type, created_at").gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).limit(5000),
+sb.from("restaurant_change_logs").select("id, restaurant_id, changed_by_email, changes, created_at").order("created_at", { ascending: false }).limit(200)
     ]);
-    const errs = [r1.error, r2.error, r3.error, r4.error].filter(Boolean).map(e => e.message);
+    const errs = [r1.error, r2.error, r3.error, r4.error, r5.error, r6.error].filter(Boolean).map(e => e.message);
     document.getElementById("statusMsg").textContent = errs.length ? "Notice: " + errs.join(" | ") : "";
     const rMap = Object.fromEntries((r1.data || []).map(r => [r.id, r.name]));
     const enrichedClaims = (r3.data || []).map(c => ({ restaurant_name: rMap[c.restaurant_id] || "", ...c }));
     const pendingPhotos = (r2.data || []).filter(s => s.image_status === "pending" && s.pending_image_url);
     const pendingClaimRestIds = new Set((r3.data || []).filter(c => (c.status || "").toLowerCase() === "pending").map(c => c.restaurant_id));
     const pendingRestaurants = (r1.data || []).filter(r => (r.verification_status || "").toLowerCase() === "pending" || pendingClaimRestIds.has(r.id));
-    store = { restaurants: r1.data || [], pending_restaurants: pendingRestaurants, specials: r2.data || [], photos: pendingPhotos, claims: enrichedClaims, users: r4.data || [] };
+    const clickEventTypes = new Set([
+      "specials_click", "menu_click", "reservation_click", "website_click",
+      "map_click", "call_click", "coupon_click", "events_click", "happy_hour_click"
+    ]);
+    const clickAgg = new Map();
+    for (const ev of (r5?.data || [])) {
+      if (!ev.restaurant_id || !clickEventTypes.has(ev.event_type)) continue;
+      if (!clickAgg.has(ev.restaurant_id)) {
+        clickAgg.set(ev.restaurant_id, {
+          restaurant_id: ev.restaurant_id,
+          restaurant_name: rMap[ev.restaurant_id] || ev.restaurant_id,
+          total_30d: 0,
+          specials_click: 0, menu_click: 0, reservation_click: 0, website_click: 0,
+          map_click: 0, call_click: 0, coupon_click: 0, events_click: 0, happy_hour_click: 0
+        });
+      }
+      const row = clickAgg.get(ev.restaurant_id);
+      row[ev.event_type] = (row[ev.event_type] || 0) + 1;
+      row.total_30d += 1;
+    }
+    const clickRows = Array.from(clickAgg.values()).sort((a, b) => b.total_30d - a.total_30d);
+    const editRows = (r6?.data || []).map(e => ({ restaurant_name: rMap[e.restaurant_id] || e.restaurant_id, ...e }));
+    store = { restaurants: r1.data || [], pending_restaurants: pendingRestaurants, specials: r2.data || [], photos: pendingPhotos, claims: enrichedClaims, users: r4.data || [], clicks: clickRows, edits: editRows };
     document.getElementById("statRestaurants").textContent = store.restaurants.length;
     document.getElementById("statSpecials").textContent = store.specials.length;
     document.getElementById("statPhotos").textContent = store.photos.length;
@@ -333,6 +359,34 @@
       return;
     }
     if (currentTab === "restaurants") {
+      if (currentTab === "clicks") {
+        thead.innerHTML = "<tr><th>Restaurant</th><th>30d Total</th><th>Specials</th><th>Menu</th><th>Reserve</th><th>Website</th><th>Map</th><th>Call</th><th>Coupon</th><th>Events</th><th>Happy Hour</th></tr>";
+        tbody.innerHTML = rows.map(r => `<tr>
+          <td><strong>${esc(r.restaurant_name)}</strong></td>
+          <td><strong>${r.total_30d}</strong></td>
+          <td>${r.specials_click}</td><td>${r.menu_click}</td><td>${r.reservation_click}</td>
+          <td>${r.website_click}</td><td>${r.map_click}</td><td>${r.call_click}</td>
+          <td>${r.coupon_click}</td><td>${r.events_click}</td><td>${r.happy_hour_click}</td>
+        </tr>`).join("");
+        return;
+      }
+      if (currentTab === "edits") {
+        thead.innerHTML = "<tr><th>Restaurant</th><th>Edited By</th><th>When</th><th>Field Changes</th></tr>";
+        tbody.innerHTML = rows.map(r => {
+          const entries = Object.entries(r.changes || {}).map(([k, v]) => {
+            const oldVal = v && v.old !== undefined ? JSON.stringify(v.old) : "null";
+            const newVal = v && v.new !== undefined ? JSON.stringify(v.new) : "null";
+            return `<div style="margin-bottom:4px;"><strong>${esc(k)}</strong>: <span style="color:var(--muted);">${esc(oldVal)}</span> &rarr; <span>${esc(newVal)}</span></div>`;
+          }).join("");
+          return `<tr>
+            <td><strong>${esc(r.restaurant_name)}</strong></td>
+            <td>${esc(r.changed_by_email || "System")}</td>
+            <td style="color:var(--muted);font-size:.8rem;white-space:nowrap;">${esc(r.created_at || "")}</td>
+            <td style="font-size:.82rem;">${entries || "<span style='color:var(--muted);'>—</span>"}</td>
+          </tr>`;
+        }).join("");
+        return;
+      }
       const cols = Object.keys(rows[0]);
       thead.innerHTML = "<tr><th>Actions</th>" + cols.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
       tbody.innerHTML = rows.map(r => "<tr>" +
