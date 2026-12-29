@@ -2654,13 +2654,24 @@ footer {
       Object.assign(updates, getAmenitySelection());
       const selectedIdentities = getOwnerIdentitySelection();
       updates.owner_identities = selectedIdentities.length > 0 ? selectedIdentities : null;
-      const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
+      const { data: updatedRows, error } = await sb
+        .from('restaurants')
+        .update(updates)
+        .eq('id', currentRestaurant.id)
+        .select('id');
       if (error) {
         if (btn) {
           btn.disabled = false;
           btn.textContent = 'Save Restaurant Details';
         }
         return showRestaurantSaveStatus(error.message, 'error');
+      }
+      if (!updatedRows || updatedRows.length === 0) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Save Restaurant Details';
+        }
+        return showRestaurantSaveStatus('Save blocked: no permission to update this restaurant.', 'error');
       }
 
       const { error: specialsSyncErr } = await sb
