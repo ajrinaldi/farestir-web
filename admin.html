@@ -119,7 +119,7 @@
       sb.from("specials").select("*").order("created_at", { ascending: false }),
       sb.from("claim_requests").select("*").order("created_at", { ascending: false }),
       sb.rpc("admin_get_users"),
-sb.from("analytics_events").select("restaurant_id, event_type, created_at").gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).limit(5000),
+sb.from("special_events").select("restaurant_id, event_type, created_at").gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).limit(5000),
 sb.from("restaurant_change_logs").select("id, restaurant_id, changed_by_email, changes, created_at").order("created_at", { ascending: false }).limit(200)
     ]);
     const errs = [r1.error, r2.error, r3.error, r4.error, r5.error, r6.error].filter(Boolean).map(e => e.message);
@@ -130,7 +130,7 @@ sb.from("restaurant_change_logs").select("id, restaurant_id, changed_by_email, c
     const pendingClaimRestIds = new Set((r3.data || []).filter(c => (c.status || "").toLowerCase() === "pending").map(c => c.restaurant_id));
     const pendingRestaurants = (r1.data || []).filter(r => (r.verification_status || "").toLowerCase() === "pending" || pendingClaimRestIds.has(r.id));
     const clickEventTypes = new Set([
-      "specials_click", "menu_click", "reservation_click", "website_click",
+      "specials_click", "menu_click", "reserve_click", "website_click",
       "map_click", "call_click", "coupon_click", "events_click", "happy_hour_click"
     ]);
     const clickAgg = new Map();
@@ -141,7 +141,7 @@ sb.from("restaurant_change_logs").select("id, restaurant_id, changed_by_email, c
           restaurant_id: ev.restaurant_id,
           restaurant_name: rMap[ev.restaurant_id] || ev.restaurant_id,
           total_30d: 0,
-          specials_click: 0, menu_click: 0, reservation_click: 0, website_click: 0,
+          specials_click: 0, menu_click: 0, reserve_click: 0, website_click: 0,
           map_click: 0, call_click: 0, coupon_click: 0, events_click: 0, happy_hour_click: 0
         });
       }
@@ -364,7 +364,7 @@ sb.from("restaurant_change_logs").select("id, restaurant_id, changed_by_email, c
         tbody.innerHTML = rows.map(r => `<tr>
           <td><strong>${esc(r.restaurant_name)}</strong></td>
           <td><strong>${r.total_30d}</strong></td>
-          <td>${r.specials_click}</td><td>${r.menu_click}</td><td>${r.reservation_click}</td>
+          <td>${r.specials_click}</td><td>${r.menu_click}</td><td>${r.reserve_click}</td>
           <td>${r.website_click}</td><td>${r.map_click}</td><td>${r.call_click}</td>
           <td>${r.coupon_click}</td><td>${r.events_click}</td><td>${r.happy_hour_click}</td>
         </tr>`).join("");
