@@ -2300,7 +2300,7 @@ footer {
       setTextById('rest-name', currentRestaurant.name);
       setTextById('rest-address', `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`);
       document.getElementById('rest-phone').value = currentRestaurant.phone || '';
-      document.getElementById('rest-website').value = currentRestaurant.website || currentRestaurant.website_url || '';
+      document.getElementById('rest-website').value = currentRestaurant.website || '';
       setAmenitySelection(currentRestaurant);
       setOwnerIdentitySelection(currentRestaurant.owner_identities);
       document.getElementById('rest-price-tier').value = currentRestaurant.price_tier_text || '';
@@ -2633,7 +2633,6 @@ footer {
       const updates = {
         phone: phoneVal,
         website,
-        website_url: website,
         menu_url,
         specials_url,
         reservation_url,
@@ -3753,7 +3752,6 @@ function syncPortalSidebar(){}
         state,
         phone,
         website,
-        website_url: website,
         latitude,
         longitude,
         owner_id: user ? user.id : null,
