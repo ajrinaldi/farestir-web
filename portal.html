@@ -1451,7 +1451,10 @@ footer {
           </div>
           <div style="margin-bottom:0.9rem;">
             <div style="margin-bottom:0.85rem;">
-              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">Category *</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+                <div style="font-weight:600; font-size:0.9rem;">Category *</div>
+                <span id="nc-alcohol-notice" style="display:none; font-size:0.78rem; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; padding:0.2rem 0.55rem; border-radius:6px;">NC ABC: Time-limited Happy Hour is for food only. Drink specials must run all business day for all customers.</span>
+              </div>
               <div id="sp-category-chips" role="group" aria-label="Category" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
                 <button type="button" class="sp-cat-chip" data-value="Food" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Food</button>
                 <button type="button" class="sp-cat-chip" data-value="Drinks" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Drinks</button>
@@ -2505,6 +2508,14 @@ footer {
       });
       syncMetaChipInput(inputId);
     }
+    function updateNcAlcoholNotice(selectedCategory) {
+      const notice = document.getElementById('nc-alcohol-notice');
+      if (!notice) return;
+      const rawState = ((window.currentRestaurant || (typeof currentRestaurant !== 'undefined' ? currentRestaurant : null))?.state || '').trim().toUpperCase();
+      const isNC = rawState === 'NC' || rawState === 'NORTH CAROLINA';
+      const cat = (selectedCategory || document.getElementById('sp-category')?.value || '').trim().toLowerCase();
+      notice.style.display = (isNC && (cat === 'happy hour' || cat === 'drinks')) ? 'inline-block' : 'none';
+    }
     function selectSpCategoryChip(btn) {
       document.querySelectorAll('#sp-category-chips .sp-cat-chip').forEach(b => {
         const active = b === btn;
@@ -2516,6 +2527,7 @@ footer {
       const input = document.getElementById('sp-category');
       if (input) {
         input.value = btn.dataset.value;
+        updateNcAlcoholNotice(btn.dataset.value);
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
     }
