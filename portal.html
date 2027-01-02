@@ -2592,7 +2592,7 @@ footer {
       if (input) input.value = selected.join(',');
     }
     function getAmenitySelection() {
-      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false };
+      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_game_sound: false, has_nfl_sunday_ticket: false, has_college_sports: false, has_ufc_ppv: false };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
         if (btn.dataset.field in out) out[btn.dataset.field] = btn.dataset.selected === 'true';
       });
