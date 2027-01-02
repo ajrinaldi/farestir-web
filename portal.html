@@ -2527,6 +2527,8 @@ footer {
         is_dog_friendly: Boolean(rest && rest.is_dog_friendly),
         is_seasonal: Boolean(rest && rest.is_seasonal),
         has_sports_tvs: Boolean(rest && rest.has_sports_tvs),
+        has_espn: Boolean(rest && rest.has_espn),
+        has_nfl_network: Boolean(rest && rest.has_nfl_network),
         has_local_networks: Boolean(rest && rest.has_local_networks),
         has_game_sound: Boolean(rest && rest.has_game_sound),
         has_bar_viewing_only: Boolean(rest && rest.has_bar_viewing_only),
@@ -2653,7 +2655,7 @@ footer {
       if (input) input.value = selected.join(',');
     }
     function getAmenitySelection() {
-      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_local_networks: false, has_game_sound: false, has_bar_viewing_only: false, has_bar_dining_viewing: false, has_nfl_sunday_ticket: false, has_college_sports: false, has_mlb: false, has_nba: false, has_soccer: false, has_ufc_ppv: false };
+      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_local_networks: false, has_game_sound: false, has_bar_viewing_only: false, has_bar_dining_viewing: false, has_nfl_sunday_ticket: false, has_espn: false, has_nfl_network: false, has_college_sports: false, has_mlb: false, has_nba: false, has_soccer: false, has_ufc_ppv: false };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
         if (btn.dataset.field in out) out[btn.dataset.field] = btn.dataset.selected === 'true';
       });
