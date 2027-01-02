@@ -779,6 +779,7 @@ footer {
       <button type="button" class="portal-nav-btn" data-target="rest-dietary-options-chips" onclick="selectPortalSection(this)"><span>🥗</span><span class="portal-nav-label">Dietary Options</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-service-seating-chips" onclick="selectPortalSection(this)"><span>🪑</span><span class="portal-nav-label">Seating &amp; Service</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-drinks-parking-chips" onclick="selectPortalSection(this)"><span>🍸</span><span class="portal-nav-label">Drinks &amp; Parking</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-sports-viewing" onclick="selectPortalSection(this)"><span>📺</span><span class="portal-nav-label">Sports Viewing</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-amenities" onclick="selectPortalSection(this)"><span>✨</span><span class="portal-nav-label">Amenities</span></button>
       <button type="button" class="portal-nav-btn" data-target="add-special-section" onclick="selectPortalSection(this)"><span>🍽️</span><span class="portal-nav-label">Add Special</span></button>
       <button type="button" class="portal-nav-btn" data-target="add-coupon-section" onclick="selectPortalSection(this)"><span>🎟️</span><span class="portal-nav-label">Add Coupon</span></button>
@@ -1381,6 +1382,29 @@ footer {
               </div>
               <div id="rest-drinks-parking-chips" role="group" aria-label="Drinks &amp; Parking" style="display:flex; flex-wrap:wrap; gap:0.45rem;"></div>
               <input id="rest-drinks-parking" type="hidden" />
+            </div>
+          </div>
+          <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
+            <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+              Sports Viewing <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+            </div>
+            <div id="rest-sports-viewing" role="group" aria-label="Sports Viewing"
+                 style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <button type="button" class="amenity-chip" data-field="has_sports_tvs" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Sports TVs</button>
+              <button type="button" class="amenity-chip" data-field="has_game_sound" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Game Sound On</button>
+              <button type="button" class="amenity-chip" data-field="has_nfl_sunday_ticket" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">NFL Sunday Ticket</button>
+              <button type="button" class="amenity-chip" data-field="has_college_sports" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">College Sports</button>
+              <button type="button" class="amenity-chip" data-field="has_ufc_ppv" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">UFC / PPV</button>
             </div>
           </div>
           <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
@@ -2447,6 +2471,11 @@ footer {
         has_live_music: Boolean(rest && rest.has_live_music),
         is_dog_friendly: Boolean(rest && rest.is_dog_friendly),
         is_seasonal: Boolean(rest && rest.is_seasonal),
+        has_sports_tvs: Boolean(rest && rest.has_sports_tvs),
+        has_game_sound: Boolean(rest && rest.has_game_sound),
+        has_nfl_sunday_ticket: Boolean(rest && rest.has_nfl_sunday_ticket),
+        has_college_sports: Boolean(rest && rest.has_college_sports),
+        has_ufc_ppv: Boolean(rest && rest.has_ufc_ppv),
       };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
         const active = Boolean(map[btn.dataset.field]);
