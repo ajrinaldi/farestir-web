@@ -1393,9 +1393,9 @@ footer {
               <button type="button" class="amenity-chip" data-field="has_sports_tvs" data-selected="false"
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
                       style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Sports TVs</button>
-              <button type="button" class="amenity-chip" data-field="has_game_sound" data-selected="false"
+              <button type="button" class="amenity-chip" data-field="has_local_networks" data-selected="false"
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
-                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Game Sound On</button>
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Local Networks (CBS/FOX/NBC/ABC)</button>
               <button type="button" class="amenity-chip" data-field="has_nfl_sunday_ticket" data-selected="false"
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
                       style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">NFL Sunday Ticket</button>
@@ -1414,6 +1414,9 @@ footer {
               <button type="button" class="amenity-chip" data-field="has_ufc_ppv" data-selected="false"
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
                       style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">UFC / PPV</button>
+              <button type="button" class="amenity-chip" data-field="has_game_sound" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Featured Game Sound On</button>
             </div>
           </div>
           <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
@@ -2481,6 +2484,7 @@ footer {
         is_dog_friendly: Boolean(rest && rest.is_dog_friendly),
         is_seasonal: Boolean(rest && rest.is_seasonal),
         has_sports_tvs: Boolean(rest && rest.has_sports_tvs),
+        has_local_networks: Boolean(rest && rest.has_local_networks),
         has_game_sound: Boolean(rest && rest.has_game_sound),
         has_nfl_sunday_ticket: Boolean(rest && rest.has_nfl_sunday_ticket),
         has_college_sports: Boolean(rest && rest.has_college_sports),
@@ -2604,7 +2608,7 @@ footer {
       if (input) input.value = selected.join(',');
     }
     function getAmenitySelection() {
-      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_game_sound: false, has_nfl_sunday_ticket: false, has_college_sports: false, has_mlb: false, has_nba: false, has_soccer: false, has_ufc_ppv: false };
+      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_local_networks: false, has_game_sound: false, has_nfl_sunday_ticket: false, has_college_sports: false, has_mlb: false, has_nba: false, has_soccer: false, has_ufc_ppv: false };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
         if (btn.dataset.field in out) out[btn.dataset.field] = btn.dataset.selected === 'true';
       });
