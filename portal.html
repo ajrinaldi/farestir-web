@@ -1417,6 +1417,32 @@ footer {
               <button type="button" class="amenity-chip" data-field="has_game_sound" data-selected="false"
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
                       style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Featured Game Sound On</button>
+              <button type="button" class="amenity-chip" data-field="has_bar_viewing_only" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Bar Area Only</button>
+              <button type="button" class="amenity-chip" data-field="has_bar_dining_viewing" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Bar &amp; Dining Room</button>
+            </div>
+            <div style="margin-top:0.75rem; display:flex; flex-wrap:wrap; gap:0.75rem;">
+              <div style="flex:1; min-width:210px; padding:0.65rem; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc;">
+                <div style="font-size:0.8rem; font-weight:600; color:#334155; margin-bottom:0.35rem;">Sports Photo 1 <span style="font-weight:400; color:var(--muted);">(optional)</span></div>
+                <img id="sports-photo-1-preview" src="" alt="Sports photo 1 preview" style="display:none; width:100%; max-height:120px; object-fit:cover; border-radius:6px; margin-bottom:0.4rem;" />
+                <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+                  <input id="sports-photo-1-input" type="file" accept="image/*" style="font-size:0.78rem; max-width:100%;" onchange="uploadSportsPhoto(1, this)" />
+                  <button id="sports-photo-1-remove" type="button" onclick="removeSportsPhoto(1)" style="display:none; padding:0.25rem 0.55rem; font-size:0.75rem; border-radius:6px; border:1px solid #fca5a5; background:#fee2e2; color:#b91c1c; cursor:pointer;">Remove</button>
+                </div>
+                <div id="sports-photo-1-status" style="font-size:0.75rem; color:#475569; margin-top:0.25rem;"></div>
+              </div>
+              <div style="flex:1; min-width:210px; padding:0.65rem; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc;">
+                <div style="font-size:0.8rem; font-weight:600; color:#334155; margin-bottom:0.35rem;">Sports Photo 2 <span style="font-weight:400; color:var(--muted);">(optional)</span></div>
+                <img id="sports-photo-2-preview" src="" alt="Sports photo 2 preview" style="display:none; width:100%; max-height:120px; object-fit:cover; border-radius:6px; margin-bottom:0.4rem;" />
+                <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+                  <input id="sports-photo-2-input" type="file" accept="image/*" style="font-size:0.78rem; max-width:100%;" onchange="uploadSportsPhoto(2, this)" />
+                  <button id="sports-photo-2-remove" type="button" onclick="removeSportsPhoto(2)" style="display:none; padding:0.25rem 0.55rem; font-size:0.75rem; border-radius:6px; border:1px solid #fca5a5; background:#fee2e2; color:#b91c1c; cursor:pointer;">Remove</button>
+                </div>
+                <div id="sports-photo-2-status" style="font-size:0.75rem; color:#475569; margin-top:0.25rem;"></div>
+              </div>
             </div>
           </div>
           <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
@@ -2478,6 +2504,7 @@ footer {
     }
 
     function setAmenitySelection(rest) {
+      if (typeof setSportsPhotoPreviews === 'function') setSportsPhotoPreviews(rest);
       const map = {
         has_patio: Boolean(rest && rest.has_patio),
         has_live_music: Boolean(rest && rest.has_live_music),
@@ -2486,6 +2513,8 @@ footer {
         has_sports_tvs: Boolean(rest && rest.has_sports_tvs),
         has_local_networks: Boolean(rest && rest.has_local_networks),
         has_game_sound: Boolean(rest && rest.has_game_sound),
+        has_bar_viewing_only: Boolean(rest && rest.has_bar_viewing_only),
+        has_bar_dining_viewing: Boolean(rest && rest.has_bar_dining_viewing),
         has_nfl_sunday_ticket: Boolean(rest && rest.has_nfl_sunday_ticket),
         has_college_sports: Boolean(rest && rest.has_college_sports),
         has_mlb: Boolean(rest && rest.has_mlb),
@@ -2608,7 +2637,7 @@ footer {
       if (input) input.value = selected.join(',');
     }
     function getAmenitySelection() {
-      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_local_networks: false, has_game_sound: false, has_nfl_sunday_ticket: false, has_college_sports: false, has_mlb: false, has_nba: false, has_soccer: false, has_ufc_ppv: false };
+      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_local_networks: false, has_game_sound: false, has_bar_viewing_only: false, has_bar_dining_viewing: false, has_nfl_sunday_ticket: false, has_college_sports: false, has_mlb: false, has_nba: false, has_soccer: false, has_ufc_ppv: false };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
         if (btn.dataset.field in out) out[btn.dataset.field] = btn.dataset.selected === 'true';
       });
@@ -4186,6 +4215,74 @@ function syncPortalSidebar(){}
 
   [0, 250, 800, 2000].forEach((ms) => setTimeout(syncUi, ms));
 })();
+
+    function setSportsPhotoPreviews(rest) {
+      [1, 2].forEach((slot) => {
+        const url = rest ? rest[`sports_photo_${slot}_url`] : '';
+        const img = document.getElementById(`sports-photo-${slot}-preview`);
+        const rmBtn = document.getElementById(`sports-photo-${slot}-remove`);
+        const status = document.getElementById(`sports-photo-${slot}-status`);
+        if (!img || !rmBtn) return;
+        if (url) {
+          img.src = url;
+          img.style.display = 'block';
+          rmBtn.style.display = 'inline-block';
+        } else {
+          img.src = '';
+          img.style.display = 'none';
+          rmBtn.style.display = 'none';
+        }
+        if (status) status.textContent = '';
+      });
+    }
+
+    async function uploadSportsPhoto(slot, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const status = document.getElementById(`sports-photo-${slot}-status`);
+      const restId = (window.currentRestaurant && window.currentRestaurant.id) || (typeof currentRestaurant !== 'undefined' && currentRestaurant && currentRestaurant.id);
+      if (!restId) {
+        if (status) status.textContent = 'Select a restaurant first.';
+        return;
+      }
+      if (status) status.textContent = 'Uploading...';
+      try {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        const filePath = `sports/${restId}/photo-${slot}-${Date.now()}.${ext}`;
+        const { error: upErr } = await sb.storage.from('specials-flyers').upload(filePath, file, { upsert: true, contentType: file.type || 'image/jpeg' });
+        if (upErr) throw upErr;
+        const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
+        const publicUrl = pubData && pubData.publicUrl;
+        if (!publicUrl) throw new Error('Could not get public URL');
+        const col = `sports_photo_${slot}_url`;
+        const { error: dbErr } = await sb.from('restaurants').update({ [col]: publicUrl }).eq('id', restId);
+        if (dbErr) throw dbErr;
+        if (typeof currentRestaurant !== 'undefined' && currentRestaurant) currentRestaurant[col] = publicUrl;
+        setSportsPhotoPreviews({ ...(typeof currentRestaurant !== 'undefined' ? currentRestaurant : {}), [col]: publicUrl });
+        if (status) status.textContent = 'Saved.';
+      } catch (err) {
+        if (status) status.textContent = 'Upload failed: ' + (err.message || err);
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    async function removeSportsPhoto(slot) {
+      const status = document.getElementById(`sports-photo-${slot}-status`);
+      const restId = (window.currentRestaurant && window.currentRestaurant.id) || (typeof currentRestaurant !== 'undefined' && currentRestaurant && currentRestaurant.id);
+      if (!restId) return;
+      if (status) status.textContent = 'Removing...';
+      try {
+        const col = `sports_photo_${slot}_url`;
+        const { error: dbErr } = await sb.from('restaurants').update({ [col]: null }).eq('id', restId);
+        if (dbErr) throw dbErr;
+        if (typeof currentRestaurant !== 'undefined' && currentRestaurant) currentRestaurant[col] = null;
+        setSportsPhotoPreviews({ ...(typeof currentRestaurant !== 'undefined' ? currentRestaurant : {}), [col]: null });
+        if (status) status.textContent = 'Removed.';
+      } catch (err) {
+        if (status) status.textContent = 'Remove failed: ' + (err.message || err);
+      }
+    }
 </script>
 </body>
 
