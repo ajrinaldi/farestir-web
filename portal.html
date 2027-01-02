@@ -1402,6 +1402,15 @@ footer {
               <button type="button" class="amenity-chip" data-field="has_college_sports" data-selected="false"
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
                       style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">College Sports</button>
+              <button type="button" class="amenity-chip" data-field="has_mlb" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">MLB</button>
+              <button type="button" class="amenity-chip" data-field="has_nba" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">NBA</button>
+              <button type="button" class="amenity-chip" data-field="has_soccer" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Soccer</button>
               <button type="button" class="amenity-chip" data-field="has_ufc_ppv" data-selected="false"
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
                       style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">UFC / PPV</button>
@@ -2475,6 +2484,9 @@ footer {
         has_game_sound: Boolean(rest && rest.has_game_sound),
         has_nfl_sunday_ticket: Boolean(rest && rest.has_nfl_sunday_ticket),
         has_college_sports: Boolean(rest && rest.has_college_sports),
+        has_mlb: Boolean(rest && rest.has_mlb),
+        has_nba: Boolean(rest && rest.has_nba),
+        has_soccer: Boolean(rest && rest.has_soccer),
         has_ufc_ppv: Boolean(rest && rest.has_ufc_ppv),
       };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
@@ -2592,7 +2604,7 @@ footer {
       if (input) input.value = selected.join(',');
     }
     function getAmenitySelection() {
-      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_game_sound: false, has_nfl_sunday_ticket: false, has_college_sports: false, has_ufc_ppv: false };
+      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false, has_sports_tvs: false, has_game_sound: false, has_nfl_sunday_ticket: false, has_college_sports: false, has_mlb: false, has_nba: false, has_soccer: false, has_ufc_ppv: false };
       document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
         if (btn.dataset.field in out) out[btn.dataset.field] = btn.dataset.selected === 'true';
       });
