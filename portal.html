@@ -1424,6 +1424,16 @@ footer {
                       aria-pressed="false" onclick="toggleAmenityChip(this)"
                       style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Bar &amp; Dining Room</button>
             </div>
+            <div style="margin-top:0.75rem;">
+              <label for="rest-sports-viewing-notes" style="display:block; font-size:0.82rem; font-weight:600; color:#334155; margin-bottom:0.3rem;">
+                TV Setup / Sports Viewing Details <span style="font-weight:400; color:var(--muted);">(optional)</span>
+              </label>
+              <input id="rest-sports-viewing-notes" type="text" maxlength="160"
+                     placeholder='e.g. 10 – 40"+ HD TVs, 2 big screens in bar area'
+                     onblur="saveSportsViewingNotes(this)"
+                     style="width:100%; max-width:540px; padding:0.45rem 0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; color:#1e293b;" />
+              <div id="sports-viewing-notes-status" style="font-size:0.75rem; color:#475569; margin-top:0.2rem;"></div>
+            </div>
             <div style="margin-top:0.75rem; display:flex; flex-wrap:wrap; gap:0.75rem;">
               <div style="flex:1; min-width:210px; padding:0.65rem; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc;">
                 <div style="font-size:0.8rem; font-weight:600; color:#334155; margin-bottom:0.35rem;">Sports Photo 1 <span style="font-weight:400; color:var(--muted);">(optional)</span></div>
@@ -4217,6 +4227,10 @@ function syncPortalSidebar(){}
 })();
 
     function setSportsPhotoPreviews(rest) {
+      const notesEl = document.getElementById('rest-sports-viewing-notes');
+      const notesStatus = document.getElementById('sports-viewing-notes-status');
+      if (notesEl) notesEl.value = (rest && rest.sports_viewing_notes) ? rest.sports_viewing_notes : '';
+      if (notesStatus) notesStatus.textContent = '';
       [1, 2].forEach((slot) => {
         const url = rest ? rest[`sports_photo_${slot}_url`] : '';
         const img = document.getElementById(`sports-photo-${slot}-preview`);
@@ -4281,6 +4295,24 @@ function syncPortalSidebar(){}
         if (status) status.textContent = 'Removed.';
       } catch (err) {
         if (status) status.textContent = 'Remove failed: ' + (err.message || err);
+      }
+    }
+
+    async function saveSportsViewingNotes(inputEl) {
+      const status = document.getElementById('sports-viewing-notes-status');
+      const restId = (window.currentRestaurant && window.currentRestaurant.id) || (typeof currentRestaurant !== 'undefined' && currentRestaurant && currentRestaurant.id);
+      if (!restId) return;
+      const val = (inputEl && inputEl.value ? inputEl.value.trim() : '') || null;
+      try {
+        const { error } = await sb.from('restaurants').update({ sports_viewing_notes: val }).eq('id', restId);
+        if (error) throw error;
+        if (typeof currentRestaurant !== 'undefined' && currentRestaurant) currentRestaurant.sports_viewing_notes = val;
+        if (status) {
+          status.textContent = 'Saved.';
+          setTimeout(() => { if (status.textContent === 'Saved.') status.textContent = ''; }, 2500);
+        }
+      } catch (err) {
+        if (status) status.textContent = 'Save failed: ' + (err.message || err);
       }
     }
 </script>
